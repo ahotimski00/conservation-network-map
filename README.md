@@ -124,7 +124,7 @@ uv run pytest
 cd web && npm install && npm run dev
 ```
 
-`npm run build` writes a static site to `web/dist/` that any static host can serve; `.github/workflows/pages.yml` publishes it to GitHub Pages from the committed data.
+`npm run build` writes a static site to `web/dist/` that any static host can serve. `.github/workflows/pages.yml` publishes it to GitHub Pages from the committed data; it runs only when started by hand from the Actions tab.
 
 ### Suggestion form
 
