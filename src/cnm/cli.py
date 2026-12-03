@@ -129,6 +129,64 @@ def sample_labels_cmd() -> None:
     typer.echo(f"{df.height} rows in {ev.LABELS_PATH}")
 
 
+@app.command("extract-partners")
+def extract_partners(limit: int = typer.Option(None, help="Read at most this many pages")) -> None:
+    """Stretch: extract named partners from public pages with Claude (needs ANTHROPIC_API_KEY)."""
+    from cnm import extract
+
+    df = extract.run(limit=limit)
+    typer.echo(f"{df.height} extracted rows in {extract.OUT_PATH}; review them, then run `cnm build`")
+
+
+@app.command("extract-report")
+def extract_report() -> None:
+    """Precision of text-extracted partners on the reviewed rows."""
+    from cnm import extract
+
+    typer.echo(extract.report())
+
+
+@app.command("suggestions-import")
+def suggestions_import(csv_path: str) -> None:
+    """Import approved rows from the suggestion form's response sheet (CSV export)."""
+    from pathlib import Path
+
+    from cnm import suggestions
+
+    df = suggestions.import_csv(Path(csv_path))
+    typer.echo(f"{df.height} approved suggestions in {suggestions.APPROVED_PATH}")
+
+
+@app.command()
+def all() -> None:  # noqa: A001 - command name
+    """Run every step: fetch all sources, parse, resolve (twice), evaluate, build."""
+    from cnm.config import settings
+    from cnm.er import evaluate as ev
+    from cnm.er import pipeline
+    from cnm.graph import build as gb
+    from cnm.graph import export
+    from cnm.sources import bmf, boundaries, directories, footprints, irs_pipeline, usaspending
+
+    bmf.fetch()
+    footprints.fetch_mcl()
+    footprints.fetch_padus()
+    sub = usaspending.fetch_sub()
+    usaspending.fetch_prime()
+    usaspending.fetch_prime_recipients(sub)
+    directories.fetch_mltn()
+    directories.fetch_ltac(settings().region.state)
+    boundaries.fetch()
+    irs_pipeline.fetch()
+    irs_pipeline.parse_all()
+    pipeline.run()  # finds in-region EINs linked from other sources
+    irs_pipeline.fetch()  # ...and fetches their filings
+    irs_pipeline.parse_all()
+    resolver_df = pipeline.run()
+    ev.report(pipeline.build_resolver().index)
+    typer.echo(export.write(gb.build()))
+    _ = resolver_df
+
+
 @app.command("parse-irs")
 def parse_irs() -> None:
     """Parse cached 990 XML into filings, grants and related-org tables."""

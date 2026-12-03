@@ -73,7 +73,9 @@ def parse_all() -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     index = pl.read_parquet(irs990.FILINGS_INDEX)
     t = pl.read_parquet(TARGETS_PATH)
     wanted = irs990.latest_per_period(index, t["ein"].to_list())
-    filings, grants, related = [], [], []
+    filings: list[dict[str, object]] = []
+    grants: list[dict[str, object]] = []
+    related: list[dict[str, object]] = []
     for row in wanted.iter_rows(named=True):
         path = Path(irs990.XML_DIR / f"{row['object_id']}.xml")
         if not path.exists():

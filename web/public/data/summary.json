@@ -1348,7 +1348,7 @@
    "form_type": "990-N"
   }
  ],
- "generated": "2026-12-03T19:31:03+00:00",
+ "generated": "2026-12-03T19:35:02+00:00",
  "pipeline_version": "0.1.0",
  "region": {
   "state": "ME",
@@ -1357,25 +1357,25 @@
  "counts": {
   "nodes_by_type": {
    "coalition": 1,
-   "funder": 51,
-   "federal_agency": 9,
    "nonprofit": 421,
-   "tribal_nation": 4,
+   "funder": 51,
    "state_local_agency": 17,
+   "federal_agency": 9,
+   "tribal_nation": 4,
    "dataset": 11
   },
   "evidence_by_type": {
-   "related_org": 84,
-   "grant": 2224,
-   "co_held_easement": 986,
    "federal_award": 881,
-   "coalition_member": 84,
+   "co_held_easement": 986,
+   "grant": 2224,
    "federal_subaward": 112,
-   "data_sharing": 21
+   "coalition_member": 84,
+   "data_sharing": 21,
+   "related_org": 84
   },
   "evidence_by_status": {
-   "verified_record": 2086,
    "auto_matched": 2293,
+   "verified_record": 2086,
    "name_only": 13
   },
   "core_orgs": 287,
@@ -1727,18 +1727,11 @@
    "padus_records": 4404
   },
   {
-   "node_id": "dataset:tpl-parkserve",
-   "name": "TPL ParkServe",
+   "node_id": "dataset:nps-tracts",
+   "name": "NPS Land Resources Tracts",
    "url": null,
    "records": 0,
-   "padus_records": 336
-  },
-  {
-   "node_id": "dataset:tnc-lands",
-   "name": "TNC Lands",
-   "url": null,
-   "records": 0,
-   "padus_records": 258
+   "padus_records": 5
   },
   {
    "node_id": "dataset:usfs-lands",
@@ -1748,11 +1741,11 @@
    "padus_records": 6
   },
   {
-   "node_id": "dataset:nps-tracts",
-   "name": "NPS Land Resources Tracts",
+   "node_id": "dataset:tpl-parkserve",
+   "name": "TPL ParkServe",
    "url": null,
    "records": 0,
-   "padus_records": 5
+   "padus_records": 336
   },
   {
    "node_id": "dataset:usfws-cadastral",
@@ -1774,6 +1767,13 @@
    "url": null,
    "records": 0,
    "padus_records": 57
+  },
+  {
+   "node_id": "dataset:tnc-lands",
+   "name": "TNC Lands",
+   "url": null,
+   "records": 0,
+   "padus_records": 258
   },
   {
    "node_id": "dataset:nrcs-easements",

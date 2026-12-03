@@ -87,7 +87,7 @@ def _sources_meta() -> list[dict[str, Any]]:
          "retrieved": bmf_df["retrieved_at"][0], "url": "https://www.irs.gov/charities-non-profits/exempt-organizations-business-master-file-extract-eo-bmf",
          "license": "Public domain (U.S. government work)"},
         {"key": "irs990", "name": "IRS Form 990 e-file XML (Schedules I and R, 990-PF)",
-         "as_of": f"index years {idx['index_year'].min()} to {idx['index_year'].max()}; newest complete tax year 2024",
+         "as_of": f"index years {idx['index_year'].min()!s} to {idx['index_year'].max()!s}; newest complete tax year 2024",
          "url": "https://www.irs.gov/charities-non-profits/form-990-series-downloads",
          "license": "Public domain (U.S. government work)"},
         {"key": "mcl", "name": "Maine Conserved Lands (Maine DACF / MEGIS)", "as_of": fmeta["maine_conserved_lands"]["as_of"],
@@ -209,7 +209,7 @@ def _web_edges(agg: pl.DataFrame, edges: pl.DataFrame) -> tuple[list[dict[str, A
                 y[0] += 1
                 y[1] += e["amount_usd"] or 0.0
             ev.append([e["source_name"], e["year"], e["amount_usd"], e["source_url"], e["review_status"],
-                       e["program"], round(e["acres"], 1) if e["acres"] else None, e["subtype"]])
+                       e["program"], round(e["acres"], 1) if e["acres"] else None, e["subtype"], e.get("quote")])
         ev.sort(key=lambda x: (-(x[1] or 0), -(x[2] or 0)))
         evidence[r["agg_id"]] = ev
         out.append({k: v for k, v in {

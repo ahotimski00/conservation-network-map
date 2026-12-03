@@ -16,7 +16,8 @@ export type EdgeType =
   | "co_held_easement"
   | "related_org"
   | "coalition_member"
-  | "data_sharing";
+  | "data_sharing"
+  | "partnership";
 
 export interface NodeRec {
   id: string;
@@ -71,8 +72,8 @@ export interface EdgeRec {
   sub?: string[];
 }
 
-// [source_name, year, amount, url, status, program, acres, subtype]
-export type Evidence = [string, number | null, number | null, string | null, string, string | null, number | null, string | null];
+// [source_name, year, amount, url, status, program, acres, subtype, quote]
+export type Evidence = [string, number | null, number | null, string | null, string, string | null, number | null, string | null, string | null];
 
 export interface SankeyRow {
   a: string; an: string; p: string; r: string; rn: string; pl: string; y: number | null; amt: number; n: number;
@@ -152,6 +153,7 @@ export const EDGE_LABELS: Record<EdgeType, string> = {
   related_org: "Related orgs",
   coalition_member: "Coalition listing",
   data_sharing: "Data sharing",
+  partnership: "Partnerships (suggested or from text)",
 };
 
 export const TYPE_LABELS: Record<NodeType, string> = {
@@ -169,5 +171,6 @@ export const STATUS_LABELS: Record<string, string> = {
   auto_matched: "name-matched (automatic)",
   name_only: "name only, no IRS record",
   unverified_text: "from text, unverified",
+  reviewed_text: "from text, reviewed",
   user_suggestion: "suggested, reviewed",
 };

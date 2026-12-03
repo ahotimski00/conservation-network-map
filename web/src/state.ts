@@ -19,6 +19,7 @@ type Listener = (s: AppState, changed: Set<keyof AppState>) => void;
 
 const ALL_EDGE_TYPES: EdgeType[] = [
   "grant", "federal_award", "federal_subaward", "co_held_easement", "related_org", "coalition_member", "data_sharing",
+  "partnership",
 ];
 
 export const YEAR_MIN = 1990;

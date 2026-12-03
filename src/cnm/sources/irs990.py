@@ -116,7 +116,7 @@ def _locate(filings: pl.DataFrame, zips: dict[int, list[str]], client: httpx.Cli
             break
         urls: set[str] = set()
         for (year,), group in remaining.group_by(["index_year"]):
-            y = int(year)  # type: ignore[call-overload]
+            y = int(str(year))
             if stage == "batch":
                 prefixes = {_batch_prefix(b) for b in group["batch_id"].drop_nulls()}
                 urls |= {

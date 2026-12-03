@@ -101,13 +101,14 @@ def _status(*bands: str) -> str:
 def _edge(src: str, dst: str, etype: str, *, subtype: str | None = None, directed: bool = True,
           evidence: str, source_name: str, url: str | None, record: str, year: int | None,
           amount: float | None = None, program: str | None = None, acres: float | None = None,
-          score: float = 100.0, status: str = "verified_record", place: str | None = None) -> dict[str, Any]:
+          score: float = 100.0, status: str = "verified_record", place: str | None = None,
+          quote: str | None = None) -> dict[str, Any]:
     return {
         "edge_id": _eid(src, dst, etype, record),
         "source": src, "target": dst, "edge_type": etype, "subtype": subtype, "directed": directed,
         "evidence_type": evidence, "source_name": source_name, "source_url": url, "source_record_id": record,
         "year": year, "amount_usd": amount, "program": program, "acres": acres,
-        "match_score": score, "review_status": status, "place": place,
+        "match_score": score, "review_status": status, "place": place, "quote": quote,
     }
 
 
@@ -204,13 +205,13 @@ def build() -> Graph:
     pairs_seen: set[tuple[str, str]] = set()
     for row in mcl.itertuples(index=False):
         if isinstance(row.h1, str) and isinstance(row.h2, str) and row.h1 != row.h2:
-            a, c = sorted([row.h1, row.h2])
-            pairs_seen.add((a, c))
+            h_a, h_b = sorted([row.h1, row.h2])
+            pairs_seen.add((h_a, h_b))
             subtype = "project_agreement" if row.CONS2_TYPE == "Project Agreement" else "co_held"
             year = int(row.acq_year) if row.acq_year is not None and str(row.acq_year) != "<NA>" else None
             s1 = one("mcl", str(row.OBJECTID), "holder1")
             s2 = one("mcl", str(row.OBJECTID), "holder2")
-            edges.append(_edge(a, c, "co_held_easement", subtype=subtype, directed=False,
+            edges.append(_edge(h_a, h_b, "co_held_easement", subtype=subtype, directed=False,
                                evidence="geospatial_record", source_name="Maine Conserved Lands",
                                url=f"{mcl_url}/query?where=OBJECTID%3D{row.OBJECTID}&outFields=*&f=html",
                                record=f"mcl:{row.OBJECTID}", year=year, acres=float(row.gis_acres),
@@ -245,6 +246,25 @@ def build() -> Graph:
     edges.append(_edge("ein:237099105", "coalition:mltn", "related_org", subtype="hosts", evidence="directory_listing",
                        source_name="MLTN: a program of Maine Coast Heritage Trust", url=MLTN_ABOUT,
                        record="mltn:about", year=None))
+
+    # --- Partnerships: reviewed suggestions and text extraction ------------
+    from cnm import extract, suggestions
+
+    if suggestions.APPROVED_PATH.exists():
+        for i, r in enumerate(pl.read_csv(suggestions.APPROVED_PATH, infer_schema=False).iter_rows(named=True)):
+            edges.append(_edge(r["source"], r["target"], "partnership", subtype=r["kind"], directed=False,
+                               evidence="user_suggestion", source_name="Suggested on the map, checked by hand",
+                               url=r["source_url"] or None, record=f"suggest:{i}", year=None,
+                               status="user_suggestion"))
+    if extract.OUT_PATH.exists():
+        for r in extract.usable(pl.read_csv(extract.OUT_PATH, infer_schema=False)).iter_rows(named=True):
+            accepted = (r["review"] or "").lower() == "accept"
+            edges.append(_edge(r["source_org"], r["partner_node"], "partnership", subtype=r["relationship"],
+                               directed=False, evidence="text_extraction",
+                               source_name="Public page, " + ("reviewed" if accepted else "from text, unverified"),
+                               url=r["source_url"], record=f"text:{r['row_id']}", year=None,
+                               score=float(r["match_score"] or 0), quote=r["quote"] or None,
+                               status="reviewed_text" if accepted else "unverified_text"))
 
     # --- Public-body hierarchy (authority table) --------------------------
     bodies = pl.read_parquet(INTERIM / "public_bodies.parquet")
@@ -372,7 +392,7 @@ def _nodes(e: pl.DataFrame, mcl: gpd.GeoDataFrame, b: pl.DataFrame, bodies: pl.D
                                "first_accredited": accredited.get(nid), "no_ein": False, "url": None}
         if nid.startswith("ein:"):
             ein = nid[4:]
-            r = bmf_by.get(nid)
+            r: dict[str, Any] | None = bmf_by.get(nid)  # type: ignore[no-redef]
             f = latest.get(nid)
             row["ein"] = ein
             row["url"] = PROPUBLICA_ORG.format(ein=ein)

@@ -78,7 +78,7 @@ def curve(results: pl.DataFrame) -> list[dict[str, Any]]:
             "threshold": t,
             "accepted": accepted.height,
             "coverage": round(accepted.height / n, 3) if n else 0.0,
-            "precision": round(accepted["correct"].mean() or 0.0, 4) if accepted.height else None,
+            "precision": round(accepted["correct"].cast(pl.Float64).sum() / accepted.height, 4) if accepted.height else None,
         })
     return out
 

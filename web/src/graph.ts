@@ -232,6 +232,7 @@ function reduceEdge(_key: string, data: Record<string, unknown>, a: EdgeAttrs): 
   if (egoSet && !(egoSet.has(e.s) && egoSet.has(e.t))) return { ...data, visibility: "hidden" };
   const out: Record<string, unknown> = { ...data };
   if (vis.n >= 0) out.size = edgeBaseSize(e, vis.amt, vis.n);
+  if (e.status === "unverified_text") out.color = "rgba(128,128,128,0.12)"; // from text, not yet reviewed
   const focus = state.selected ?? state.hovered;
   if (focus) {
     if (e.s === focus || e.t === focus) {

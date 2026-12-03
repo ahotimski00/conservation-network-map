@@ -8,7 +8,8 @@ let byNode = new Map<string, EdgeRec[]>();
 let summary: Summary;
 
 const EDGE_ORDER: EdgeType[] = [
-  "grant", "federal_award", "federal_subaward", "co_held_easement", "related_org", "coalition_member", "data_sharing",
+  "grant", "federal_award", "federal_subaward", "co_held_easement", "partnership", "related_org", "coalition_member",
+  "data_sharing",
 ];
 
 export function initSidebar(nodeList: NodeRec[], edges: EdgeRec[], s: Summary): void {
@@ -172,7 +173,7 @@ function groupHTML(id: string, type: EdgeType, list: EdgeRec[], ev: Record<strin
     const years = e.y0 ? (e.y0 === e.y1 ? ` · ${e.y0}` : ` · ${e.y0} to ${e.y1}`) : "";
     const evid = ev?.[e.id]
       ?.slice(0, 6)
-      .map((x) => `<li>${x[3] ? `<a href="${esc(x[3])}" target="_blank" rel="noopener">${esc(x[0])}</a>` : esc(x[0])}${x[1] ? `, ${x[1]}` : ""}${x[2] ? `, ${money(x[2])}` : ""}${x[5] ? `, ${esc(x[5])}` : ""}${x[6] ? `, ${acres(x[6])}` : ""} <span class="muted">(${esc(STATUS_LABELS[x[4]] ?? x[4])})</span></li>`)
+      .map((x) => `<li>${x[3] ? `<a href="${esc(x[3])}" target="_blank" rel="noopener">${esc(x[0])}</a>` : esc(x[0])}${x[1] ? `, ${x[1]}` : ""}${x[2] ? `, ${money(x[2])}` : ""}${x[5] ? `, ${esc(x[5])}` : ""}${x[6] ? `, ${acres(x[6])}` : ""}${x[8] ? `: <q>${esc(x[8])}</q>` : ""} <span class="muted">(${esc(STATUS_LABELS[x[4]] ?? x[4])})</span></li>`)
       .join("");
     return `<li>${dot(o)}<span class="muted">${dir}</span>
       <button type="button" class="link" data-node="${esc(other)}">${esc(o?.name ?? other)}</button>

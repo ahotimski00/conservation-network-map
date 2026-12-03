@@ -1,0 +1,10 @@
+# Public pages to read for partner extraction (`cnm extract-partners`).
+# One entry per page: the organization's node id, its display name, and a public
+# URL (annual report page, press release, project page). Pages are fetched once
+# and cached under data/raw/extract/. Keep to organizations' own public pages.
+#
+# Example (uncomment and add more):
+# - org: ein:237099105
+#   name: Maine Coast Heritage Trust
+#   url: https://www.mcht.org/news/
+[]

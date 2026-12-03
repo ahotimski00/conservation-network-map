@@ -22,7 +22,7 @@ from typing import Any
 import networkx as nx
 import polars as pl
 
-COLLAB_TYPES = ["grant", "federal_award", "federal_subaward", "co_held_easement", "related_org"]
+COLLAB_TYPES = ["grant", "federal_award", "federal_subaward", "co_held_easement", "related_org", "partnership"]
 SEED = 42
 
 
@@ -44,7 +44,8 @@ def aggregate(edges: pl.DataFrame) -> pl.DataFrame:
             year_max=pl.col("year").max(),
             status=pl.col("review_status").sort_by(
                 pl.col("review_status").replace_strict(
-                    {"verified_record": 0, "auto_matched": 1, "name_only": 2, "unverified_text": 3}, default=4
+                    {"verified_record": 0, "user_suggestion": 1, "reviewed_text": 1, "auto_matched": 1, "name_only": 2,
+                     "unverified_text": 3}, default=4
                 )
             ).last(),
             subtypes=pl.col("subtype").drop_nulls().unique().sort(),
@@ -62,6 +63,7 @@ def collaboration_graph(nodes: pl.DataFrame, agg: pl.DataFrame) -> nx.Graph:
     collab = agg.filter(
         pl.col("edge_type").is_in(COLLAB_TYPES)
         & ~((pl.col("edge_type") == "related_org") & pl.col("subtypes").list.contains("hosts"))
+        & (pl.col("status") != "unverified_text")  # text-extracted links count only after review
     )
     for r in collab.iter_rows(named=True):
         a, b = r["source"], r["target"]
@@ -85,8 +87,8 @@ def compute(nodes: pl.DataFrame, agg: pl.DataFrame) -> tuple[pl.DataFrame, dict[
     comm_of = {n: i for i, c in enumerate(sorted(comms, key=len, reverse=True)) for n in c}
     articulation = set(nx.articulation_points(connected)) if len(connected) else set()
 
-    money_in: Counter[str] = Counter()
-    money_out: Counter[str] = Counter()
+    money_in: defaultdict[str, float] = defaultdict(float)
+    money_out: defaultdict[str, float] = defaultdict(float)
     for r in agg.filter(pl.col("edge_type").is_in(["grant", "federal_award", "federal_subaward"])).iter_rows(named=True):
         money_out[r["source"]] += r["amount"] or 0.0
         money_in[r["target"]] += r["amount"] or 0.0
@@ -172,10 +174,10 @@ def layout(nodes: pl.DataFrame, agg: pl.DataFrame) -> dict[str, tuple[float, flo
     sat = agg.filter(pl.col("edge_type").is_in(["coalition_member", "data_sharing"]))
     members: dict[str, list[str]] = defaultdict(list)
     type_of = dict(zip(nodes["node_id"], nodes["node_type"], strict=True))
-    for r in sat.iter_rows(named=True):
-        for a, b in ((r["source"], r["target"]), (r["target"], r["source"])):
-            if type_of.get(a) in ("coalition", "dataset"):
-                members[a].append(b)
+    for row in sat.iter_rows(named=True):
+        for sat_id, other in ((row["source"], row["target"]), (row["target"], row["source"])):
+            if type_of.get(sat_id) in ("coalition", "dataset"):
+                members[sat_id].append(other)
     for i, (n, ms) in enumerate(sorted(members.items())):
         pts = [pos[m] for m in ms if m in pos]
         if pts:
