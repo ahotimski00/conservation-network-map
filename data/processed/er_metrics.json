@@ -171,5 +171,93 @@
    "precision": 0.9818
   }
  ],
- "labeled": null
+ "labeled": {
+  "by_band_source": [
+   {
+    "band": "auto",
+    "source": "mcl",
+    "n": 29,
+    "correct": 28,
+    "precision": 0.966
+   },
+   {
+    "band": "auto",
+    "source": "mltn",
+    "n": 6,
+    "correct": 6,
+    "precision": 1.0
+   },
+   {
+    "band": "auto",
+    "source": "padus",
+    "n": 11,
+    "correct": 11,
+    "precision": 1.0
+   },
+   {
+    "band": "auto",
+    "source": "usa_prime",
+    "n": 32,
+    "correct": 32,
+    "precision": 1.0
+   },
+   {
+    "band": "auto",
+    "source": "usa_sub",
+    "n": 20,
+    "correct": 20,
+    "precision": 1.0
+   },
+   {
+    "band": "review",
+    "source": "mcl",
+    "n": 3,
+    "correct": 3,
+    "precision": 1.0
+   },
+   {
+    "band": "review",
+    "source": "mltn",
+    "n": 1,
+    "correct": 1,
+    "precision": 1.0
+   },
+   {
+    "band": "review",
+    "source": "padus",
+    "n": 7,
+    "correct": 4,
+    "precision": 0.571
+   },
+   {
+    "band": "review",
+    "source": "usa_prime",
+    "n": 2,
+    "correct": 2,
+    "precision": 1.0
+   },
+   {
+    "band": "review",
+    "source": "usa_sub",
+    "n": 9,
+    "correct": 5,
+    "precision": 0.556
+   }
+  ],
+  "by_band": [
+   {
+    "band": "auto",
+    "n": 98,
+    "correct": 97,
+    "precision": 0.99
+   },
+   {
+    "band": "review",
+    "n": 22,
+    "correct": 15,
+    "precision": 0.682
+   }
+  ],
+  "n": 120
+ }
 }

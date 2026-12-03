@@ -1,0 +1,126 @@
+source,band,score,raw_name,matched_ein,matched_name,matched_place,label,note,labeled_by
+mcl,auto,103.5,Kennebunk Land Trust,237221345,KENNEBUNK LAND TRUST,"kennebunk, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Kittery Land Trust,222858759,KITTERY LAND TRUST INC,"kittery, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,CENTER THEATRE INC,010520096,CENTER THEATRE INC,"dovr foxcroft, ME",correct,same name and address in USAspending and IRS,first pass during build; owner review pending
+usa_prime,auto,108.5,"GULF OF MAINE INSTITUTE, INC.",030446859,GULF OF MAINE INSTITUTE INC,"west newbury, MA",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,103.5,PRESUMPSCOT REGIONAL LAND TRUST,010426268,PRESUMPSCOT REGIONAL LAND TRUST INC,"gorham, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,CENTER FOR AN ECOLOGY-BASED ECONOMY,463113400,CENTER FOR AN ECOLOGY-BASED ECONOMY,"norway, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,LAND PEACE FOUNDATION,850838803,LAND PEACE FOUNDATION,"monroe, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+padus,auto,95.5,Appalachian Mountain Club,046001677,APPALACHIAN MOUNTAIN CLUB,"charlestown, MA",correct,same name; IRS town consistent,first pass during build; owner review pending
+mltn,auto,103.5,Moosehead Regional Land Trust,992443573,MOOSEHEAD REGIONAL LAND TRUST INC,"greenvlle jct, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Three Rivers Land Trust,010539771,THREE RIVERS LAND TR,"alfred, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,95.5,The Archaeological Conservancy,953403273,ARCHAEOLOGICAL CONSERVANCY,"albuquerque, NM",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,95.5,"Penobscot River Trails, Inc.",831798734,PENOBSCOT RIVER TRAILS INC,"great neck, NY",correct,unique name; IRS mailing address is out of state,first pass during build; owner review pending
+usa_sub,auto,90.0,ATLANTIC STATES RURAL WATER & WASTEWATER ASSOCIATION,010502709,ATLANTIC STATES RURAL WATER & WASTEWATER ASSOCIATION,"wethersfield, CT",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Orono Land Trust,010417249,ORONO LAND TRUST INC,"orono, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,PLEASANT RIVER WILDLIFE FOUNDATION,311631801,PLEASANT RIVER WILDLIFE FOUNDATION,"addison, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Loon Echo Land Trust,222966924,LOON ECHO LAND TRUST INC,"bridgton, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Bangor Land Trust,330997433,BANGOR LAND TRUST,"bangor, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Prouts Neck Association,010145133,PROUTS NECK ASSOCIATION,"scarborough, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,"Francis Small Heritage Trust, Inc.",223055540,FRANCIS SMALL HERITAGE TRUST INC,"limerick, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.0,NATIONAL RURAL WATER ASSOCIATION,731006395,NATIONAL RURAL WATER ASSOCIATION,"duncan, OK",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,"MAINE FARMLAND TRUST, INC.",010528014,MAINE FARMLAND TRUST INC,"belfast, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,103.5,CENTER FOR WILDLIFE STUDIES,834505201,CENTER FOR WILDLIFE STUDIES,"camden, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,NATIONAL FISH & WILDLIFE FOUNDATION,521384139,NATIONAL FISH AND WILDLIFE FOUNDATION,"washington, DC",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,103.5,PROJECT SHARE,010493230,PROJECT SHARE,"cherryfield, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,103.5,MAINE APPALACHIAN TRAIL CLUB INC,526047992,MAINE APPALACHIAN TRAIL CLUB INC,"portland, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Forest Society of Maine,020413555,FOREST SOCIETY OF MAINE,"bangor, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Boothbay Region Land Trust,010371869,BOOTHBAY REGION LAND TRUST INC,"boothbay harbor, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Mahoosuc Land Trust,010447619,MAHOOSUC LAND TRUST INC,"bethel, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,COASTAL STATES STEWARDSHIP FOUNDATION,202790697,COASTAL STATES STEWARDSHIP FOUNDATION,"washington, DC",correct,same name; IRS town consistent,first pass during build; owner review pending
+padus,auto,103.5,Biddeford Pool Improvement Association,042707411,BIDDEFORD POOL IMPROVEMENT ASSOCIATION,"biddeford pool, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,GREATER PORTLAND LANDMARKS INC,010276272,GREATER PORTLAND LANDMARKS INC,"portland, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Small Woodland Owners Association of Maine,010360072,SMALL WOODLAND OWNERS ASSOCIATION OF MAINE INC,"augusta, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,"GULF OF MAINE LOBSTER FOUNDATION, INC.",010535494,GULF OF MAINE LOBSTER FOUNDATION INC,"kennebunk, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,NEW ENGLAND AQUARIUM CORPORATION,042297514,NEW ENGLAND AQUARIUM CORPORATION,"boston, MA",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,DOWNEAST SALMON FEDERATION,010532938,DOWNEAST SALMON FEDERATION,"columbia fls, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,THE FOREST STEWARDS GUILD,850446866,THE FOREST STEWARDS GUILD,"santa fe, NM",correct,same name; IRS town consistent,first pass during build; owner review pending
+padus,auto,103.5,Falmouth Conservation Trust,010372429,FALMOUTH CONSERVATION TRUST,"falmouth, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,GEORGES RIVER LAND TRUST,010424837,GEORGES RIVER LAND TRUST,"rockland, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,OCEAN CONSERVANCY INC,237245152,OCEAN CONSERVANCY INC,"washington, DC",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,NEW ENGLAND FORESTRY FOUNDATION INC,042024022,NEW ENGLAND FORESTRY FOUNDATION INC,"littleton, MA",correct,same name; IRS town consistent,first pass during build; owner review pending
+mltn,auto,103.5,Holden Land Trust,161719924,HOLDEN LAND TRUST,"holden, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mltn,auto,103.5,Great Diamond Island Land Preserve,204369077,GREAT DIAMOND ISLAND LAND PRESERVE,"s portland, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Ducktrap Wildlife Preserve,043366434,DUCKTRAP WILDLIFE PRESERVE,"lincolnvl ctr, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,FRENCHMAN BAY CONSERVANCY,222849309,FRENCHMAN BAY CONSERVANCY,"hancock, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+padus,auto,103.5,North Haven Conservation Partners,046830235,NORTH HAVEN CONSERVATION PARTNERS,"north haven, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,"NATIONAL EXPERIENCED WORKFORCE SOLUTIONS, INC",522003078,NATIONAL EXPERIENCED WORKFORCE SOLUTIONS INC,"arlington, VA",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Androscoggin Land Trust,010452701,ANDROSCOGGIN LAND TRUST INC,"auburn, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,95.5,Bailey Wildlife Foundation,546037402,BAILEY WILDLIFE FOUNDATION,"roanoke, VA",unsure,IRS record is in Virginia; could not confirm it is the Maine holder,first pass during build; owner review pending
+usa_prime,auto,108.5,WABANAKI PUBLIC HEALTH & WELLNESS NPC,043337456,WABANAKI PUBLIC HEALTH AND WELLNESS NPC,"bangor, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,PRINCE WILLIAM SOUND SCIENCE AND TECHNOLOGY INSTITUTE,920129853,PRINCE WILLIAM SOUND SCIENCE & TECHNOLOGY INSTITUTE,"cordova, AK",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Biddeford Pool Land Trust,016148805,BIDDEFORD POOL LAND TR,"biddeford pool, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,103.5,MIDCOAST CONSERVANCY,222658964,MIDCOAST CONSERVANCY,"waldoboro, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+padus,auto,103.5,Cushing Island Conservation,010374834,CUSHINGS ISLAND CONSERVATION CORP,"portland, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,"NATIONAL COLLEGIATE INVENTORS & INNOVATORS ALLIANCE, INC.",421727335,NATIONAL COLLEGIATE INVENTORS & INNOVATORS ALLIANCE,"amherst, MA",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,UNITED SOCIETY OF SHAKERS INC,010317232,UNITED SOCIETY OF SHAKERS,"new gloucestr, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Harpswell Heritage Land Trust,222552116,HARPSWELL HERITAGE LAND TRUST,"harpswell, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,95.5,DCC,414768911,DANBURY CRICKET COMMUNITY INC,"danbury, CT",incorrect,acronym 'DCC' (likely Downeast Coastal Conservancy) matched an unrelated CT club,first pass during build; owner review pending
+mcl,auto,103.5,Kennebec Land Trust,010440729,THE KENNEBEC LAND TRUST,"winthrop, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mltn,auto,103.5,Bonney Woods Corporation,010360056,BONNEY WOODS CORP,"farmington, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,BOAT/US FOUNDATION,541156448,BOAT US FOUNDATION,"springfield, VA",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Presumpscot Regional Land Trust (Formerly Gorham-Sebago Lake Regional Land Trust),010426268,PRESUMPSCOT REGIONAL LAND TRUST INC,"gorham, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.0,MAINE LOBSTERMENS ASSOCIATION INC,010455701,MAINE LOBSTERMENS ASSOCIATION INC,"kennebunk, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Small Woodland Owners Association Of Maine,010360072,SMALL WOODLAND OWNERS ASSOCIATION OF MAINE INC,"augusta, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,106.5,MAINEHEALTH,010238552,MAINEHEALTH,"portland, ME",unsure,several IRS entities share the name MaineHealth,first pass during build; owner review pending
+usa_prime,auto,106.5,SCARBOROUGH LAND CONSERVATION TRUST,010352474,SCARBOROUGH LAND CONSERVATION TRUST,"scarborough, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,QUODDY TIDES FOUNDATION,016046843,QUODDY TIDES FOUNDATION,"eastport, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+padus,auto,103.5,Chebeague & Cumberland Land Trust,016082716,CHEBEAGUE & CUMBERLAND LAND TRUST INC,"cumberland, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,CENTRAL MAINE COMMUNITY HEALTH CORPORATION,010386912,CENTRAL MAINE COMMUNITY HEALTH CORPORATION,"lewiston, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,THE MAINE MARITIME MUSEUM,010271477,MAINE MARITIME MUSEUM,"bath, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+padus,auto,95.5,Society for the Protection of New Hampshire Forests,020222237,SOCIETY FOR THE PROTECTION OF NEW HAMPSHIRE FORESTS,"concord, NH",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,CONSERVATION LEGACY,841450808,CONSERVATION LEGACY,"durango, CO",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,"MAINE FOODSCAPES, INC.",834414589,MAINE FOODSCAPES INC,"windham, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,ATLANTIC SALMON FEDERATION,132618801,ATLANTIC SALMON FEDERATION INC,"calais, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,103.0,MONMOUTH WATER ASSOCIATION,237080761,MONMOUTH WATER ASSOCIATION,"monmouth, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Freeport Historical Society,010346944,FREEPORT HISTORICAL SOCIETY,"freeport, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,NCASI FOUNDATION,311745612,NCASI FOUNDATION,"cary, NC",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,NEW ENGLAND ELECTRIC RAILWAY HISTORICAL SOCIETY,010244457,NEW ENGLAND ELECTRIC RAILWAY HISTORICAL SOCIETY,"kennebunkport, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mltn,auto,95.5,The Trust for Public Land,237222333,TRUST FOR PUBLIC LAND,"san francisco, CA",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,90.5,NATIONAL FISH AND WILDLIFE FOUNDATION,521384139,NATIONAL FISH AND WILDLIFE FOUNDATION,"washington, DC",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,HARPSWELL HERITAGE LAND TRUST,222552116,HARPSWELL HERITAGE LAND TRUST,"harpswell, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,SEWARD ASSOCIATION FOR THE ADVANCEMENT OF MARINE SCIENCE,920132479,SEWARD ASSOCIATION FOR THE ADVANCEMENT OF MARINE SCIENCE,"seward, AK",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,NATIVE FUTURE INC,453191642,NATIVE FUTURE,"portland, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,NORTHERN FOREST CENTER INC,223458955,NORTHERN FOREST CENTER INC,"concord, NH",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Forest Society Of Maine,020413555,FOREST SOCIETY OF MAINE,"bangor, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,APPALACHIAN MOUNTAIN CLUB,046001677,APPALACHIAN MOUNTAIN CLUB,"charlestown, MA",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,93.7,Four Seasons Trail Association,201834307,FOUR SEASONS TRAIL ASOCIATION,"madawaska, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,104.3,ANDROSCOGGIN RIVER WATERSHED COUNCIL,204449646,ANDROSCOGGIN RIVER WATERSHEDCOUNCIL,"auburn, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+padus,auto,103.5,Kennebec Valley Garden Club,010361333,KENNEBEC VALLEY GARDEN CLUB,"augusta, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Clifton Climbers Alliance,464854657,CLIFTON CLIMBERS ALLIANCE,"bangor, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mltn,auto,103.5,Land in Common,263832721,LAND IN COMMON INC,"greene, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,"Chebeague And Cumberland Land Trust, Inc.",016082716,CHEBEAGUE & CUMBERLAND LAND TRUST INC,"cumberland, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Sebasticook Regional Land Trust,202644192,SEBASTICOOK REGIONAL LAND TRUST,"unity, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+padus,auto,103.5,Francis Small Heritage Trust,223055540,FRANCIS SMALL HERITAGE TRUST INC,"limerick, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,WESTERN FOOTHILLS LAND TRUST,016083123,WESTERN FOOTHILLS LAND TRUST,"norway, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,COASTAL MOUNTAINS LAND TRUST,222795691,COASTAL MOUNTAINS LAND TRUST,"camden, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+mcl,auto,103.5,Scarborough Land Conservation Trust,010352474,SCARBOROUGH LAND CONSERVATION TRUST,"scarborough, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+padus,auto,103.5,Presumpscot Regional Land Trust,010426268,PRESUMPSCOT REGIONAL LAND TRUST INC,"gorham, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,auto,108.5,LOON ECHO LAND TRUST INC,222966924,LOON ECHO LAND TRUST INC,"bridgton, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_prime,auto,108.5,"CAT ACTION TREASURY, INC",850435896,CAT ACTION TREASURY INC,"cape neddick, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+padus,auto,103.5,The Kennebec Land Trust,010440729,THE KENNEBEC LAND TRUST,"winthrop, ME",correct,same name; IRS town consistent,first pass during build; owner review pending
+usa_sub,review,75.9,US ENDOWMENT FOR FORESTY AND COMMUNITIES,205583324,UNITED STATES ENDOWMENT FORFORESTRY AND COMMUNITIES INC,"greenville, SC",correct,typo in source; same organization,first pass during build; owner review pending
+usa_sub,review,77.6,BROWNFIELD RECREATIONAL DEPARTMENT,454621833,FRIENDS OF BROWNFIELD RECREATION,"brownfield, ME",incorrect,town recreation department vs. a friends group,first pass during build; owner review pending
+padus,review,77.0,Stanwood Wildlife Foundation,010277845,STANWOOD WILDLIFE SANCTUARY,"ellsworth, ME",correct,"Birdsacre, Ellsworth: the sanctuary's IRS name",first pass during build; owner review pending
+usa_sub,review,84.5,NORTHEASTERN REGIONAL ASSOCIATION OF COASTAL OCEAN OBSERVING SYSTEMS,264607435,NORTHEASTERN REGIONAL ASSOCIATION OF COASTAL OCEAN OBSERVATION SYSTE,"portsmouth, NH",correct,IRS name truncated,first pass during build; owner review pending
+usa_sub,review,79.7,"UNITED STATES ENDOWMENT FOR FORESTRY AND COMMUNITIES, INC",205583324,UNITED STATES ENDOWMENT FORFORESTRY AND COMMUNITIES INC,"greenville, SC",correct,IRS name has a spacing typo,first pass during build; owner review pending
+padus,review,84.2,Stepehn Phillip Memorial Preserve Trust,042639987,THE STEPHEN PHILLIPS MEMORIAL PRESERVE TRUST,"boston, MA",correct,typo in source; same trust,first pass during build; owner review pending
+usa_sub,review,80.7,TEXAS PARKS AND WILDLIFE DEPARTMENT,746066292,TEXAS PARKS AND WILDLIFE DEPARTMENT MUTUAL ASSOCIATION,"del valle, TX",incorrect,state agency vs. an employee association,first pass during build; owner review pending
+padus,review,85.5,Friends of Nature,995127286,NATURE FRIENDS,"las cruces, NM",incorrect,different organization in New Mexico,first pass during build; owner review pending
+usa_prime,review,84.8,"CAMP BEECH CLIFF MDI, LLC",010502563,CAMP BEECH CLIFF,"mount desert, ME",unsure,LLC may be a subsidiary of the nonprofit camp,first pass during build; owner review pending
+usa_sub,review,79.7,"UNITED STATES ENDOWMENT FOR FORESTRY AND COMMUNITIES, INC.",205583324,UNITED STATES ENDOWMENT FORFORESTRY AND COMMUNITIES INC,"greenville, SC",correct,IRS name has a spacing typo,first pass during build; owner review pending
+usa_sub,review,79.2,"FORT KENT, TOWN OF",810691261,FORT KENT PTO,"fort kent, ME",incorrect,town government vs. a school PTO,first pass during build; owner review pending
+padus,review,78.0,Auburn Heritage Inc,630696728,AUBURN HERITAGE ASSOCIATION,"auburn, AL",incorrect,different organization in Alabama,first pass during build; owner review pending
+padus,review,82.6,Merryspring Foundation,237331450,MERRYSPRING INC,"camden, ME",correct,"Merryspring Nature Center, Camden",first pass during build; owner review pending
+usa_prime,review,90.5,"DUCKS UNLIMITED, INC.",510530170,DUCKS UNLIMITED INC,"memphis, TN",unsure,"right organization, but the matched EIN is one of several Ducks Unlimited records; alias uses the national office",first pass during build; owner review pending
+usa_prime,review,76.9,THE JESUP MEMORIAL LIBRARY OF BAR HARBOR,010214017,JESUP MEMORIAL LIBRARY,"bar harbor, ME",correct,"same library, Bar Harbor",first pass during build; owner review pending
+mcl,review,95.5,Society for the Preservation of New England Antiquities,042104937,SOCIETY FOR THE PRESERVATION OF NEW ENGLAND ANTIQUITIES INC,"haverhill, MA",correct,same organization (Historic New England's legal name),first pass during build; owner review pending
+mltn,review,86.1,Maine Audubon,010248780,MAINE AUDUBON SOCIETY,"falmouth, ME",correct,"IRS name: Maine Audubon Society, Falmouth",first pass during build; owner review pending
+mcl,review,78.0,Hirundo Wildlife Refuge,010359948,HIRUNDO WILDLIFE TRUST,"orono, ME",correct,"Hirundo Wildlife Refuge is run by Hirundo Wildlife Trust, Orono",first pass during build; owner review pending
+padus,review,79.4,Cliff Island Corp & Athletics & Conservation,010351986,CLIFF ISLAND COPORATION FOR ATHLETICS & CONSERVATION EDUCATION,"cliff island, ME",correct,same corporation; IRS name has a typo,first pass during build; owner review pending
+usa_sub,review,77.2,NORTHEASTERN REGIONAL ASSOCIATION OF COASTAL,264607435,NORTHEASTERN REGIONAL ASSOCIATION OF COASTAL OCEAN OBSERVATION SYSTE,"portsmouth, NH",correct,IRS name truncated,first pass during build; owner review pending
+padus,review,80.8,National Audubon Society of New Hampshire,026005322,AUDUBON SOCIETY OF NEW HAMPSHIRE,"concord, NH",unsure,source name mixes National Audubon and New Hampshire Audubon,first pass during build; owner review pending
+mcl,review,77.2,Friends of Seguin Island,010420547,FRIENDS OF SEGUIN ISLAND LIGHT STATION,"bath, ME",correct,"same organization, Bath",first pass during build; owner review pending
+usa_sub,review,87.1,TOWN PITTSFIELD,237178292,TOWN PLAYERS OF PITTSFIELD INC,"pittsfield, MA",incorrect,town government vs. a Massachusetts theater group,first pass during build; owner review pending
+usa_prime,review,75.4,THE ECOLOGY SCHOOL,010522241,ECOLOGY EDUCATION INC,"saco, ME",correct,"The Ecology School, Saco (IRS name Ecology Education Inc)",first pass during build; owner review pending
+padus,review,78.6,Downeast Rivers Land Trust,010541131,DOWN EAST LAKES LAND TR,"grand lk strm, ME",incorrect,different land trust,first pass during build; owner review pending

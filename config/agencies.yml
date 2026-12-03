@@ -115,6 +115,7 @@ ignore_patterns:
   - '^(town|city|village|county) of\b|\bcity hall\b|\btown office\b'
   - '^state of\b|\bgovernor.?s office\b|\bdepartment of\b|\bdept\.? of\b|\bcommission\b'
   - '\bsanitary district\b|\bschool district\b|\bschool department\b'
+  - ',\s*(town|city|village) of$|^(town|city)\s+[a-z]+$|\bdepartment$'
 
 # Names that are public but outside the scope of the network (dropped, not matched).
 ignore:

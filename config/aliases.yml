@@ -35,6 +35,18 @@ Open Space Institute: ein:521053406                 # New York office; an unrela
 Laudholm Trust & Wells National Estuarine Research Reserve: ein:010380763
 Wells National Estuarine Research Reserve & Laudholm Trust: ein:010380763
 
+# Review-band matches confirmed in review/er_labels.csv (first pass; owner review pending)
+US ENDOWMENT FOR FORESTY AND COMMUNITIES: ein:205583324
+UNITED STATES ENDOWMENT FOR FORESTRY AND COMMUNITIES, INC: ein:205583324
+"NORTHEASTERN REGIONAL ASSOCIATION OF COASTAL": ein:264607435
+"NORTHEASTERN REGIONAL ASSOCIATION OF COASTAL OCEAN OBSERVING SYSTEMS": ein:264607435
+Stepehn Phillip Memorial Preserve Trust: ein:042639987
+Merryspring Foundation: ein:237331450
+DUCKS UNLIMITED, INC.: ein:135643799                 # national office (several IRS records share the name)
+Maine Audubon: ein:010248780
+Hirundo Wildlife Refuge: ein:010359948
+Friends of Seguin Island: ein:010420547
+
 # Not organizations
 None: drop
 Pending: drop

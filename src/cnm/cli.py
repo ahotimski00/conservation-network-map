@@ -120,6 +120,15 @@ def fetch_boundaries(refresh: bool = False) -> None:
     typer.echo(f"counties: {boundaries.fetch(refresh=refresh)}")
 
 
+@app.command("sample-labels")
+def sample_labels_cmd() -> None:
+    """Draw a stratified sample of name-only matches into review/er_labels.csv for hand labeling."""
+    from cnm.er import evaluate as ev
+
+    df = ev.sample_labels()
+    typer.echo(f"{df.height} rows in {ev.LABELS_PATH}")
+
+
 @app.command("parse-irs")
 def parse_irs() -> None:
     """Parse cached 990 XML into filings, grants and related-org tables."""

@@ -182,3 +182,37 @@ def _write_report(m: dict[str, Any], misses: pl.DataFrame) -> None:
     else:
         parts.append("No labels yet. Run `cnm sample-labels` and fill in `review/er_labels.csv`.")
     REPORT_PATH.write_text("\n".join(parts) + "\n")
+
+
+def sample_labels(n_auto: int = 100, n_review: int = 40, seed: int = 7) -> pl.DataFrame:
+    """Stratified sample of fuzzy matches from name-only sources for hand labeling.
+
+    Writes review/er_labels.csv with an empty `label` column (correct / incorrect /
+    unsure) and a `note` column for the evidence used. Existing labels are kept.
+    """
+    from cnm.er.pipeline import MENTIONS_PATH
+
+    m = pl.read_parquet(MENTIONS_PATH).filter(
+        pl.col("source").is_in(["mcl", "padus", "usa_prime", "usa_sub", "mltn", "ltac"])
+        & pl.col("method").str.starts_with("fuzzy")
+        & pl.col("band").is_in(["auto", "review"])
+        & ~pl.col("person_like")
+    )
+    uniq = m.group_by("raw", "band").agg(pl.col("source").first(), pl.col("score").first(), pl.col("candidates").first())
+    parts = []
+    for band, n in (("auto", n_auto), ("review", n_review)):
+        sub = uniq.filter(pl.col("band") == band)
+        parts.append(sub.sample(n=min(n, sub.height), seed=seed, shuffle=True))
+    rows = []
+    for r in pl.concat(parts).iter_rows(named=True):
+        c = (json.loads(r["candidates"]) or [{}])[0]
+        rows.append({"source": r["source"], "band": r["band"], "score": r["score"], "raw_name": r["raw"],
+                     "matched_ein": c.get("ein"), "matched_name": c.get("name"),
+                     "matched_place": f"{c.get('city') or ''}, {c.get('state') or ''}", "label": "", "note": ""})
+    out = pl.DataFrame(rows)
+    if LABELS_PATH.exists():
+        old = pl.read_csv(LABELS_PATH, infer_schema=False).select("raw_name", "label", "note")
+        out = out.drop("label", "note").join(old, on="raw_name", how="left").with_columns(
+            pl.col("label").fill_null(""), pl.col("note").fill_null(""))
+    out.write_csv(LABELS_PATH)
+    return out

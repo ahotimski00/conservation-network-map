@@ -182,5 +182,8 @@ class Resolver:
                 band = "review"  # two near-identical candidates and no location to break the tie
         if person and band != "auto":
             band = "reject"
+        toks = norm.split()
+        if band == "auto" and len(toks) == 1 and len(toks[0]) <= 5:
+            band = "review"  # bare acronyms ("DCC") are too ambiguous to auto-accept
         return Resolution(raw, source, f"ein:{top.ein}" if band != "reject" else None, "fuzzy", band,
                           round(top.score, 1), cands[:3], person)
