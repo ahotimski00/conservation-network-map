@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Raw downloads and intermediate files (rebuild with `cnm all`)
+data/raw/
+data/interim/
+
+# Web build
+web/node_modules/
+web/dist/
+
+# Local notes and presentation drafts
+presenting/
+
+# OS / editors
+.DS_Store
+.env
+.env.*

@@ -1,0 +1,41 @@
+# Region and source settings for the pipeline. Change `state` to build another region.
+region:
+  state: ME
+  name: Maine
+
+irs:
+  # IRS e-file index years (year the return was processed). 2020 to 2026 covers
+  # tax years 2018 to 2025; 2024 is the newest complete tax year as of Dec 2026.
+  index_years: [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+  # NTEE prefixes that seed the organization universe (conservation of land,
+  # water, forests; wildlife preservation).
+  core_ntee_prefixes: [C30, C31, C32, C33, C34, C35, C36, D30, D31, D32, D33, D34]
+  # NTEE prefixes treated as grantmakers when they appear in edges.
+  funder_ntee_prefixes: [T]
+  # Maine-based public foundations whose Schedule I is parsed (BMF NTEE prefixes).
+  regional_funder_ntee_prefixes: [T30, T31]
+  workers: 6
+
+usaspending:
+  # Federal fiscal years (FY2015 starts 2014-10-01).
+  fy_start: 2015
+  fy_end: 2026
+  award_type_codes: ["02", "03", "04", "05"]
+  # Awarding sub-agencies that fund conservation work.
+  subagencies:
+    - Natural Resources Conservation Service
+    - Forest Service
+    - U.S. Fish and Wildlife Service
+    - National Park Service
+    - National Oceanic and Atmospheric Administration
+    - U.S. Geological Survey
+  toptier_agencies:
+    - Environmental Protection Agency
+
+arcgis:
+  maine_conserved_lands: https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Conserved_Lands_All/FeatureServer/0
+  padus: https://services.arcgis.com/v01gqwM5QqNysAAi/arcgis/rest/services/Protection_Mechanism_Category_PADUS/FeatureServer/0
+
+entity_resolution:
+  auto_accept: 88
+  review_floor: 72
