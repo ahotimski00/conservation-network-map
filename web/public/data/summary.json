@@ -1,0 +1,1699 @@
+{
+ "graph": {
+  "nodes": 502,
+  "edges": 1247,
+  "connected_nodes": 318,
+  "components": 2,
+  "density": 0.02474
+ },
+ "communities": [
+  {
+   "id": 0,
+   "size": 98,
+   "label": "Maine Community Foundation Inc / Elmina B Sewall Foundation",
+   "top": [
+    "ein:010391479",
+    "ein:010387404",
+    "ein:222986809",
+    "ein:046626994",
+    "ein:222786731",
+    "ein:010238552",
+    "ein:010378420",
+    "ein:010535144"
+   ],
+   "types": {
+    "nonprofit": 74,
+    "funder": 23,
+    "tribal_nation": 1
+   }
+  },
+  {
+   "id": 1,
+   "size": 53,
+   "label": "Nature Conservancy / Maine Bureau of Parks and Lands",
+   "top": [
+    "ein:530242652",
+    "gov:me-bpl",
+    "ein:237099105",
+    "gov:me-ifw",
+    "ein:222849309",
+    "ein:010446468",
+    "ein:222655830",
+    "ein:222714194"
+   ],
+   "types": {
+    "federal_agency": 1,
+    "nonprofit": 41,
+    "funder": 5,
+    "state_local_agency": 6
+   }
+  },
+  {
+   "id": 2,
+   "size": 49,
+   "label": "U.S. Fish and Wildlife Service / Maine Department of Agriculture, Conservation and Forestry",
+   "top": [
+    "agency:usfws",
+    "gov:me-dacf",
+    "agency:noaa",
+    "ein:521384139",
+    "agency:nrcs",
+    "ein:222658964",
+    "agency:usfs",
+    "ein:010248780"
+   ],
+   "types": {
+    "federal_agency": 6,
+    "nonprofit": 31,
+    "funder": 4,
+    "state_local_agency": 5,
+    "tribal_nation": 3
+   }
+  },
+  {
+   "id": 3,
+   "size": 45,
+   "label": "Davis Conservation Foundation / Quimby Family Foundation",
+   "top": [
+    "ein:222976811",
+    "ein:200041017",
+    "ein:455011505",
+    "ein:010528014",
+    "ein:010447619",
+    "ein:016083123",
+    "ein:222966924",
+    "ein:016048322"
+   ],
+   "types": {
+    "federal_agency": 1,
+    "nonprofit": 37,
+    "funder": 5,
+    "state_local_agency": 2
+   }
+  },
+  {
+   "id": 4,
+   "size": 33,
+   "label": "Onion Foundation / Morton-Kelly Charitable Trust",
+   "top": [
+    "ein:471289795",
+    "ein:010442078",
+    "ein:222624600",
+    "ein:010472430",
+    "ein:010440729",
+    "ein:223055540",
+    "ein:010453264",
+    "ein:223089641"
+   ],
+   "types": {
+    "nonprofit": 25,
+    "funder": 4,
+    "state_local_agency": 4
+   }
+  },
+  {
+   "id": 5,
+   "size": 23,
+   "label": "National Park Service / Friends of Acadia",
+   "top": [
+    "agency:nps",
+    "ein:010425071",
+    "ein:010211777",
+    "ein:010426251",
+    "ein:201054593",
+    "ein:222736834",
+    "ein:475008812",
+    "ein:200718450"
+   ],
+   "types": {
+    "federal_agency": 1,
+    "nonprofit": 18,
+    "funder": 4
+   }
+  },
+  {
+   "id": 6,
+   "size": 15,
+   "label": "Forest Society of Maine / Maine Mountain Collaborative",
+   "top": [
+    "ein:020413555",
+    "ein:813548148",
+    "ein:237222333",
+    "ein:010541131",
+    "ein:273160688",
+    "ein:010717546",
+    "ein:010524375",
+    "ein:526046689"
+   ],
+   "types": {
+    "nonprofit": 13,
+    "funder": 2
+   }
+  },
+  {
+   "id": 7,
+   "size": 2,
+   "label": "Cobscook Shores Inc / Danbury Cricket Community Inc",
+   "top": [
+    "ein:831815476",
+    "ein:414768911"
+   ],
+   "types": {
+    "nonprofit": 1,
+    "funder": 1
+   }
+  }
+ ],
+ "top_degree": [
+  {
+   "node_id": "ein:010391479",
+   "name": "Maine Community Foundation Inc",
+   "node_type": "funder",
+   "degree": 170
+  },
+  {
+   "node_id": "ein:222976811",
+   "name": "Davis Conservation Foundation",
+   "node_type": "funder",
+   "degree": 103
+  },
+  {
+   "node_id": "ein:471289795",
+   "name": "Onion Foundation",
+   "node_type": "funder",
+   "degree": 88
+  },
+  {
+   "node_id": "ein:010387404",
+   "name": "Elmina B Sewall Foundation",
+   "node_type": "funder",
+   "degree": 77
+  },
+  {
+   "node_id": "ein:530242652",
+   "name": "Nature Conservancy",
+   "node_type": "nonprofit",
+   "degree": 71
+  },
+  {
+   "node_id": "ein:200041017",
+   "name": "Quimby Family Foundation",
+   "node_type": "funder",
+   "degree": 54
+  },
+  {
+   "node_id": "gov:me-bpl",
+   "name": "Maine Bureau of Parks and Lands",
+   "node_type": "state_local_agency",
+   "degree": 54
+  },
+  {
+   "node_id": "ein:455011505",
+   "name": "Southern Maine Conservation Collaborative",
+   "node_type": "nonprofit",
+   "degree": 53
+  },
+  {
+   "node_id": "ein:237099105",
+   "name": "Maine Coast Heritage Trust",
+   "node_type": "nonprofit",
+   "degree": 49
+  },
+  {
+   "node_id": "agency:usfws",
+   "name": "U.S. Fish and Wildlife Service",
+   "node_type": "federal_agency",
+   "degree": 45
+  },
+  {
+   "node_id": "gov:me-ifw",
+   "name": "Maine Department of Inland Fisheries and Wildlife",
+   "node_type": "state_local_agency",
+   "degree": 39
+  },
+  {
+   "node_id": "gov:me-dacf",
+   "name": "Maine Department of Agriculture, Conservation and Forestry",
+   "node_type": "state_local_agency",
+   "degree": 30
+  }
+ ],
+ "top_weighted": [
+  {
+   "node_id": "ein:010391479",
+   "name": "Maine Community Foundation Inc",
+   "node_type": "funder",
+   "weighted_degree": 549
+  },
+  {
+   "node_id": "gov:me-bpl",
+   "name": "Maine Bureau of Parks and Lands",
+   "node_type": "state_local_agency",
+   "weighted_degree": 542
+  },
+  {
+   "node_id": "gov:me-ifw",
+   "name": "Maine Department of Inland Fisheries and Wildlife",
+   "node_type": "state_local_agency",
+   "weighted_degree": 507
+  },
+  {
+   "node_id": "agency:usfws",
+   "name": "U.S. Fish and Wildlife Service",
+   "node_type": "federal_agency",
+   "weighted_degree": 363
+  },
+  {
+   "node_id": "gov:me-dacf",
+   "name": "Maine Department of Agriculture, Conservation and Forestry",
+   "node_type": "state_local_agency",
+   "weighted_degree": 289
+  },
+  {
+   "node_id": "ein:237099105",
+   "name": "Maine Coast Heritage Trust",
+   "node_type": "nonprofit",
+   "weighted_degree": 244
+  },
+  {
+   "node_id": "ein:530242652",
+   "name": "Nature Conservancy",
+   "node_type": "nonprofit",
+   "weighted_degree": 241
+  },
+  {
+   "node_id": "ein:010387404",
+   "name": "Elmina B Sewall Foundation",
+   "node_type": "funder",
+   "weighted_degree": 218
+  },
+  {
+   "node_id": "agency:noaa",
+   "name": "National Oceanic and Atmospheric Administration",
+   "node_type": "federal_agency",
+   "weighted_degree": 216
+  },
+  {
+   "node_id": "ein:222976811",
+   "name": "Davis Conservation Foundation",
+   "node_type": "funder",
+   "weighted_degree": 216
+  },
+  {
+   "node_id": "ein:471289795",
+   "name": "Onion Foundation",
+   "node_type": "funder",
+   "weighted_degree": 192
+  },
+  {
+   "node_id": "agency:nps",
+   "name": "National Park Service",
+   "node_type": "federal_agency",
+   "weighted_degree": 154
+  }
+ ],
+ "top_betweenness": [
+  {
+   "node_id": "ein:010391479",
+   "name": "Maine Community Foundation Inc",
+   "node_type": "funder",
+   "betweenness": 0.389648
+  },
+  {
+   "node_id": "ein:222976811",
+   "name": "Davis Conservation Foundation",
+   "node_type": "funder",
+   "betweenness": 0.126773
+  },
+  {
+   "node_id": "ein:530242652",
+   "name": "Nature Conservancy",
+   "node_type": "nonprofit",
+   "betweenness": 0.095982
+  },
+  {
+   "node_id": "ein:471289795",
+   "name": "Onion Foundation",
+   "node_type": "funder",
+   "betweenness": 0.090779
+  },
+  {
+   "node_id": "ein:010387404",
+   "name": "Elmina B Sewall Foundation",
+   "node_type": "funder",
+   "betweenness": 0.060918
+  },
+  {
+   "node_id": "gov:me-bpl",
+   "name": "Maine Bureau of Parks and Lands",
+   "node_type": "state_local_agency",
+   "betweenness": 0.05265
+  },
+  {
+   "node_id": "ein:237099105",
+   "name": "Maine Coast Heritage Trust",
+   "node_type": "nonprofit",
+   "betweenness": 0.050643
+  },
+  {
+   "node_id": "agency:noaa",
+   "name": "National Oceanic and Atmospheric Administration",
+   "node_type": "federal_agency",
+   "betweenness": 0.043793
+  },
+  {
+   "node_id": "agency:nps",
+   "name": "National Park Service",
+   "node_type": "federal_agency",
+   "betweenness": 0.032983
+  },
+  {
+   "node_id": "agency:usfws",
+   "name": "U.S. Fish and Wildlife Service",
+   "node_type": "federal_agency",
+   "betweenness": 0.032311
+  },
+  {
+   "node_id": "ein:200041017",
+   "name": "Quimby Family Foundation",
+   "node_type": "funder",
+   "betweenness": 0.030553
+  },
+  {
+   "node_id": "ein:222624600",
+   "name": "Kennebec Savings Bank Foundation",
+   "node_type": "funder",
+   "betweenness": 0.026709
+  }
+ ],
+ "bridges": [
+  {
+   "node_id": "ein:010391479",
+   "name": "Maine Community Foundation Inc",
+   "node_type": "funder",
+   "bridge_score": 2.337886
+  },
+  {
+   "node_id": "ein:222976811",
+   "name": "Davis Conservation Foundation",
+   "node_type": "funder",
+   "bridge_score": 0.76064
+  },
+  {
+   "node_id": "ein:530242652",
+   "name": "Nature Conservancy",
+   "node_type": "nonprofit",
+   "bridge_score": 0.575893
+  },
+  {
+   "node_id": "ein:471289795",
+   "name": "Onion Foundation",
+   "node_type": "funder",
+   "bridge_score": 0.544672
+  },
+  {
+   "node_id": "ein:010387404",
+   "name": "Elmina B Sewall Foundation",
+   "node_type": "funder",
+   "bridge_score": 0.365505
+  },
+  {
+   "node_id": "gov:me-bpl",
+   "name": "Maine Bureau of Parks and Lands",
+   "node_type": "state_local_agency",
+   "bridge_score": 0.315902
+  },
+  {
+   "node_id": "ein:237099105",
+   "name": "Maine Coast Heritage Trust",
+   "node_type": "nonprofit",
+   "bridge_score": 0.303857
+  },
+  {
+   "node_id": "agency:usfws",
+   "name": "U.S. Fish and Wildlife Service",
+   "node_type": "federal_agency",
+   "bridge_score": 0.193867
+  },
+  {
+   "node_id": "ein:200041017",
+   "name": "Quimby Family Foundation",
+   "node_type": "funder",
+   "bridge_score": 0.183318
+  },
+  {
+   "node_id": "agency:nps",
+   "name": "National Park Service",
+   "node_type": "federal_agency",
+   "bridge_score": 0.164913
+  },
+  {
+   "node_id": "ein:455011505",
+   "name": "Southern Maine Conservation Collaborative",
+   "node_type": "nonprofit",
+   "bridge_score": 0.157095
+  },
+  {
+   "node_id": "gov:me-dacf",
+   "name": "Maine Department of Agriculture, Conservation and Forestry",
+   "node_type": "state_local_agency",
+   "bridge_score": 0.128092
+  }
+ ],
+ "isolates": [
+  {
+   "node_id": "ein:475467746",
+   "name": "Alamoosook Lake Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:850529567",
+   "name": "Almanac Region Land Trust",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:831318924",
+   "name": "American Caspian Horse Registry Corp",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:464964531",
+   "name": "Aroostook County Conservation Association",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:933759479",
+   "name": "Aroostook Sportsman Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:222586930",
+   "name": "Arthur E Howell Wildlife Conservation Center",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:943469294",
+   "name": "Augusta Trails",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:743057210",
+   "name": "Bagaduce Watershed Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010400845",
+   "name": "Bauneg Beg Lake Association Inc",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:301496426",
+   "name": "Bear Pond Improvement Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:842802407",
+   "name": "Berry Dexter Wilson Watershed Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:393209136",
+   "name": "Biome Friends Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:016153292",
+   "name": "Bioregional",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:422557086",
+   "name": "Blue Ridge Riders Sportsmans Club",
+   "form_type": null
+  },
+  {
+   "node_id": "ein:831192450",
+   "name": "Boothbay Harbor Waterfront Preservation",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:831916460",
+   "name": "Boothbay Region Maritime Foundation",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:331149382",
+   "name": "Brewer Land Trust",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:811458580",
+   "name": "Brownvilles Food Pantry for Deer",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:364943934",
+   "name": "Bunganut Pond Association Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:993040968",
+   "name": "Camden Hills Wildlife Trust",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:823104195",
+   "name": "Chemo Pond Lake Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010498816",
+   "name": "China Region Lakes Alliance",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:030465585",
+   "name": "Chiputneticook Lakes International Conservancy",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010495730",
+   "name": "Clary Lake Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010351986",
+   "name": "Cliff Island Coporation for Athletics & Conservation Education",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:842081478",
+   "name": "Cobbosseecontee Lake Association",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:423078768",
+   "name": "Cochnewagon Lake Preservation Assoc Iation",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:872114612",
+   "name": "Coggins Hill Preservation Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:263875103",
+   "name": "Cold Stream Campowners Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:815352681",
+   "name": "Collins Pond Improvement Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:300846239",
+   "name": "Community Lakes Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:812985353",
+   "name": "Conservation Media Group",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:823828562",
+   "name": "Coyote Center for Carnivore Ecology",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:843842904",
+   "name": "Cranberry Meadow Preserve",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:263683137",
+   "name": "Crescent Lake Watershed Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:331520758",
+   "name": "Damariscotta Mills Fish Ladder Restoration",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:844756477",
+   "name": "Dark Sky Maine",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:010513442",
+   "name": "Duck Pond Wildlife Care Center",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:931694396",
+   "name": "Earth Ocean Food Systems Ethos Inc",
+   "form_type": "990PF"
+  },
+  {
+   "node_id": "ein:010500413",
+   "name": "East Pond Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:413722507",
+   "name": "Echo Lake Association Incorporated",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:016131552",
+   "name": "Ecotat Trust",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:413461147",
+   "name": "Floraterra Inc",
+   "form_type": null
+  },
+  {
+   "node_id": "ein:204197368",
+   "name": "Fly Fishing in Maine Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010534203",
+   "name": "Flying Pond Improvement Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010476905",
+   "name": "Forest Lake Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:472174459",
+   "name": "Forks Area Trails Club",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:413190964",
+   "name": "Free the Andro",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010536513",
+   "name": "Friends of Blue Hill Bay",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010506346",
+   "name": "Friends of Craig Brook Incorporated",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:831654968",
+   "name": "Friends of Cross Lake",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:862830174",
+   "name": "Friends of Lake Winnecook Inc",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:453635502",
+   "name": "Friends of Lower and Middle Lead Mountain Ponds",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:843041544",
+   "name": "Friends of Mayor Baxter Woods",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:881497897",
+   "name": "Friends of Monson Pond",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:454645806",
+   "name": "Friends of Quimby Pond",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010452317",
+   "name": "Friends of Rachel Carson National Wildlife Refuge",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:510613859",
+   "name": "Friends of Richardson",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:392856509",
+   "name": "Friends of Shapleigh Pond",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:831119930",
+   "name": "Friends of Tim Pond",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:010449792",
+   "name": "Friends of Walker Pond",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:825509525",
+   "name": "Friends of Western Promenade",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:823869456",
+   "name": "Friends of Worthley Pond Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010499668",
+   "name": "Friends of the Boundary Mountains Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:470912315",
+   "name": "Friends of the Moosehorn",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:474435195",
+   "name": "Georges Pond Association",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:204369077",
+   "name": "Great Diamond Island Land Preserve",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:271096132",
+   "name": "Greater Minnehonk Lake Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:800610951",
+   "name": "Greater Pushaw Lake Association Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:421764960",
+   "name": "Green Lake Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:461274687",
+   "name": "Hancock and Sand Ponds Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:413740854",
+   "name": "Harriman Pond Lake Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010486407",
+   "name": "Hartley Mason Reservation",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:223225939",
+   "name": "Hedgehog Mountain Land Trust Inc",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:821770839",
+   "name": "Herphaven Reptile Rescue and Sanctuary",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010458230",
+   "name": "Housel-Ryan-Sheldon Wildlife Sanctuary",
+   "form_type": "990PF"
+  },
+  {
+   "node_id": "ein:010353283",
+   "name": "Howard Pond Preservation Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:471722224",
+   "name": "Island Falls Lakes Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:205655791",
+   "name": "Island Pond Watershed Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:821779165",
+   "name": "Keep the Kennebunk Dams Save the Mousam",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:822589146",
+   "name": "Kennebec River Company",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:413894298",
+   "name": "Kennebec River Restoration Trust",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:331888240",
+   "name": "Kennebec Riverview",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:820679262",
+   "name": "Keoka Lake Assn",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:871616709",
+   "name": "Keyes Pond Environmental Protection Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:943480860",
+   "name": "Lake Anasagunticook Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:261154163",
+   "name": "Lake Arrowhead Conservation Council",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:010537348",
+   "name": "Lake Weserrunset Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:300034585",
+   "name": "Lakes Assocation of Norway Maine Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:320400962",
+   "name": "Lcrc Land Conservation Corp",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:272243654",
+   "name": "Long Creek Watershed Management District",
+   "form_type": null
+  },
+  {
+   "node_id": "ein:010967755",
+   "name": "Long Pond Association",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:270829407",
+   "name": "Loon Pond Betterment Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:933951202",
+   "name": "Louds Island Conservancy",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:812926239",
+   "name": "Maikuchiga Global Solidarity",
+   "form_type": null
+  },
+  {
+   "node_id": "ein:260269003",
+   "name": "Maine Clammers Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:208823493",
+   "name": "Maine Guides Education Fund",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:414888979",
+   "name": "Maine Moose Coalition",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:992725523",
+   "name": "Maine Sfi Implementation Committee Inc",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:264461442",
+   "name": "Maine Sporting Camp Heritage Foundation",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010446281",
+   "name": "Maine Wilderness Watershed Trust Inc",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:991657750",
+   "name": "Maine Wildlife Rehabilitation",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:010492991",
+   "name": "Maine Wolf Coalition Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:237411541",
+   "name": "Maranacook Lake Association Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010538427",
+   "name": "Matagamon Lake Association Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:311632505",
+   "name": "Mcgrath Pond-Salmon Lake Association Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:810816580",
+   "name": "Meddybemps Lake Land Trust",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:237298310",
+   "name": "Mid-Coast Audubon Society",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:831103793",
+   "name": "Misfits Rehab",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:016013556",
+   "name": "Monhegan Associates Inc",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:270519466",
+   "name": "Moose Pond Association",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:550902677",
+   "name": "Moosehead Region Futures Corporation",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:992443573",
+   "name": "Moosehead Regional Land Trust Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:200218321",
+   "name": "Mountain Division Alliance",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:222510524",
+   "name": "Mousam Lake Region Association",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:813027053",
+   "name": "Nation Treasures",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:263658770",
+   "name": "New England Environmental Resource Federation",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:016150781",
+   "name": "New England Wildlife Trust",
+   "form_type": "990PF"
+  },
+  {
+   "node_id": "ein:334658957",
+   "name": "North Gorham Pond Invasive Plant Management Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:921673667",
+   "name": "Northern Maine Chapter 77 of Muskies Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:473367582",
+   "name": "One Fish Foundation",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:050530797",
+   "name": "Panther Pond Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:883098401",
+   "name": "Partners of Union River",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010494267",
+   "name": "Peaks Island Land Preserve",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:010478291",
+   "name": "Penobscot River and Bay Institute",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:923555853",
+   "name": "Penobscotsc1887",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:800810889",
+   "name": "Phillips Lake Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:016029569",
+   "name": "Pleasant Pond Protective Association Incorporated",
+   "form_type": null
+  },
+  {
+   "node_id": "ein:010445484",
+   "name": "Pleasant River Fish and Game Conservation Association Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:851101637",
+   "name": "Protect Maines Fishing Heritage Foundation",
+   "form_type": "990PF"
+  },
+  {
+   "node_id": "ein:010363468",
+   "name": "Prouts Neck Audubon Society",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:464909384",
+   "name": "Prouts Neck Conservancy",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:874131882",
+   "name": "Query Sanctuary Inc",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:010494738",
+   "name": "Range Ponds Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:392912510",
+   "name": "Rangeley Wild Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:900170146",
+   "name": "Raymond Waterways Protective Association",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:334826751",
+   "name": "Roarke Regenerative Land Management",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:851604522",
+   "name": "Royal River Alliance",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010390612",
+   "name": "Sabbath Day Lake Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:814919023",
+   "name": "Saco River Wildlife Center",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:392949985",
+   "name": "Sacred Connections Inc",
+   "form_type": null
+  },
+  {
+   "node_id": "ein:010495042",
+   "name": "Save Our Shores Maine",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:464819013",
+   "name": "Saving Maine",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:334665489",
+   "name": "Sebago Cove Preservation Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:920694548",
+   "name": "Sebec Lake Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:273341650",
+   "name": "Sheepscot Lake Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:994372429",
+   "name": "Sheepscot Meadow Farm Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:900591846",
+   "name": "Silver Lake Camp Owners Assoc Charter 19480006nd",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:931964890",
+   "name": "Skybird Wildlife Center Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:300663976",
+   "name": "Sportsmen Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:800229935",
+   "name": "Square Pond Improvement Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:222875544",
+   "name": "Squirrel Island Preservation Foundation",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:471989131",
+   "name": "State of Maine Dressage Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:392597125",
+   "name": "Sunny Hollow Sanctuary",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010346158",
+   "name": "Tacoma Lakes Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010517559",
+   "name": "Taylor Pond Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:413960056",
+   "name": "The Wild Blueberry Collective",
+   "form_type": null
+  },
+  {
+   "node_id": "ein:993243037",
+   "name": "Thomas Pond Improvement Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:414623076",
+   "name": "Three Mile Pond Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010357901",
+   "name": "Time & Tide Resource Conservation and Development Area",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:371791409",
+   "name": "Torsey Pond Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:710899864",
+   "name": "Tumbledown Conservation Alliance",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:393083634",
+   "name": "Tyrol Land Group Inc",
+   "form_type": null
+  },
+  {
+   "node_id": "ein:223128967",
+   "name": "Upper St John Land Trust",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:883758416",
+   "name": "Warren Brook Wildlife Rehabilitation",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:464985588",
+   "name": "Washington Lakes Association",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:261333099",
+   "name": "Watchic Lake Association Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:922026733",
+   "name": "Webber Pond Association Inc",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:010501444",
+   "name": "Westbrook Environmental Improvement Corporation",
+   "form_type": null
+  },
+  {
+   "node_id": "ein:821375696",
+   "name": "Whistle Pig Animal Welfare Service Corporation",
+   "form_type": "990EZ"
+  },
+  {
+   "node_id": "ein:822053464",
+   "name": "Wilder Waters Community",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:352706961",
+   "name": "Wilderness Miracles Wildlife Rehab Facility",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:861318669",
+   "name": "Wilderness Way Wildlife",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:392868658",
+   "name": "Wildwood Marsh Conservancy",
+   "form_type": "990-N"
+  },
+  {
+   "node_id": "ein:880706733",
+   "name": "Wolves of Maine Sanctuary",
+   "form_type": "990"
+  },
+  {
+   "node_id": "ein:813550835",
+   "name": "Woods Pond Water Quality Association",
+   "form_type": "990-N"
+  }
+ ],
+ "generated": "2026-12-03T19:22:48+00:00",
+ "pipeline_version": "0.1.0",
+ "region": {
+  "state": "ME",
+  "name": "Maine"
+ },
+ "counts": {
+  "nodes_by_type": {
+   "federal_agency": 9,
+   "funder": 55,
+   "tribal_nation": 4,
+   "nonprofit": 417,
+   "coalition": 1,
+   "state_local_agency": 17,
+   "dataset": 11
+  },
+  "evidence_by_type": {
+   "grant": 2200,
+   "federal_award": 881,
+   "co_held_easement": 989,
+   "related_org": 84,
+   "federal_subaward": 112,
+   "coalition_member": 83,
+   "data_sharing": 21
+  },
+  "evidence_by_status": {
+   "verified_record": 2055,
+   "auto_matched": 2302,
+   "name_only": 13
+  },
+  "core_orgs": 287,
+  "core_990n": 132,
+  "core_990ez": 38,
+  "core_no_size": 143,
+  "isolates": 176,
+  "name_only_nodes": 11,
+  "year_min": 1923,
+  "year_max": 2026
+ },
+ "sources": [
+  {
+   "key": "bmf",
+   "name": "IRS Exempt Organizations Business Master File",
+   "as_of": "2026-11-09",
+   "retrieved": "2026-12-03T18:21:38+00:00",
+   "url": "https://www.irs.gov/charities-non-profits/exempt-organizations-business-master-file-extract-eo-bmf",
+   "license": "Public domain (U.S. government work)"
+  },
+  {
+   "key": "irs990",
+   "name": "IRS Form 990 e-file XML (Schedules I and R, 990-PF)",
+   "as_of": "index years 2020 to 2026; newest complete tax year 2024",
+   "url": "https://www.irs.gov/charities-non-profits/form-990-series-downloads",
+   "license": "Public domain (U.S. government work)"
+  },
+  {
+   "key": "mcl",
+   "name": "Maine Conserved Lands (Maine DACF / MEGIS)",
+   "as_of": "2026-12-02",
+   "retrieved": "2026-12-03T18:23:46+00:00",
+   "url": "https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Conserved_Lands_All/FeatureServer/0",
+   "license": "State public data; publisher disclaimer: not legal boundaries, access not implied"
+  },
+  {
+   "key": "padus",
+   "name": "PAD-US 4.1 (USGS)",
+   "as_of": "2025-03-31",
+   "retrieved": "2026-12-03T18:24:06+00:00",
+   "url": "https://doi.org/10.5066/P96WBCHS",
+   "license": "Public domain (U.S. government work)"
+  },
+  {
+   "key": "usaspending",
+   "name": "USAspending.gov awards and subawards",
+   "as_of": "FY2015 to FY2026",
+   "retrieved": "2026-12-03T18:28:29+00:00",
+   "url": "https://api.usaspending.gov/",
+   "license": "Public domain (U.S. government work)"
+  },
+  {
+   "key": "mltn",
+   "name": "Maine Land Trust Network directory",
+   "as_of": "2026-12-03",
+   "url": "https://www.mltn.org/trusts/alphabetical/",
+   "license": "Listing used as evidence of a link only"
+  },
+  {
+   "key": "ltac",
+   "name": "Land Trust Accreditation Commission directory",
+   "as_of": "2026-12-03",
+   "url": "https://landtrustaccreditation.org/directory",
+   "license": "Used for an accredited yes/no attribute only; list not republished"
+  },
+  {
+   "key": "propublica",
+   "name": "ProPublica Nonprofit Explorer (links only)",
+   "as_of": "2026-12-03",
+   "url": "https://projects.propublica.org/nonprofits/",
+   "license": "CC BY-NC-ND 3.0; used for search and outbound links, no data republished"
+  }
+ ],
+ "entity_resolution": {
+  "gold_pairs": 1902,
+  "auto_accept": 88.0,
+  "review_floor": 75.0,
+  "conservation_pairs": 331,
+  "with_address": [
+   {
+    "threshold": 70,
+    "accepted": 1709,
+    "coverage": 0.899,
+    "precision": 0.962
+   },
+   {
+    "threshold": 75,
+    "accepted": 1682,
+    "coverage": 0.884,
+    "precision": 0.9697
+   },
+   {
+    "threshold": 80,
+    "accepted": 1657,
+    "coverage": 0.871,
+    "precision": 0.9716
+   },
+   {
+    "threshold": 82,
+    "accepted": 1639,
+    "coverage": 0.862,
+    "precision": 0.9713
+   },
+   {
+    "threshold": 85,
+    "accepted": 1621,
+    "coverage": 0.852,
+    "precision": 0.9729
+   },
+   {
+    "threshold": 88,
+    "accepted": 1609,
+    "coverage": 0.846,
+    "precision": 0.9739
+   },
+   {
+    "threshold": 90,
+    "accepted": 1602,
+    "coverage": 0.842,
+    "precision": 0.9744
+   },
+   {
+    "threshold": 92,
+    "accepted": 1557,
+    "coverage": 0.819,
+    "precision": 0.9794
+   },
+   {
+    "threshold": 95,
+    "accepted": 1543,
+    "coverage": 0.811,
+    "precision": 0.9812
+   }
+  ],
+  "state_hint_only": [
+   {
+    "threshold": 70,
+    "accepted": 1689,
+    "coverage": 0.888,
+    "precision": 0.9633
+   },
+   {
+    "threshold": 75,
+    "accepted": 1665,
+    "coverage": 0.875,
+    "precision": 0.9682
+   },
+   {
+    "threshold": 80,
+    "accepted": 1630,
+    "coverage": 0.857,
+    "precision": 0.9724
+   },
+   {
+    "threshold": 82,
+    "accepted": 1619,
+    "coverage": 0.851,
+    "precision": 0.9734
+   },
+   {
+    "threshold": 85,
+    "accepted": 1605,
+    "coverage": 0.844,
+    "precision": 0.9751
+   },
+   {
+    "threshold": 88,
+    "accepted": 1586,
+    "coverage": 0.834,
+    "precision": 0.9767
+   },
+   {
+    "threshold": 90,
+    "accepted": 1579,
+    "coverage": 0.83,
+    "precision": 0.9778
+   },
+   {
+    "threshold": 92,
+    "accepted": 1567,
+    "coverage": 0.824,
+    "precision": 0.9789
+   },
+   {
+    "threshold": 95,
+    "accepted": 1552,
+    "coverage": 0.816,
+    "precision": 0.9787
+   }
+  ],
+  "state_hint_only_conservation": [
+   {
+    "threshold": 70,
+    "accepted": 300,
+    "coverage": 0.906,
+    "precision": 0.9667
+   },
+   {
+    "threshold": 75,
+    "accepted": 294,
+    "coverage": 0.888,
+    "precision": 0.9762
+   },
+   {
+    "threshold": 80,
+    "accepted": 289,
+    "coverage": 0.873,
+    "precision": 0.9792
+   },
+   {
+    "threshold": 82,
+    "accepted": 287,
+    "coverage": 0.867,
+    "precision": 0.9826
+   },
+   {
+    "threshold": 85,
+    "accepted": 284,
+    "coverage": 0.858,
+    "precision": 0.9824
+   },
+   {
+    "threshold": 88,
+    "accepted": 280,
+    "coverage": 0.846,
+    "precision": 0.9821
+   },
+   {
+    "threshold": 90,
+    "accepted": 280,
+    "coverage": 0.846,
+    "precision": 0.9821
+   },
+   {
+    "threshold": 92,
+    "accepted": 278,
+    "coverage": 0.84,
+    "precision": 0.982
+   },
+   {
+    "threshold": 95,
+    "accepted": 275,
+    "coverage": 0.831,
+    "precision": 0.9818
+   }
+  ],
+  "labeled": null
+ },
+ "datasets": [
+  {
+   "node_id": "dataset:padus-4-1",
+   "name": "PAD-US 4.1 (USGS)",
+   "url": "https://doi.org/10.5066/P96WBCHS",
+   "records": 12572
+  },
+  {
+   "node_id": "dataset:maine-conserved-lands",
+   "name": "Maine Conserved Lands (Maine DACF / MEGIS)",
+   "url": "https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Conserved_Lands_All/FeatureServer",
+   "records": 12851,
+   "padus_records": 4404
+  },
+  {
+   "node_id": "dataset:usfs-lands",
+   "name": "USFS Land Status",
+   "url": null,
+   "records": 0,
+   "padus_records": 6
+  },
+  {
+   "node_id": "dataset:usfws-cadastral",
+   "name": "USFWS Cadastral Data",
+   "url": null,
+   "records": 0,
+   "padus_records": 27
+  },
+  {
+   "node_id": "dataset:nps-tracts",
+   "name": "NPS Land Resources Tracts",
+   "url": null,
+   "records": 0,
+   "padus_records": 5
+  },
+  {
+   "node_id": "dataset:tnc-secured-areas",
+   "name": "TNC Secured Areas (Northeast)",
+   "url": null,
+   "records": 0,
+   "padus_records": 4702
+  },
+  {
+   "node_id": "dataset:tpl-conservation-almanac",
+   "name": "TPL Conservation Almanac",
+   "url": null,
+   "records": 0,
+   "padus_records": 57
+  },
+  {
+   "node_id": "dataset:tpl-parkserve",
+   "name": "TPL ParkServe",
+   "url": null,
+   "records": 0,
+   "padus_records": 336
+  },
+  {
+   "node_id": "dataset:tnc-lands",
+   "name": "TNC Lands",
+   "url": null,
+   "records": 0,
+   "padus_records": 258
+  },
+  {
+   "node_id": "dataset:nrcs-easements",
+   "name": "NRCS Easements",
+   "url": null,
+   "records": 0,
+   "padus_records": 54
+  },
+  {
+   "node_id": "dataset:nced",
+   "name": "National Conservation Easement Database",
+   "url": "https://conservationeasement.us/",
+   "records": 0,
+   "padus_records": 2707
+  }
+ ]
+}

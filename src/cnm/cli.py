@@ -112,6 +112,14 @@ def build() -> None:
     typer.echo(stats)
 
 
+@fetch.command("boundaries")
+def fetch_boundaries(refresh: bool = False) -> None:
+    """Census county boundaries for the region (offline map base)."""
+    from cnm.sources import boundaries
+
+    typer.echo(f"counties: {boundaries.fetch(refresh=refresh)}")
+
+
 @app.command("parse-irs")
 def parse_irs() -> None:
     """Parse cached 990 XML into filings, grants and related-org tables."""

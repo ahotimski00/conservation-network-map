@@ -1,0 +1,262 @@
+import {
+  Map as MLMap,
+  NavigationControl,
+  Popup,
+  type ExpressionSpecification,
+  type FilterSpecification,
+  type MapMouseEvent,
+  type StyleSpecification,
+} from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import type { NodeRec } from "./data";
+import { acres, cssVar, esc } from "./format";
+import { state, subscribe, update, yearWindow } from "./state";
+
+type Feature = { type: "Feature"; properties: Record<string, unknown>; geometry: { type: string; coordinates: unknown } };
+type FC = { type: "FeatureCollection"; features: Feature[] };
+
+let map: MLMap;
+let data: FC | null = null;
+let nodeById = new Map<string, NodeRec>();
+let partnersOf: (id: string) => string[] = () => [];
+const SECTOR_OF: Record<string, string> = {
+  nonprofit: "n", funder: "f", federal_agency: "g", state_local_agency: "g", tribal_nation: "g",
+  coalition: "x", dataset: "x",
+};
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function colors() {
+  return {
+    n: cssVar("--nonprofit"), f: cssVar("--funder"), g: cssVar("--public"), x: cssVar("--neutral"),
+    surface: cssVar("--surface"), ink: cssVar("--ink"), ink2: cssVar("--ink-2"), hair: cssVar("--hair"),
+    axis: cssVar("--axis"), page: cssVar("--page"),
+  };
+}
+
+function hatch(color: string): ImageData {
+  const s = 8;
+  const c = document.createElement("canvas");
+  c.width = c.height = s;
+  const g = c.getContext("2d")!;
+  g.strokeStyle = color;
+  g.lineWidth = 1.6;
+  g.beginPath();
+  for (let o = -s; o <= s; o += 4) {
+    g.moveTo(o, s);
+    g.lineTo(o + s, 0);
+  }
+  g.stroke();
+  return g.getImageData(0, 0, s, s);
+}
+
+function addPatterns(): void {
+  const c = colors();
+  for (const k of ["n", "f", "g", "x"] as const) {
+    const id = `hatch-${k}`;
+    if (map.hasImage(id)) map.removeImage(id);
+    map.addImage(id, hatch(c[k]), { pixelRatio: 2 });
+  }
+}
+
+function style(): StyleSpecification {
+  const c = colors();
+  return {
+    version: 8,
+    sources: {
+      relief: {
+        type: "raster",
+        tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSShadedReliefOnly/MapServer/tile/{z}/{y}/{x}"],
+        tileSize: 256,
+        maxzoom: 16,
+        attribution: "Relief: USGS The National Map",
+      },
+      counties: { type: "geojson", data: new URL("data/counties.geojson", location.href).href, attribution: "Boundaries: U.S. Census Bureau" },
+    },
+    layers: [
+      { id: "bg", type: "background", paint: { "background-color": c.page } },
+      { id: "relief", type: "raster", source: "relief", paint: { "raster-opacity": 0.32, "raster-saturation": -1, "raster-contrast": -0.15 } },
+      { id: "counties-fill", type: "fill", source: "counties", paint: { "fill-color": c.surface, "fill-opacity": 0.35 } },
+      { id: "counties-line", type: "line", source: "counties", paint: { "line-color": c.axis, "line-width": 0.8 } },
+    ],
+  };
+}
+
+function sectorExpr(slot: "s1" | "s2"): ExpressionSpecification {
+  const c = colors();
+  return ["match", ["get", slot], "n", c.n, "f", c.f, "g", c.g, c.x];
+}
+
+function yearFilter(): FilterSpecification {
+  const w = yearWindow();
+  if (!w) return ["boolean", true];
+  return ["any", ["!", ["has", "y"]], ["all", [">=", ["get", "y"], w[0]], ["<=", ["get", "y"], w[1]]]];
+}
+
+function holderIn(ids: string[]): FilterSpecification {
+  return ["any", ["in", ["get", "h1"], ["literal", ids]], ["in", ["get", "h2"], ["literal", ids]]];
+}
+
+function addFootprintLayers(): void {
+  if (!data) return;
+  if (!map.getSource("fp")) map.addSource("fp", { type: "geojson", data: data as never, attribution: "Parcels: Maine Conserved Lands (DACF/MEGIS)" });
+  addPatterns();
+  const c = colors();
+  const isEasement: ExpressionSpecification = ["==", ["get", "k1"], "easement"];
+  map.addLayer({ id: "fp-fee", type: "fill", source: "fp", filter: ["!", isEasement] as FilterSpecification,
+    paint: { "fill-color": sectorExpr("s1"), "fill-opacity": 0.55 } });
+  map.addLayer({ id: "fp-esmt", type: "fill", source: "fp", filter: isEasement as FilterSpecification,
+    paint: { "fill-pattern": ["concat", "hatch-", ["get", "s1"]], "fill-opacity": 0.85 } });
+  map.addLayer({ id: "fp-line", type: "line", source: "fp", minzoom: 9,
+    paint: { "line-color": sectorExpr("s1"), "line-width": 0.6, "line-opacity": 0.6 } });
+  map.addLayer({ id: "fp-partner", type: "line", source: "fp", filter: ["boolean", false],
+    paint: { "line-color": c.ink2, "line-width": 1.2 } });
+  map.addLayer({ id: "fp-sel", type: "line", source: "fp", filter: ["boolean", false],
+    paint: { "line-color": c.ink, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.2, 12, 2.4] } });
+  applyFilters();
+}
+
+export function initMap(container: HTMLElement, nodes: NodeRec[], partners: (id: string) => string[]): void {
+  nodeById = new Map(nodes.map((n) => [n.id, n]));
+  partnersOf = partners;
+  map = new MLMap({
+    container,
+    style: style(),
+    bounds: [[-71.2, 42.95], [-66.8, 47.5]],
+    fitBoundsOptions: { padding: 16 },
+    attributionControl: { compact: true },
+    cooperativeGestures: false,
+    dragRotate: false,
+    pitchWithRotate: false,
+  });
+  map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__map = map;
+  map.on("error", (ev: { error?: { message?: string } }) => {
+    // The relief basemap is optional; failures (offline) leave the county base in place.
+    if (String(ev.error?.message ?? "").includes("nationalmap")) return;
+    console.warn(ev.error);
+  });
+  map.on("load", async () => {
+    const res = await fetch("data/footprints.geojson");
+    data = (await res.json()) as FC;
+    for (const f of data.features) {
+      const p = f.properties;
+      p.s1 = SECTOR_OF[nodeById.get(String(p.h1))?.type ?? ""] ?? (p.h2 ? SECTOR_OF[nodeById.get(String(p.h2))?.type ?? ""] : "x") ?? "x";
+      if (!p.h1 && p.h2) p.k1 = p.k2;
+    }
+    addFootprintLayers();
+    if (state.selected) fitTo(state.selected);
+    map.once("idle", () => (document.body.dataset.mapReady = "1"));
+  });
+  map.on("click", (ev: MapMouseEvent) => {
+    const hits = map.queryRenderedFeatures(ev.point, { layers: ["fp-fee", "fp-esmt"] });
+    if (!hits.length) return;
+    const p = hits[0]!.properties as Record<string, unknown>;
+    const holders = [p.h1, p.h2].filter(Boolean).map(String);
+    const items = holders
+      .map((h) => `<li><button type="button" class="link" data-node="${esc(h)}">${esc(nodeById.get(h)?.name ?? h)}</button>
+        <span class="num">${esc(h === p.h1 ? p.k1 ?? "" : p.k2 ?? "")}</span></li>`)
+      .join("");
+    const html = `<ul class="list">${items}</ul>
+      <div class="note">${acres(Number(p.ac))}${p.y ? ` · acquired ${p.y}` : ""}${p.lmf ? " · Land for Maine's Future" : ""}</div>`;
+    const popup = new Popup({ closeButton: true, maxWidth: "280px" }).setLngLat(ev.lngLat).setHTML(html).addTo(map);
+    popup.getElement().addEventListener("click", (e: MouseEvent) => {
+      const b = (e.target as HTMLElement).closest("button[data-node]") as HTMLButtonElement | null;
+      if (b) {
+        update({ selected: b.dataset.node! });
+        popup.remove();
+      }
+    });
+  });
+  for (const layer of ["fp-fee", "fp-esmt"]) {
+    map.on("mouseenter", layer, () => (map.getCanvas().style.cursor = "pointer"));
+    map.on("mouseleave", layer, () => (map.getCanvas().style.cursor = ""));
+  }
+  subscribe((s, changed) => {
+    if (changed.has("selected") || changed.has("allYears") || changed.has("yearTo") || changed.has("singleYear") || changed.has("edgeTypes")) {
+      applyFilters();
+    }
+    if (changed.has("selected") && s.selected) fitTo(s.selected);
+    if (changed.has("view") && s.view === "network") setTimeout(() => map.resize(), 0);
+  });
+}
+
+function applyFilters(): void {
+  if (!map.getLayer("fp-fee")) return;
+  const yf = yearFilter();
+  const sel = state.selected;
+  const isEasement: FilterSpecification = ["==", ["get", "k1"], "easement"];
+  map.setFilter("fp-fee", ["all", ["!", isEasement], yf] as FilterSpecification);
+  map.setFilter("fp-esmt", ["all", isEasement, yf] as FilterSpecification);
+  map.setFilter("fp-line", yf);
+  if (sel) {
+    const partners = partnersOf(sel);
+    const dim: ExpressionSpecification = ["case", holderIn([sel]) as ExpressionSpecification, 0.85,
+      holderIn(partners) as ExpressionSpecification, 0.45, 0.07];
+    map.setPaintProperty("fp-fee", "fill-opacity", dim);
+    map.setPaintProperty("fp-esmt", "fill-opacity", ["case", holderIn([sel]) as ExpressionSpecification, 1,
+      holderIn(partners) as ExpressionSpecification, 0.6, 0.1]);
+    map.setFilter("fp-sel", ["all", holderIn([sel]), yf] as FilterSpecification);
+    map.setFilter("fp-partner", ["all", holderIn(partners), yf] as FilterSpecification);
+  } else {
+    map.setPaintProperty("fp-fee", "fill-opacity", 0.55);
+    map.setPaintProperty("fp-esmt", "fill-opacity", 0.85);
+    map.setFilter("fp-sel", ["boolean", false]);
+    map.setFilter("fp-partner", ["boolean", false]);
+  }
+}
+
+function fitTo(id: string): void {
+  if (!data) return;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  let found = false;
+  const visit = (c: unknown): void => {
+    if (Array.isArray(c) && typeof c[0] === "number") {
+      const [x, y] = c as [number, number];
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    } else if (Array.isArray(c)) c.forEach(visit);
+  };
+  for (const f of data.features) {
+    const p = f.properties;
+    if (p.h1 === id || p.h2 === id) {
+      found = true;
+      visit(f.geometry.coordinates);
+    }
+  }
+  if (found) {
+    map.fitBounds([[minX, minY], [maxX, maxY]], { padding: 40, maxZoom: 11, duration: reduceMotion ? 0 : 700 });
+  } else {
+    map.fitBounds([[-71.2, 42.95], [-66.8, 47.5]], { padding: 16, duration: reduceMotion ? 0 : 500 });
+  }
+}
+
+export function setRelief(on: boolean): void {
+  if (map.getLayer("relief")) map.setLayoutProperty("relief", "visibility", on ? "visible" : "none");
+}
+
+export function retheme(): void {
+  if (!map) return;
+  const c = colors();
+  map.setPaintProperty("bg", "background-color", c.page);
+  map.setPaintProperty("counties-fill", "fill-color", c.surface);
+  map.setPaintProperty("counties-line", "line-color", c.axis);
+  if (map.getLayer("fp-fee")) {
+    addPatterns();
+    map.setPaintProperty("fp-fee", "fill-color", sectorExpr("s1"));
+    map.setPaintProperty("fp-line", "line-color", sectorExpr("s1"));
+    map.setPaintProperty("fp-sel", "line-color", c.ink);
+    map.setPaintProperty("fp-partner", "line-color", c.ink2);
+  }
+}
+
+export function legendHTML(): string {
+  return `
+    <span class="item"><span class="swatch sq" style="background:var(--nonprofit)"></span>Owned (fee)</span>
+    <span class="item" style="color:var(--nonprofit)"><span class="swatch hatch"></span><span style="color:var(--ink-2)">Easement</span></span>
+    <span class="item"><span class="swatch sq" style="background:var(--public)"></span>Public holder</span>
+    <span class="item"><span class="swatch sq" style="background:var(--funder)"></span>Funder holder</span>
+    <span class="note">Selected org: dark outline · partners: gray outline. Click a parcel to see its holders.</span>`;
+}
+
+export function resizeMap(): void {
+  map?.resize();
+}

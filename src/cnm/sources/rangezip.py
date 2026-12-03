@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import struct
+import time
 import zipfile
 import zlib
 from dataclasses import dataclass
@@ -120,25 +121,35 @@ def cached_directory(url: str, client: httpx.Client, cache_dir: Path) -> pl.Data
     return df
 
 
+def _get_range(client: httpx.Client, url: str, start: int, end: int, tries: int = 4) -> bytes:
+    """GET a byte range with retries on timeouts and transient server errors."""
+    for attempt in range(tries):
+        try:
+            resp = client.get(url, headers={"Range": f"bytes={start}-{end}"})
+            if resp.status_code == 206:
+                return resp.content
+            if resp.status_code not in (429, 500, 502, 503, 504):
+                raise OSError(f"server ignored range request ({resp.status_code}) for {url}")
+        except httpx.TransportError:
+            if attempt == tries - 1:
+                raise
+        time.sleep(2.0 * (attempt + 1))
+    raise OSError(f"range request failed after {tries} tries for {url}")
+
+
 def read_member(url: str, entry: Entry, client: httpx.Client, slack: int = 512) -> bytes:
     """Fetch and decompress one member using its central-directory entry."""
     name_len = len(entry.name.encode("utf-8"))
     start = entry.header_offset
     want = LOCAL_HEADER.size + name_len + slack + entry.compress_size
-    resp = client.get(url, headers={"Range": f"bytes={start}-{start + want - 1}"})
-    if resp.status_code != 206:
-        raise OSError(f"server ignored range request ({resp.status_code}) for {url}")
-    blob = resp.content
+    blob = _get_range(client, url, start, start + want - 1)
     sig, *_rest, fn_len, extra_len = LOCAL_HEADER.unpack_from(blob, 0)
     if sig != LOCAL_SIG:
         raise ValueError(f"bad local header signature for {entry.name}")
     data_start = LOCAL_HEADER.size + fn_len + extra_len
     data_end = data_start + entry.compress_size
     if data_end > len(blob):
-        more = client.get(
-            url, headers={"Range": f"bytes={start + len(blob)}-{start + data_end - 1}"}
-        )
-        blob += more.content
+        blob += _get_range(client, url, start + len(blob), start + data_end - 1)
     payload = blob[data_start:data_end]
     if entry.compress_type == zipfile.ZIP_STORED:
         return payload

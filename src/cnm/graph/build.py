@@ -24,7 +24,7 @@ import geopandas as gpd
 import polars as pl
 
 from cnm.config import INTERIM, load_yaml, settings
-from cnm.er.normalize import ORG_WORDS, normalize
+from cnm.er.normalize import ORG_WORDS, clean_org_name, normalize
 from cnm.er.pipeline import MENTIONS_PATH
 from cnm.sources import bmf, directories, footprints, irs_pipeline, usaspending
 
@@ -203,7 +203,7 @@ def build() -> Graph:
     mcl["h1"], mcl["h2"] = h1, h2
     pairs_seen: set[tuple[str, str]] = set()
     for row in mcl.itertuples(index=False):
-        if row.h1 and row.h2 and row.h1 != row.h2:
+        if isinstance(row.h1, str) and isinstance(row.h2, str) and row.h1 != row.h2:
             a, c = sorted([row.h1, row.h2])
             pairs_seen.add((a, c))
             subtype = "project_agreement" if row.CONS2_TYPE == "Project Agreement" else "co_held"
@@ -313,22 +313,34 @@ def _nodes(e: pl.DataFrame, mcl: gpd.GeoDataFrame, b: pl.DataFrame, bodies: pl.D
     )
     bmf_by = {f"ein:{r['ein']}": r for r in b.iter_rows(named=True)}
 
-    holders = set(mcl["h1"].dropna()) | set(mcl["h2"].dropna())
+    holders = {h for h in [*mcl["h1"], *mcl["h2"]] if isinstance(h, str)}
     pad_holders = {
         h[0] for (src, _rid, _role), hits in _mention_map().items() if src == "padus" for h in hits
     }
     listed = set(e.filter(pl.col("edge_type") == "coalition_member")["source"].to_list())
     fed_e = e.filter(pl.col("edge_type").is_in(["federal_award", "federal_subaward"]))
     fed = set(fed_e["source"].to_list()) | set(fed_e["target"].to_list())
-    conservation_ntee = {k for k, r in bmf_by.items() if r["ntee"] and re.match(r"^(C|D3)", r["ntee"])}
-
-    relevant = core | holders | pad_holders | listed | fed | set(funders) | conservation_ntee
+    # In the region: conservation NTEE (land, water, wildlife, environmental education,
+    # alliances and research) counts. Out of the region, only a direct tie to Maine
+    # land, Maine federal work, a Maine directory, or the curated funder list counts.
+    conservation_ntee = {
+        k for k, r in bmf_by.items()
+        if r["ntee"] and re.match(r"^(C0|C3|C6|C9|D3)", r["ntee"]) and r["state"] == st
+    }
+    in_region_fed = {
+        n for n in fed if not n.startswith("ein:") or (bmf_by.get(n) or {}).get("state") == st
+        or n in holders or n in pad_holders
+    }
+    relevant = core | holders | pad_holders | listed | in_region_fed | set(funders) | conservation_ntee
     # Grants only count toward relevance on the recipient side.
     grants = e.filter(pl.col("edge_type") == "grant")
     grant_ok = grants.filter(pl.col("target").is_in(list(relevant)))
     grantors = set(grant_ok["source"].to_list())
     related = e.filter((pl.col("edge_type") == "related_org") & (pl.col("subtype") == "schedule_r"))
-    rel_nodes = set(related.filter(pl.col("source").is_in(list(relevant)))["target"].to_list())
+    rel_nodes = {
+        t for t in related.filter(pl.col("source").is_in(list(relevant)))["target"].to_list()
+        if (bmf_by.get(t) or {}).get("state") == st
+    }
 
     ids = set()
     for col in ("source", "target"):
@@ -378,7 +390,7 @@ def _nodes(e: pl.DataFrame, mcl: gpd.GeoDataFrame, b: pl.DataFrame, bodies: pl.D
                 elif r["revenue_amt"]:
                     row.update(revenue=r["revenue_amt"], assets=r["asset_amt"], size_basis="IRS BMF (latest return)")
             row["in_region"] = row["state"] == st
-            is_pf = bool(r and r["foundation"] in ("02", "03", "04"))
+            is_pf = bool(r and r["foundation"] == "04")  # non-operating private foundation
             is_t = bool(r and r["ntee"] and r["ntee"].startswith("T"))
             kind = funders.get(nid, {}).get("kind")
             row["node_type"] = "funder" if (kind == "funder" or (kind is None and (is_pf or is_t))) else "nonprofit"
@@ -400,7 +412,11 @@ _UPPER = {"usa", "us", "nh", "me", "vt", "ma", "ny", "ii", "iii", "llc", "nrcs",
 
 
 def _title(s: str | None) -> str | None:
-    """'MAINE COAST HERITAGE TRUST' -> 'Maine Coast Heritage Trust' (mixed-case input is kept)."""
+    """'MAINE COAST HERITAGE TRUST' -> 'Maine Coast Heritage Trust' (mixed-case input is kept).
+
+    Person-name tails ('... John Q Doe Trustee', '... FBO ...') are removed first.
+    """
+    s = clean_org_name(s)
     if not s:
         return s
     if not s.isupper():
@@ -413,7 +429,9 @@ def _title(s: str | None) -> str | None:
         elif i and w in _SMALL:
             out.append(w)
         else:
-            out.append(w[:1].upper() + w[1:])
+            out.append("-".join(part[:1].upper() + part[1:] for part in w.split("-")))
+    if out and out[-1] in ("Tr", "Tr."):
+        out[-1] = "Trust"
     return " ".join(out)
 
 

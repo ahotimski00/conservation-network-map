@@ -87,3 +87,13 @@ def test_person_names_never_auto_matched(resolver: Resolver) -> None:
     res = resolver.resolve("Jane Q. Doe", "t", state="ME")
     assert res.node_id is None and res.person_like
     assert "Jane" not in res.public_raw()
+
+
+def test_clean_org_name_drops_person_tails() -> None:
+    from cnm.er.normalize import clean_org_name
+
+    assert clean_org_name("LIBRA FOUNDATION OWEN W WELLS TRUSTEE") == "LIBRA FOUNDATION"
+    assert clean_org_name("Smith Family Trust FBO Jane Doe") == "Smith Family Trust"
+    assert clean_org_name("Example Charitable Trust Bank of America NA Trustee") == \
+        "Example Charitable Trust Bank of America NA Trustee"
+    assert clean_org_name("Maine Coast Heritage Trust") == "Maine Coast Heritage Trust"

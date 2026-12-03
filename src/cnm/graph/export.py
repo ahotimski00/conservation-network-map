@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -20,23 +21,25 @@ from cnm.sources import bmf, irs990, usaspending
 SIMPLIFY_M = 30.0
 
 
-def _kind(t: str | None) -> str | None:
+def _kind(t: object) -> str | None:
+    if not isinstance(t, str) or not t.strip():
+        return None
     if t in FEE_TYPES:
         return "fee"
     if t in EASEMENT_TYPES:
         return "easement"
     if t == "Project Agreement":
         return "agreement"
-    return "other" if t else None
+    return "other"
 
 
 def _footprints(graph: Graph, node_ids: set[str]) -> gpd.GeoDataFrame:
     p = graph.parcels.copy()
     p["h1"] = p["h1"].where(p["h1"].isin(node_ids))
     p["h2"] = p["h2"].where(p["h2"].isin(node_ids))
-    p = p[p["h1"].notna() | p["h2"].notna()].copy()
-    p["k1"] = p["CONS1_TYPE"].map(_kind)
-    p["k2"] = p["CONS2_TYPE"].map(_kind)
+    p = p[(p["h1"].notna() | p["h2"].notna()) & p.geometry.notna()].copy()
+    p["k1"] = [_kind(v) for v in p["CONS1_TYPE"].astype(object)]
+    p["k2"] = [_kind(v) for v in p["CONS2_TYPE"].astype(object)]
     p["gap"] = p["GAP_STATUS"].astype("string").str.extract(r"^(\d)", expand=False)
     p["lmf"] = p["LMF_ID"].notna() & (p["LMF_ID"].astype("string").str.strip() != "")
     keep = ["OBJECTID", "CL_UNIQUEID", "h1", "k1", "h2", "k2", "acq_year", "gis_acres", "gap", "lmf", "geometry"]
@@ -46,10 +49,11 @@ def _footprints(graph: Graph, node_ids: set[str]) -> gpd.GeoDataFrame:
 def _web_geojson(fp: gpd.GeoDataFrame, path: Path) -> int:
     g = fp.to_crs(26919)
     g["geometry"] = g.geometry.simplify(SIMPLIFY_M, preserve_topology=True)
-    g = g[~g.geometry.is_empty].to_crs(4326)
+    g = g[g.geometry.notna() & ~g.geometry.is_empty].to_crs(4326)
     feats = []
     for row in g.itertuples(index=False):
-        props: dict[str, Any] = {"id": int(row.mcl_objectid), "ac": round(float(row.gis_acres), 1)}
+        ac = float(row.gis_acres)
+        props: dict[str, Any] = {"id": int(row.mcl_objectid), "ac": round(ac, 1) if math.isfinite(ac) else 0.0}
         for k in ("h1", "k1", "h2", "k2", "gap"):
             v = getattr(row, k)
             if v is not None and str(v) not in ("nan", "<NA>", "None"):
@@ -118,8 +122,8 @@ def write(graph: Graph) -> dict[str, Any]:
     fp = _footprints(graph, set(nodes["node_id"].to_list()))
     acres = _acres_by_node(fp)
     nodes = nodes.join(acres, on="node_id", how="left").with_columns(
-        pl.col("acres_fee").fill_null(0.0), pl.col("acres_easement").fill_null(0.0),
-        pl.col("acres_other").fill_null(0.0), pl.col("parcels").fill_null(0),
+        pl.col("acres_fee").fill_nan(0.0).fill_null(0.0), pl.col("acres_easement").fill_nan(0.0).fill_null(0.0),
+        pl.col("acres_other").fill_nan(0.0).fill_null(0.0), pl.col("parcels").fill_null(0),
     )
 
     nodes.write_parquet(PROCESSED / "nodes.parquet")
@@ -158,7 +162,8 @@ def _acres_by_node(fp: gpd.GeoDataFrame) -> pl.DataFrame:
     for row in fp.itertuples(index=False):
         for h, k in ((row.h1, row.k1), (row.h2, row.k2)):
             if isinstance(h, str):
-                rows.append({"node_id": h, "kind": k or "other", "acres": float(row.gis_acres)})
+                a = float(row.gis_acres)
+                rows.append({"node_id": h, "kind": k or "other", "acres": a if math.isfinite(a) else 0.0})
     df = pl.DataFrame(rows)
     return df.group_by("node_id").agg(
         acres_fee=pl.col("acres").filter(pl.col("kind") == "fee").sum(),
@@ -185,7 +190,8 @@ def _web_nodes(nodes: pl.DataFrame) -> list[dict[str, Any]]:
             "fee": round(r["acres_fee"]), "esmt": round(r["acres_easement"]), "oth": round(r["acres_other"]),
             "parcels": r["parcels"],
         }
-        out.append({k: v for k, v in d.items() if v not in (None, False, "")})
+        # Drop empty values to keep the file small; numbers (including 0) and True stay.
+        out.append({k: v for k, v in d.items() if not (v is None or v is False or v == "")})
     return out
 
 

@@ -167,14 +167,18 @@ def fetch_filings(filings: pl.DataFrame, workers: int = 6) -> pl.DataFrame:
             tmp.rename(path)
             return str(row["object_id"])
 
-        done = 0
+        done = failed = 0
         with ThreadPoolExecutor(max_workers=workers) as pool:
             futures = [pool.submit(work, row) for row in located.iter_rows(named=True)]
             for fut in as_completed(futures):
-                fut.result()
+                try:
+                    fut.result()
+                except Exception as exc:  # one bad member must not stop the run
+                    failed += 1
+                    print(f"  failed: {exc}")
                 done += 1
                 if done % 100 == 0:
-                    print(f"  fetched {done}/{len(futures)} filings")
+                    print(f"  fetched {done}/{len(futures)} filings ({failed} failed)", flush=True)
     return filings.with_columns(
         xml_path=pl.col("object_id").map_elements(lambda o: str(XML_DIR / f"{o}.xml"), return_dtype=pl.Utf8)
     ).filter(pl.col("xml_path").map_elements(lambda p: Path(p).exists(), return_dtype=pl.Boolean))

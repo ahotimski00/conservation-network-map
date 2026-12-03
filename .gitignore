@@ -21,3 +21,6 @@ presenting/
 .DS_Store
 .env
 .env.*
+
+# Full-resolution footprints (19 MB); rebuild with `cnm build`
+data/processed/footprints.parquet

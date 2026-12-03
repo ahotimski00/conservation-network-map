@@ -128,3 +128,31 @@ def looks_like_person(raw: str) -> bool:
     return all(w[0].isupper() for w in words if len(w) > 1)
 
 
+
+
+_TRUSTEE_WORD = re.compile(r"^(?:co-)?(?:trustees?|ttees?|tr)\.?$", re.IGNORECASE)
+_FBO_TAIL = re.compile(r"\s+(?:f/?b/?o|u/?w|u/?a|for the benefit of)\b.*$", re.IGNORECASE)
+
+
+def clean_org_name(name: str | None) -> str | None:
+    """Drop person-name tails that some IRS legal names carry.
+
+    'Libra Foundation Owen W Wells Trustee' -> 'Libra Foundation';
+    'Smith Family Trust FBO Jane Doe' -> 'Smith Family Trust'. Bank trustees
+    ('... Bank of America NA Trustee') are organizations and are kept.
+    """
+    if not name:
+        return name
+    out = _FBO_TAIL.sub("", name).strip()
+    toks = out.split()
+    if len(toks) > 2 and _TRUSTEE_WORD.match(toks[-1]):
+        for k in (4, 3, 2):
+            seg = toks[-1 - k : -1]
+            before = toks[-2 - k].lower() if len(toks) - 2 - k >= 0 else ""
+            bankish = {w.lower().strip(".") for w in seg} & {"na", "n.a", "bank", "co", "company", "fsb"}
+            if before in {"of", "the", "and"} or bankish:
+                continue
+            if len(seg) == k and len(toks) - 1 - k >= 1 and looks_like_person(" ".join(seg)):
+                out = " ".join(toks[: -1 - k])
+                break
+    return out or name

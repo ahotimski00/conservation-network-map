@@ -140,35 +140,61 @@ def compute(nodes: pl.DataFrame, agg: pl.DataFrame) -> tuple[pl.DataFrame, dict[
 
 
 def layout(nodes: pl.DataFrame, agg: pl.DataFrame) -> dict[str, tuple[float, float]]:
-    """ForceAtlas2 positions for connected nodes; isolates on an outer ring by type."""
+    """ForceAtlas2 for the collaboration graph; satellites placed afterwards.
+
+    Coalition and dataset nodes are not part of the force layout (they would be
+    pushed to the edge and squeeze everything else); each sits at the centroid of
+    the organizations it links to. Coordinates are scaled by the 2nd-98th
+    percentile span and clipped, so a few far-flung nodes don't shrink the core.
+    Organizations with no recorded link go on outer rings, grouped by type.
+    """
     g = collaboration_graph(nodes, agg)
-    for r in agg.filter(pl.col("edge_type").is_in(["coalition_member", "data_sharing"])).iter_rows(named=True):
-        a, b = r["source"], r["target"]
-        g.add_node(a)
-        g.add_node(b)
-        if not g.has_edge(a, b):
-            g.add_edge(a, b, w=0.15, count=0, amount=0.0)
     connected = g.subgraph([n for n in g if g.degree(n) > 0]).copy()
     pos: dict[str, tuple[float, float]] = {}
     if len(connected):
-        raw = nx.forceatlas2_layout(connected, max_iter=1500, scaling_ratio=4.0, gravity=1.5,
-                                    weight="w", dissuade_hubs=True, linlog=False, seed=SEED)
-        xs = [p[0] for p in raw.values()]
-        ys = [p[1] for p in raw.values()]
-        cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
-        span = max(max(xs) - min(xs), max(ys) - min(ys)) / 2 or 1.0
-        pos = {n: ((p[0] - cx) / span, (p[1] - cy) / span) for n, p in raw.items()}
-    isolates = [n for n in nodes["node_id"].to_list() if n not in pos]
+        raw = nx.forceatlas2_layout(connected, max_iter=2500, scaling_ratio=3.0, gravity=3.0,
+                                    weight="w", distributed_action=False, linlog=False, seed=SEED)
+        xs = sorted(p[0] for p in raw.values())
+        ys = sorted(p[1] for p in raw.values())
+
+        def q(v: list[float], f: float) -> float:
+            return v[min(len(v) - 1, max(0, int(f * (len(v) - 1))))]
+
+        cx, cy = (q(xs, 0.02) + q(xs, 0.98)) / 2, (q(ys, 0.02) + q(ys, 0.98)) / 2
+        span = max(q(xs, 0.98) - q(xs, 0.02), q(ys, 0.98) - q(ys, 0.02)) / 2 or 1.0
+        for n, p in raw.items():
+            x, y = (p[0] - cx) / span, (p[1] - cy) / span
+            r = math.hypot(x, y)
+            if r > 1.12:
+                x, y = x / r * 1.12, y / r * 1.12
+            pos[n] = (x, y)
+    # Satellites: coalition and datasets at the centroid of their linked organizations.
+    sat = agg.filter(pl.col("edge_type").is_in(["coalition_member", "data_sharing"]))
+    members: dict[str, list[str]] = defaultdict(list)
     type_of = dict(zip(nodes["node_id"], nodes["node_type"], strict=True))
+    for r in sat.iter_rows(named=True):
+        for a, b in ((r["source"], r["target"]), (r["target"], r["source"])):
+            if type_of.get(a) in ("coalition", "dataset"):
+                members[a].append(b)
+    for i, (n, ms) in enumerate(sorted(members.items())):
+        pts = [pos[m] for m in ms if m in pos]
+        if pts:
+            jitter = 0.05 * ((i % 5) - 2)
+            pos[n] = (sum(p[0] for p in pts) / len(pts) + jitter, sum(p[1] for p in pts) / len(pts) - 0.04)
+    for _ in range(2):  # datasets linked only to other datasets (PAD-US) follow them
+        for n, ms in members.items():
+            if n not in pos:
+                pts = [pos[m] for m in ms if m in pos]
+                if pts:
+                    pos[n] = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts) + 0.06)
+    isolates = [n for n in nodes["node_id"].to_list() if n not in pos]
     name_of = dict(zip(nodes["node_id"], nodes["name"], strict=True))
     isolates.sort(key=lambda n: (type_of.get(n, ""), name_of.get(n, "")))
-    by_ring: dict[int, list[str]] = defaultdict(list)
-    per_ring = 140
+    per_ring = 110
     for i, n in enumerate(isolates):
-        by_ring[i // per_ring].append(n)
-    for ring, members in by_ring.items():
-        radius = 1.22 + 0.07 * ring
-        for j, n in enumerate(members):
-            a = 2 * math.pi * j / len(members)
-            pos[n] = (radius * math.cos(a), radius * math.sin(a))
+        ring, j = divmod(i, per_ring)
+        members_in_ring = min(per_ring, len(isolates) - ring * per_ring)
+        radius = 1.2 + 0.08 * ring
+        a = 2 * math.pi * j / members_in_ring + ring * 0.03
+        pos[n] = (radius * math.cos(a), radius * math.sin(a))
     return pos

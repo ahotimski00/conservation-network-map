@@ -28,7 +28,13 @@ extract = ["anthropic>=0.70"]
 cnm = "cnm.cli:app"
 
 [dependency-groups]
-dev = ["mypy>=1.11", "pytest>=8.3", "ruff>=0.6", "types-pyyaml"]
+dev = [
+    "mypy>=1.11",
+    "pytest>=8.3",
+    "ruff>=0.6",
+    "types-pyyaml",
+    "websockets>=17.4",
+]
 
 [build-system]
 requires = ["hatchling"]

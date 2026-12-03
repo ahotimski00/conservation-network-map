@@ -219,15 +219,25 @@ def _write_public_bodies(resolver: Resolver) -> None:
 
 
 def _write_linked_eins(df: pl.DataFrame) -> None:
-    """In-region EINs found outside the IRS seeds, so their 990s get fetched too."""
+    """In-region EINs found outside the IRS seeds, so their 990s get fetched too.
+
+    Only conservation-relevant links count: land holders, federal award
+    recipients, directory listings, and grant recipients with a conservation
+    NTEE code. Foundations give to many unrelated causes; those recipients
+    don't need their own filings.
+    """
     st = settings().region.state
-    b = bmf.load().select("ein", "state")
+    b = bmf.load().select("ein", "state", "ntee")
+    linked = df.filter(pl.col("band").is_in(["exact", "auto"]) & pl.col("node_id").str.starts_with("ein:"))
+    strong = linked.filter(pl.col("source").is_in(["mcl", "padus", "usa_prime", "usa_sub", "mltn", "ltac"]))
+    grants = linked.filter(pl.col("source") == "irs_grant")
     eins = (
-        df.filter(pl.col("band").is_in(["exact", "auto"]) & pl.col("node_id").str.starts_with("ein:"))
-        .select(ein=pl.col("node_id").str.slice(4))
-        .unique()
+        pl.concat([strong.select("node_id", pl.lit(True).alias("strong")),
+                   grants.select("node_id", pl.lit(False).alias("strong"))])
+        .select(ein=pl.col("node_id").str.slice(4), strong="strong")
         .join(b, on="ein", how="inner")
-        .filter(pl.col("state") == st)
+        .filter((pl.col("state") == st) & (pl.col("strong") | pl.col("ntee").str.contains("^(C|D3)").fill_null(False)))
         .select("ein")
+        .unique()
     )
     eins.write_parquet(irs_pipeline.LINKED_EINS_PATH)
