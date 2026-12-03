@@ -37,8 +37,14 @@ export function initSidebar(nodeList: NodeRec[], edges: EdgeRec[], s: Summary): 
     if (a === "back") update({ selected: null, ego: 0 });
     if (a === "ego1") update({ ego: state.ego === 1 ? 0 : 1 });
     if (a === "ego2") update({ ego: state.ego === 2 ? 0 : 2 });
+    if (a === "recent") update({ showRecent: !state.showRecent, view: "network" });
   });
   subscribe((st, changed) => {
+    if (changed.has("showRecent")) {
+      document.querySelectorAll<HTMLButtonElement>("[data-action=recent]").forEach((b) => {
+        b.textContent = `${st.showRecent ? "Hide" : "Outline"} this land on the map`;
+      });
+    }
     if (changed.has("selected") || changed.has("ego") || changed.has("yearTo") || changed.has("allYears") ||
         changed.has("singleYear") || changed.has("edgeTypes")) {
       void renderDetails(st.selected);
@@ -94,6 +100,7 @@ function renderSummary(): void {
     <h3>Bridges between clusters</h3>
     <p class="note">High betweenness (sits on many shortest paths) and ties into several clusters.</p>
     ${rankList(s.bridges.slice(0, 8), "bridge_score", (v) => v.toFixed(3))}
+    ${dataSharingHTML()}
     <h3>Clusters</h3>
     <p class="note">Groups more linked to each other than to the rest (Louvain communities); largest first, with their best-connected members.</p>
     <ol class="list">${comms}</ol>
@@ -101,6 +108,35 @@ function renderSummary(): void {
     <p class="note">Maine conservation organizations with no grant, award, co-held parcel or filing link in these sources. Many are small all-volunteer groups that file a 990-N postcard.</p>
     <ul class="list">${iso}</ul>
     ${s.isolates.length > 60 ? `<p class="note">…and ${s.isolates.length - 60} more in the table view.</p>` : ""}`;
+}
+
+function dataSharingHTML(): string {
+  const ds = summary.data_sharing;
+  if (!ds) return "";
+  const r = ds.recent;
+  const np = r.by_type.nonprofit;
+  const prov = ds.provenance
+    .slice(0, 6)
+    .map((p) => `<li><span>${esc(p.dataset)}</span><span class="num">${int(p.records)} records · ${p.oldest ?? "?"}${p.newest && p.newest !== p.oldest ? ` to ${p.newest}` : ""}</span></li>`)
+    .join("");
+  const top = r.top
+    .slice(0, 6)
+    .map((t) => `<li>${dot(nodes.get(t.node_id))}<button type="button" class="link" data-node="${esc(t.node_id)}">${esc(t.name)}</button>
+      <span class="num">${t.parcels} parcels · ${acres(t.acres)}</span></li>`)
+    .join("");
+  const miss = ds.missing_from_padus.list
+    .slice(0, 6)
+    .map((t) => `<li>${dot(nodes.get(t.node_id))}<button type="button" class="link" data-node="${esc(t.node_id)}">${esc(t.name)}</button>
+      <span class="num">${acres(t.acres)}</span></li>`)
+    .join("");
+  return `<h3>Data sharing</h3>
+    <p class="note">The national inventory (PAD-US 4.1) is assembled from datasets that organizations and agencies share. In Maine its records come from:</p>
+    <ul class="list">${prov}</ul>
+    <p><strong>${int(r.parcels)} parcels (${acres(r.acres)})</strong> conserved since ${ds.snapshot_year + 1} are in the state layer but likely not yet in PAD-US, which uses the state's ${ds.snapshot_year} snapshot${np ? `; ${int(np.parcels)} of them are held by nonprofits` : ""}. A few may arrive through other contributors' newer extracts.</p>
+    <p><button type="button" class="ghost" data-action="recent">${state.showRecent ? "Hide" : "Outline"} this land on the map</button></p>
+    <ol class="list">${top}</ol>
+    <p class="note">${int(ds.missing_from_padus.orgs)} of ${int(ds.missing_from_padus.of_orgs)} organizations holding land in the state layer are not named as a holder anywhere in PAD-US (${acres(ds.missing_from_padus.acres)}; a name-level comparison):</p>
+    <ul class="list">${miss}</ul>`;
 }
 
 async function renderDetails(id: string | null): Promise<void> {
@@ -127,6 +163,8 @@ async function renderDetails(id: string | null): Promise<void> {
     n.form === "990-N" ? `<span class="badge warn">Files a 990-N postcard: no financial detail</span>` : "",
     n.form === "990EZ" ? `<span class="badge warn">Files a 990-EZ: grants it makes are not itemized</span>` : "",
     n.iso ? `<span class="badge warn">No recorded links in these sources</span>` : "",
+    n.new22 ? `<span class="badge">${n.new22} parcel${n.new22 > 1 ? "s" : ""} (${acres(n.new22ac)}) conserved since ${summary.data_sharing.snapshot_year + 1}: likely not yet in the national inventory</span>` : "",
+    n.nopad ? `<span class="badge warn">Holds land in the state layer but isn't named in PAD-US</span>` : "",
   ].join("");
   const sizeRows = n.type === "nonprofit" || n.type === "funder"
     ? `<dt>Annual budget</dt><dd>${n.budget ? money(n.budget) : "unknown"}</dd>

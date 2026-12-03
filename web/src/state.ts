@@ -13,6 +13,7 @@ export interface AppState {
   sizeMode: "budget" | "network";
   edgeTypes: Set<EdgeType>;
   showIsolates: boolean;
+  showRecent: boolean;
 }
 
 type Listener = (s: AppState, changed: Set<keyof AppState>) => void;
@@ -34,8 +35,9 @@ export const state: AppState = {
   singleYear: false,
   ego: 0,
   sizeMode: "budget",
-  edgeTypes: new Set(ALL_EDGE_TYPES.filter((t) => t !== "data_sharing")),
+  edgeTypes: new Set(ALL_EDGE_TYPES),
   showIsolates: true,
+  showRecent: false,
 };
 
 const listeners: Listener[] = [];

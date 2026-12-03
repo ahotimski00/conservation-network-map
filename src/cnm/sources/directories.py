@@ -30,7 +30,7 @@ _ITEM = re.compile(r'<li class="listing-item[^"]*"><a class="title" href="([^"]+
 
 def parse_mltn(page: str) -> list[dict[str, str]]:
     return [
-        {"name": html.unescape(name).replace("–", "-").strip(), "url": url}
+        {"name": html.unescape(name).replace("\u2013", "-").strip(), "url": url}
         for url, name in _ITEM.findall(page)
     ]
 

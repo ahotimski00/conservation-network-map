@@ -14,7 +14,7 @@ import polars as pl
 from cnm import __version__
 from cnm.config import INTERIM, PROCESSED, WEB_DATA, settings
 from cnm.er.evaluate import METRICS_PATH
-from cnm.graph import metrics
+from cnm.graph import datasharing, metrics
 from cnm.graph.build import EASEMENT_TYPES, FEE_TYPES, Graph
 from cnm.sources import bmf, irs990, usaspending
 
@@ -126,6 +126,7 @@ def write(graph: Graph) -> dict[str, Any]:
         pl.col("acres_other").fill_nan(0.0).fill_null(0.0), pl.col("parcels").fill_null(0),
     )
 
+    nodes, sharing = datasharing.compute(nodes, fp)
     nodes.write_parquet(PROCESSED / "nodes.parquet")
     graph.edges.write_parquet(PROCESSED / "edges.parquet")
     agg.drop("evidence_ids").write_parquet(PROCESSED / "edges_agg.parquet")
@@ -150,6 +151,7 @@ def write(graph: Graph) -> dict[str, Any]:
         "sources": _sources_meta(),
         "entity_resolution": er_metrics,
         "datasets": graph.datasets,
+        "data_sharing": sharing,
     })
     (WEB_DATA / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
     (PROCESSED / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
@@ -188,7 +190,8 @@ def _web_nodes(nodes: pl.DataFrame) -> list[dict[str, Any]]:
             "btw": r["betweenness"], "comm": r["community"], "bridge": r["bridge_score"],
             "iso": r["is_isolate"], "in$": r["dollars_in"], "out$": r["dollars_out"],
             "fee": round(r["acres_fee"]), "esmt": round(r["acres_easement"]), "oth": round(r["acres_other"]),
-            "parcels": r["parcels"],
+            "parcels": r["parcels"], "new22": r["new_parcels"], "new22ac": round(r["new_acres"]),
+            "nopad": r["not_in_padus"],
         }
         # Drop empty values to keep the file small; numbers (including 0) and True stay.
         out.append({k: v for k, v in d.items() if not (v is None or v is False or v == "")})

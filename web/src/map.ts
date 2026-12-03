@@ -115,6 +115,8 @@ function addFootprintLayers(): void {
     paint: { "line-color": sectorExpr("s1"), "line-width": 0.6, "line-opacity": 0.6 } });
   map.addLayer({ id: "fp-partner", type: "line", source: "fp", filter: ["boolean", false],
     paint: { "line-color": c.ink2, "line-width": 1.2 } });
+  map.addLayer({ id: "fp-recent", type: "line", source: "fp", filter: ["boolean", false],
+    paint: { "line-color": c.ink, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.4, 12, 2.6], "line-dasharray": [2, 1] } });
   map.addLayer({ id: "fp-sel", type: "line", source: "fp", filter: ["boolean", false],
     paint: { "line-color": c.ink, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.2, 12, 2.4] } });
   applyFilters();
@@ -177,7 +179,8 @@ export function initMap(container: HTMLElement, nodes: NodeRec[], partners: (id:
     map.on("mouseleave", layer, () => (map.getCanvas().style.cursor = ""));
   }
   subscribe((s, changed) => {
-    if (changed.has("selected") || changed.has("allYears") || changed.has("yearTo") || changed.has("singleYear") || changed.has("edgeTypes")) {
+    if (changed.has("selected") || changed.has("allYears") || changed.has("yearTo") || changed.has("singleYear") ||
+        changed.has("edgeTypes") || changed.has("showRecent")) {
       applyFilters();
     }
     if (changed.has("selected") && s.selected) fitTo(s.selected);
@@ -193,6 +196,8 @@ function applyFilters(): void {
   map.setFilter("fp-fee", ["all", ["!", isEasement], yf] as FilterSpecification);
   map.setFilter("fp-esmt", ["all", isEasement, yf] as FilterSpecification);
   map.setFilter("fp-line", yf);
+  // Land conserved after the state snapshot that PAD-US 4.1 uses (dashed outline).
+  map.setFilter("fp-recent", state.showRecent ? (["all", ["has", "y"], [">", ["get", "y"], 2021], yf] as FilterSpecification) : ["boolean", false]);
   if (sel) {
     const partners = partnersOf(sel);
     const dim: ExpressionSpecification = ["case", holderIn([sel]) as ExpressionSpecification, 0.85,
@@ -250,6 +255,7 @@ export function retheme(): void {
     map.setPaintProperty("fp-line", "line-color", sectorExpr("s1"));
     map.setPaintProperty("fp-sel", "line-color", c.ink);
     map.setPaintProperty("fp-partner", "line-color", c.ink2);
+    map.setPaintProperty("fp-recent", "line-color", c.ink);
   }
 }
 
@@ -259,6 +265,7 @@ export function legendHTML(): string {
     <span class="item" style="color:var(--nonprofit)"><span class="swatch hatch"></span><span style="color:var(--ink-2)">Easement</span></span>
     <span class="item"><span class="swatch sq" style="background:var(--public)"></span>Public holder</span>
     <span class="item"><span class="swatch sq" style="background:var(--funder)"></span>Funder holder</span>
+    <label class="item"><input type="checkbox" id="recent-toggle" /> Dashed: conserved since 2022, likely not yet in PAD-US</label>
     <span class="note">Selected org: dark outline · partners: gray outline. Click a parcel to see its holders.</span>`;
 }
 

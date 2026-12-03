@@ -1341,7 +1341,7 @@
    "form_type": "990-N"
   }
  ],
- "generated": "2026-12-03T19:43:31+00:00",
+ "generated": "2026-12-03T19:48:09+00:00",
  "pipeline_version": "0.1.0",
  "region": {
   "state": "ME",
@@ -1349,21 +1349,21 @@
  },
  "counts": {
   "nodes_by_type": {
-   "nonprofit": 399,
-   "tribal_nation": 4,
-   "federal_agency": 9,
-   "funder": 47,
    "state_local_agency": 17,
+   "tribal_nation": 4,
+   "coalition": 1,
+   "federal_agency": 9,
    "dataset": 11,
-   "coalition": 1
+   "nonprofit": 399,
+   "funder": 47
   },
   "evidence_by_type": {
-   "co_held_easement": 986,
-   "grant": 1851,
    "federal_award": 839,
+   "grant": 1851,
    "federal_subaward": 109,
-   "related_org": 79,
+   "co_held_easement": 986,
    "coalition_member": 84,
+   "related_org": 79,
    "data_sharing": 21
   },
   "evidence_by_status": {
@@ -1734,18 +1734,18 @@
    "padus_records": 4702
   },
   {
-   "node_id": "dataset:usfws-cadastral",
-   "name": "USFWS Cadastral Data",
-   "url": null,
-   "records": 0,
-   "padus_records": 27
-  },
-  {
    "node_id": "dataset:nps-tracts",
    "name": "NPS Land Resources Tracts",
    "url": null,
    "records": 0,
    "padus_records": 5
+  },
+  {
+   "node_id": "dataset:usfws-cadastral",
+   "name": "USFWS Cadastral Data",
+   "url": null,
+   "records": 0,
+   "padus_records": 27
   },
   {
    "node_id": "dataset:tpl-conservation-almanac",
@@ -1769,18 +1769,287 @@
    "padus_records": 258
   },
   {
-   "node_id": "dataset:nced",
-   "name": "National Conservation Easement Database",
-   "url": "https://conservationeasement.us/",
-   "records": 0,
-   "padus_records": 2707
-  },
-  {
    "node_id": "dataset:nrcs-easements",
    "name": "NRCS Easements",
    "url": null,
    "records": 0,
    "padus_records": 54
+  },
+  {
+   "node_id": "dataset:nced",
+   "name": "National Conservation Easement Database",
+   "url": "https://conservationeasement.us/",
+   "records": 0,
+   "padus_records": 2707
   }
- ]
+ ],
+ "data_sharing": {
+  "snapshot_year": 2021,
+  "provenance": [
+   {
+    "dataset": "TNC Secured Areas (Northeast)",
+    "records": 4702,
+    "oldest": 2017,
+    "newest": 2023,
+    "acres": 3084236
+   },
+   {
+    "dataset": "Maine Conserved Lands (Maine DACF / MEGIS)",
+    "records": 4404,
+    "oldest": 2021,
+    "newest": 2021,
+    "acres": 1662791
+   },
+   {
+    "dataset": "National Conservation Easement Database",
+    "records": 2707,
+    "oldest": 2011,
+    "newest": 2023,
+    "acres": 2584755
+   },
+   {
+    "dataset": "TPL ParkServe",
+    "records": 336,
+    "oldest": 2018,
+    "newest": 2023,
+    "acres": 3368
+   },
+   {
+    "dataset": "TNC Lands",
+    "records": 258,
+    "oldest": 2017,
+    "newest": 2023,
+    "acres": 352554
+   },
+   {
+    "dataset": "TPL Conservation Almanac",
+    "records": 57,
+    "oldest": 2010,
+    "newest": 2017,
+    "acres": 10576
+   },
+   {
+    "dataset": "NRCS Easements",
+    "records": 54,
+    "oldest": 2022,
+    "newest": 2022,
+    "acres": 8123
+   },
+   {
+    "dataset": "USFWS Cadastral Data",
+    "records": 27,
+    "oldest": 2021,
+    "newest": 2021,
+    "acres": 146892
+   },
+   {
+    "dataset": "Other sources",
+    "records": 16,
+    "oldest": 2021,
+    "newest": 2021,
+    "acres": 400
+   },
+   {
+    "dataset": "USFS Land Status",
+    "records": 6,
+    "oldest": 2021,
+    "newest": 2024,
+    "acres": 60783
+   },
+   {
+    "dataset": "NPS Land Resources Tracts",
+    "records": 5,
+    "oldest": 2022,
+    "newest": 2022,
+    "acres": 160496
+   }
+  ],
+  "recent": {
+   "parcels": 498,
+   "acres": 174495,
+   "by_type": {
+    "funder": {
+     "parcels": 1,
+     "acres": 32
+    },
+    "tribal_nation": {
+     "parcels": 1,
+     "acres": 51
+    },
+    "nonprofit": {
+     "parcels": 422,
+     "acres": 140300
+    },
+    "state_local_agency": {
+     "parcels": 74,
+     "acres": 34113
+    }
+   },
+   "top": [
+    {
+     "node_id": "gov:me-ifw",
+     "name": "Maine Department of Inland Fisheries and Wildlife",
+     "parcels": 71,
+     "acres": 25128
+    },
+    {
+     "node_id": "ein:010528014",
+     "name": "Maine Farmland Trust Inc",
+     "parcels": 55,
+     "acres": 7884
+    },
+    {
+     "node_id": "gov:me-bpl",
+     "name": "Maine Bureau of Parks and Lands",
+     "parcels": 48,
+     "acres": 24783
+    },
+    {
+     "node_id": "ein:237099105",
+     "name": "Maine Coast Heritage Trust",
+     "parcels": 48,
+     "acres": 3200
+    },
+    {
+     "node_id": "ein:237303162",
+     "name": "Coastal Rivers Conservation Trust",
+     "parcels": 39,
+     "acres": 2015
+    },
+    {
+     "node_id": "ein:222736228",
+     "name": "Great Works Regional Land Trust",
+     "parcels": 26,
+     "acres": 801
+    },
+    {
+     "node_id": "ein:222658964",
+     "name": "Midcoast Conservancy",
+     "parcels": 22,
+     "acres": 1863
+    },
+    {
+     "node_id": "ein:010424837",
+     "name": "Georges River Land Trust",
+     "parcels": 21,
+     "acres": 1329
+    },
+    {
+     "node_id": "ein:222849309",
+     "name": "Frenchman Bay Conservancy",
+     "parcels": 20,
+     "acres": 15462
+    },
+    {
+     "node_id": "ein:016083123",
+     "name": "Western Foothills Land Trust",
+     "parcels": 15,
+     "acres": 4631
+    },
+    {
+     "node_id": "ein:010532938",
+     "name": "Downeast Salmon Federation",
+     "parcels": 14,
+     "acres": 678
+    },
+    {
+     "node_id": "ein:222793161",
+     "name": "York Land Trust Inc",
+     "parcels": 11,
+     "acres": 511
+    }
+   ]
+  },
+  "missing_from_padus": {
+   "orgs": 14,
+   "of_orgs": 96,
+   "acres": 14049,
+   "list": [
+    {
+     "node_id": "org:sweet-water-trust",
+     "name": "Sweet Water Trust",
+     "parcels": 76,
+     "acres": 6737
+    },
+    {
+     "node_id": "ein:831798734",
+     "name": "Penobscot River Trails Inc",
+     "parcels": 5,
+     "acres": 4394
+    },
+    {
+     "node_id": "org:western-mountain-foundation-maine-huts-trail",
+     "name": "Western Mountains Foundation - ME huts and trails",
+     "parcels": 2,
+     "acres": 1766
+    },
+    {
+     "node_id": "ein:453069168",
+     "name": "Inland Woods Trails",
+     "parcels": 3,
+     "acres": 532
+    },
+    {
+     "node_id": "org:holt-research-foundation",
+     "name": "Holt Research Foundation",
+     "parcels": 1,
+     "acres": 289
+    },
+    {
+     "node_id": "org:waterboro-land-trust",
+     "name": "Waterboro Land Trust",
+     "parcels": 10,
+     "acres": 112
+    },
+    {
+     "node_id": "ein:273160688",
+     "name": "High Peaks Alliance",
+     "parcels": 1,
+     "acres": 74
+    },
+    {
+     "node_id": "org:new-hampshire-complex-system-research-center-granit-project",
+     "name": "New Hampshire Complex Systems Research Center-GRANIT Project",
+     "parcels": 2,
+     "acres": 44
+    },
+    {
+     "node_id": "ein:010425071",
+     "name": "Friends of Acadia",
+     "parcels": 2,
+     "acres": 38
+    },
+    {
+     "node_id": "org:small-point-association",
+     "name": "Small Point Association",
+     "parcels": 1,
+     "acres": 29
+    },
+    {
+     "node_id": "ein:933934262",
+     "name": "Biddeford Pool Conservation Trust",
+     "parcels": 1,
+     "acres": 23
+    },
+    {
+     "node_id": "org:penobscot-river-restoration-trust",
+     "name": "Penobscot River Restoration Trust",
+     "parcels": 2,
+     "acres": 6
+    },
+    {
+     "node_id": "org:conservation-trust-brooksville-castine-penobscot",
+     "name": "The Cons Trust of Brooksville, Castine, Penobscot",
+     "parcels": 1,
+     "acres": 4
+    },
+    {
+     "node_id": "ein:800964365",
+     "name": "Moosehead Lake Region Economic Development Corp",
+     "parcels": 1,
+     "acres": 0
+    }
+   ]
+  }
+ }
 }

@@ -54,6 +54,20 @@ export interface NodeRec {
   esmt?: number;
   oth?: number;
   parcels?: number;
+  new22?: number;
+  new22ac?: number;
+  nopad?: boolean;
+}
+
+export interface DataSharing {
+  snapshot_year: number;
+  provenance: { dataset: string; records: number; oldest: number | null; newest: number | null; acres: number }[];
+  recent: {
+    parcels: number; acres: number;
+    by_type: Record<string, { parcels: number; acres: number }>;
+    top: { node_id: string; name: string; parcels: number; acres: number }[];
+  };
+  missing_from_padus: { orgs: number; of_orgs: number; acres: number; list: { node_id: string; name: string; parcels: number; acres: number }[] };
 }
 
 export interface EdgeRec {
@@ -105,6 +119,7 @@ export interface Summary {
     isolates: number; name_only_nodes: number; year_min: number; year_max: number;
   };
   sources: SourceMeta[];
+  data_sharing: DataSharing;
   entity_resolution: {
     gold_pairs: number; conservation_pairs: number; auto_accept: number; review_floor: number;
     with_address: Curve[]; state_hint_only: Curve[]; state_hint_only_conservation: Curve[];

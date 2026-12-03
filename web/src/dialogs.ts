@@ -29,7 +29,7 @@ export function initAbout(summary: Summary): void {
       <li><strong>Federal awards and subawards</strong>: grants and cooperative agreements from NOAA, USFWS, the Forest Service, NRCS, NPS, USGS and conservation programs at EPA, from USAspending.gov.</li>
       <li><strong>Co-held land</strong>: parcels in Maine Conserved Lands with two holders (including state Land for Maine's Future project agreements), plus PAD-US joint-holder easements.</li>
       <li><strong>Related organizations</strong>: 990 Schedule R, and the structure of state agencies.</li>
-      <li><strong>Coalition listing</strong>: listed in the Maine Land Trust Network directory. <strong>Data sharing</strong>: who publishes the datasets that feed PAD-US.</li>
+      <li><strong>Coalition listing</strong>: listed in the Maine Land Trust Network directory. <strong>Data sharing</strong>: who publishes the datasets that feed PAD-US, by record count; the summary panel compares the national inventory with the current state layer.</li>
     </ul>
     <h3>Matching names to organizations</h3>
     <p>The IRS employer ID (EIN) is the master key. Federal award and parcel records have no EIN, so names are matched to the IRS Business Master File with a rarity-weighted fuzzy matcher, a hand-checked alias list (mergers, renames, typos) and a review band for uncertain matches, which are left out until reviewed.

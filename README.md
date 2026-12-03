@@ -15,6 +15,7 @@ An interactive map of who Maine's conservation organizations are, where they hol
 | **Year slider** | Filter links and parcels by year, or step through the years with Play. |
 | **Federal money** | A Sankey of prime awards: agency, program, recipient, place of performance. Prime awards only, so subawards are never double counted. |
 | **Summary panel** | Most connected organizations, bridges between clusters, the clusters themselves, and the organizations with no recorded link. |
+| **Data sharing** | Which shared datasets feed the national protected-areas inventory (PAD-US) in Maine and how old each one is, the land conserved since the inventory's state snapshot (outlined on the map), and the land holders the inventory doesn't name. Each organization's panel says whether its newer land is likely missing. |
 | **Table** | Every organization and every link as sortable, filterable, keyboard-navigable tables with CSV download. |
 | **About the data** | Sources, as-of dates, terms, matching precision and the known gaps. |
 | **Suggest a connection** | A form that sends suggestions to a review sheet. Nothing is published until it's checked. |
@@ -22,7 +23,7 @@ An interactive map of who Maine's conservation organizations are, where they hol
 | | |
 |---|---|
 | ![Selected organization](docs/screenshots/selected-org.png) | ![Federal money](docs/screenshots/federal-money.png) |
-| ![Ego view](docs/screenshots/ego-view.png) | ![Table view](docs/screenshots/table.png) |
+| ![Ego view](docs/screenshots/ego-view.png) | ![Data sharing](docs/screenshots/data-sharing.png) |
 
 ## Data sources and terms
 
@@ -81,6 +82,13 @@ Federal awards and parcel records have no EIN, so names are matched to the natio
 | Hand-labeled sample of review-band matches | 15 of 22 (68%), which is why that band stays off the map until reviewed |
 
 Most remaining "errors" in the automatic check are filer mistakes (a transposed or wrong EIN on the return) or several IRS entities sharing one name.
+
+### Data sharing
+
+PAD-US 4.1 records carry their aggregation source, so the pipeline counts, for Maine, how many records each shared dataset contributes and the range of source dates (TNC Secured Areas 4,702 records, Maine Conserved Lands 4,404 from its 2021 snapshot, the National Conservation Easement Database 2,707 dating back to 2011, and smaller TPL, TNC, NRCS and federal sources). It then compares the national inventory with the current state layer:
+
+- **498 parcels (about 174,500 acres) acquired since 2022** are in the state layer but likely not yet in PAD-US, whose copy of the state layer is a 2021 snapshot; 422 of those parcels are held by nonprofits. A few may arrive through other contributors' newer extracts.
+- **14 of 96 organizations** holding land in the state layer are not named as a holder anywhere in PAD-US (about 14,000 acres; a name-level comparison).
 
 ### Network analysis
 

@@ -26,6 +26,9 @@ SHOTS = [
     ("ego-view", "#org=ein:237099105&ego=1", "", 1440, 900, "light"),
     ("federal-money", "#view=money", "", 1440, 900, "light"),
     ("year-2012", "#year=2012", "", 1440, 900, "light"),
+    ("data-sharing", "", "document.getElementById('recent-toggle').click();"
+     " [...document.querySelectorAll('#summary h3')].find(h => h.textContent === 'Data sharing').scrollIntoView()",
+     1440, 900, "light"),
     ("table", "#view=table", "", 1440, 900, "light"),
     ("about", "", "document.getElementById('about-open').click()", 1440, 900, "light"),
     ("overview-dark", "", "", 1440, 900, "dark"),

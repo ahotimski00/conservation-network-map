@@ -6,7 +6,7 @@ import { bindLegend, initGraph, legendHTML, resizeGraph, retheme as rethemeGraph
 import { initMap, legendHTML as mapLegend, resizeMap, retheme as rethemeMap, setRelief } from "./map";
 import { initSankey } from "./sankey";
 import { initSidebar, partnersOf } from "./sidebar";
-import { readHash, state, update } from "./state";
+import { readHash, state, subscribe, update } from "./state";
 import { initTable } from "./table";
 import { int } from "./format";
 
@@ -54,6 +54,11 @@ async function main(): Promise<void> {
   bindLegend(legend);
   initMap(document.getElementById("map")!, nodes, partnersOf);
   document.getElementById("map-legend")!.innerHTML = mapLegend();
+  const recentToggle = document.getElementById("recent-toggle") as HTMLInputElement;
+  recentToggle.addEventListener("change", () => update({ showRecent: recentToggle.checked }));
+  subscribe((s, changed) => {
+    if (changed.has("showRecent")) recentToggle.checked = s.showRecent;
+  });
   (document.getElementById("relief-toggle") as HTMLInputElement).addEventListener("change", (ev) =>
     setRelief((ev.target as HTMLInputElement).checked),
   );
