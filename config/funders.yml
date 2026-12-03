@@ -1,0 +1,23 @@
+# National and regional grantmakers whose 990 Schedule I (or 990-PF grant list)
+# is parsed for grants to organizations in the region. EINs were checked against
+# the IRS BMF and ProPublica Nonprofit Explorer on 2026-12-03.
+# `kind` sets the node type: funder (grantmaking is the main activity) or
+# nonprofit (a program organization that also makes grants).
+- {ein: "521384139", name: National Fish and Wildlife Foundation, kind: funder}
+- {ein: "530242652", name: The Nature Conservancy, kind: nonprofit}
+- {ein: "237222333", name: Trust for Public Land, kind: nonprofit}
+- {ein: "042751357", name: Land Trust Alliance, kind: nonprofit}
+- {ein: "521053406", name: Open Space Institute, kind: nonprofit}
+- {ein: "521388917", name: The Conservation Fund, kind: nonprofit}
+- {ein: "131624102", name: National Audubon Society, kind: nonprofit}
+- {ein: "046001677", name: Appalachian Mountain Club, kind: nonprofit}
+- {ein: "042024022", name: New England Forestry Foundation, kind: nonprofit}
+- {ein: "132618801", name: Atlantic Salmon Federation, kind: nonprofit}
+- {ein: "223458955", name: Northern Forest Center, kind: nonprofit}
+- {ein: "010729039", name: Northeast Wilderness Trust, kind: nonprofit}
+- {ein: "237305963", name: American Rivers, kind: nonprofit}
+- {ein: "526046689", name: Appalachian Trail Conservancy, kind: nonprofit}
+- {ein: "061108612", name: Highstead Foundation, kind: funder}
+- {ein: "010387404", name: Elmina B. Sewall Foundation, kind: funder}
+- {ein: "222976811", name: Davis Conservation Foundation, kind: funder}
+- {ein: "010391479", name: Maine Community Foundation, kind: funder}

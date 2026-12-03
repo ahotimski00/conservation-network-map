@@ -21,3 +21,40 @@ def _main() -> None:
 def version() -> None:
     """Print the pipeline version."""
     typer.echo(__version__)
+
+
+@fetch.command("bmf")
+def fetch_bmf(refresh: bool = False) -> None:
+    """IRS Exempt Organizations Business Master File (national)."""
+    from cnm.sources import bmf
+
+    df = bmf.fetch(refresh=refresh)
+    typer.echo(f"BMF: {df.height:,} organizations")
+
+
+@fetch.command("irs")
+def fetch_irs() -> None:
+    """IRS 990 e-file XML for target organizations (range reads, cached)."""
+    from cnm.sources import irs_pipeline
+
+    got = irs_pipeline.fetch()
+    typer.echo(f"IRS: {got.height:,} filings cached")
+
+
+@fetch.command("footprints")
+def fetch_footprints(refresh: bool = False) -> None:
+    """Maine Conserved Lands parcels and PAD-US 4.1 attributes for the region."""
+    from cnm.sources import footprints
+
+    mcl = footprints.fetch_mcl(refresh=refresh)
+    pad = footprints.fetch_padus(refresh=refresh)
+    typer.echo(f"Maine Conserved Lands: {len(mcl):,} parcels; PAD-US: {pad.height:,} records")
+
+
+@app.command("parse-irs")
+def parse_irs() -> None:
+    """Parse cached 990 XML into filings, grants and related-org tables."""
+    from cnm.sources import irs_pipeline
+
+    f, g, r = irs_pipeline.parse_all()
+    typer.echo(f"parsed {f.height:,} filings, {g.height:,} grants, {r.height:,} related orgs")
