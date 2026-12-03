@@ -20,6 +20,7 @@ import polars as pl
 
 LOCAL_HEADER = struct.Struct("<IHHHHHIIIHH")
 LOCAL_SIG = 0x04034B50
+DEFLATE64 = 9  # some IRS archives are written with Deflate64 ("enhanced deflate")
 
 
 @dataclass(frozen=True)
@@ -143,4 +144,8 @@ def read_member(url: str, entry: Entry, client: httpx.Client, slack: int = 512) 
         return payload
     if entry.compress_type == zipfile.ZIP_DEFLATED:
         return zlib.decompressobj(-15).decompress(payload)
+    if entry.compress_type == DEFLATE64:
+        import inflate64
+
+        return inflate64.Inflater().inflate(payload)
     raise ValueError(f"unsupported compression {entry.compress_type} for {entry.name}")

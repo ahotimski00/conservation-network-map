@@ -51,6 +51,29 @@ def fetch_footprints(refresh: bool = False) -> None:
     typer.echo(f"Maine Conserved Lands: {len(mcl):,} parcels; PAD-US: {pad.height:,} records")
 
 
+@fetch.command("usaspending")
+def fetch_usaspending() -> None:
+    """Federal grants, cooperative agreements and subawards for the region."""
+    from cnm.sources import usaspending
+
+    prime = usaspending.fetch_prime()
+    sub = usaspending.fetch_sub()
+    rec = usaspending.fetch_prime_recipients(sub)
+    typer.echo(f"USAspending: {prime.height:,} prime awards, {sub.height:,} subawards, "
+               f"{rec.height:,} subaward primes")
+
+
+@fetch.command("directories")
+def fetch_directories(refresh: bool = False) -> None:
+    """Maine Land Trust Network listing and LTAC accreditation directory."""
+    from cnm.config import settings
+    from cnm.sources import directories
+
+    m = directories.fetch_mltn(refresh=refresh)
+    a = directories.fetch_ltac(settings().region.state, refresh=refresh)
+    typer.echo(f"MLTN: {m.height} listed land trusts; LTAC: {a.height} in region")
+
+
 @app.command("parse-irs")
 def parse_irs() -> None:
     """Parse cached 990 XML into filings, grants and related-org tables."""

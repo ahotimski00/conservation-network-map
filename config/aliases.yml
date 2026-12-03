@@ -1,0 +1,5 @@
+# Manual entity-resolution overrides, applied before any fuzzy matching.
+# Key: a raw name exactly as it appears in a source (matching ignores case and
+# punctuation). Value: a node id (ein:#########, agency:..., gov:..., tribe:...)
+# or "drop" to exclude the name. Review/uncertain_matches.csv suggests lines.
+{}

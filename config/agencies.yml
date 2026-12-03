@@ -1,0 +1,124 @@
+# Authority table for public bodies. Raw names from any source are matched to
+# these entries by alias (after normalization) before any nonprofit matching.
+# type: federal_agency | state_local_agency | tribal_nation
+# parent: optional node_id this body is part of (adds a "part of" link).
+# usaspending: exact awarding sub-agency names used by USAspending.gov.
+
+federal:
+  - id: agency:usfws
+    name: U.S. Fish and Wildlife Service
+    usaspending: U.S. Fish and Wildlife Service
+    aliases: [US Fish and Wildlife Service, US Fish & Wildlife Service, USFWS, Fish and Wildlife Service]
+  - id: agency:nps
+    name: National Park Service
+    usaspending: National Park Service
+    aliases: [US National Park Service, U.S. National Park Service, NPS]
+  - id: agency:usfs
+    name: USDA Forest Service
+    usaspending: Forest Service
+    aliases: [US Forest Service (USDA), US Forest Service, USFS, Forest Service]
+  - id: agency:nrcs
+    name: Natural Resources Conservation Service
+    usaspending: Natural Resources Conservation Service
+    aliases: [Natural Resource Conservation Service (USDA), NRCS, Natural Resources Conservation Service (USDA)]
+  - id: agency:noaa
+    name: National Oceanic and Atmospheric Administration
+    usaspending: National Oceanic and Atmospheric Administration
+    aliases: [NOAA, NOAA Fisheries]
+  - id: agency:epa
+    name: Environmental Protection Agency
+    usaspending: Environmental Protection Agency
+    aliases: [US Environmental Protection Agency, EPA]
+  - id: agency:usgs
+    name: U.S. Geological Survey
+    usaspending: U.S. Geological Survey
+    aliases: [US Geological Survey, USGS]
+  - id: agency:doi
+    name: U.S. Department of the Interior (unspecified bureau)
+    aliases: [US Department of Interior, US Department of the Interior]
+  - id: agency:usda
+    name: U.S. Department of Agriculture (unspecified agency)
+    aliases: [US Department of Agriculture, USDA]
+
+state_local:
+  - id: gov:me-dacf
+    name: Maine Department of Agriculture, Conservation and Forestry
+    aliases:
+      - Maine Department of Agriculture
+      - Agriculture, Conservation & Forestry, Maine Department of
+      - Maine Forest Service
+      - Department of Agriculture Conservation and Forestry
+      - Maine Natural Areas Program
+  - id: gov:me-bpl
+    name: Maine Bureau of Parks and Lands
+    parent: gov:me-dacf
+    aliases: [Maine Bureau of Public Lands, Bureau of Parks and Lands, Maine Department of Conservation Bureau of Parks and Lands]
+  - id: gov:me-lmf
+    name: Land for Maine's Future Program
+    parent: gov:me-dacf
+    aliases: [Land for Maines Future, Land for Maine's Future Board, LMF]
+  - id: gov:me-ifw
+    name: Maine Department of Inland Fisheries and Wildlife
+    aliases: [MDIFW, Inland Fisheries & Wildlife, Maine Department of Inland Fisheries, Inland Fisheries and Wildlife Maine Department of, Maine Dept of Inland Fisheries and Wildlife]
+  - id: gov:me-dmr
+    name: Maine Department of Marine Resources
+    aliases: [Department of Marine Resources Maine, Marine Resources Maine Department of, State of Maine - Dept. of Marine Resources - Bureau of Sea Run Fisheries and Habitat]
+  - id: gov:me-dep
+    name: Maine Department of Environmental Protection
+    aliases: [Environmental Protection Maine Department of, Maine DEP]
+  - id: gov:me-baxter
+    name: Baxter State Park Authority
+    aliases: [Baxter State Park]
+  - id: gov:me-mohf
+    name: Maine Outdoor Heritage Fund
+    aliases: [Maine Outdoor Heritage Fund Board]
+  - id: gov:me-portland-water
+    name: Portland Water District
+    aliases: []
+  - id: gov:me-kkw-water
+    name: Kennebunk, Kennebunkport and Wells Water District
+    aliases: [Kennebunk Kennebunkport and Wells Water Districts]
+  - id: gov:me-york-swcd
+    name: York County Soil and Water Conservation District
+    aliases: []
+  - id: gov:me-wells-nerr
+    name: Wells National Estuarine Research Reserve
+    aliases: []
+
+tribal:
+  - id: tribe:passamaquoddy
+    name: Passamaquoddy Tribe
+    aliases: [Passamaquoddy Indian Tribe, Passamaquoddy Tribe of Indians, Passamaquoddy Tribe Indian Township, Passamaquoddy Tribe Pleasant Point, Passamaquoddy Tribe at Sipayik, Passamaquoddy Tribe at Motahkomikuk]
+  - id: tribe:penobscot
+    name: Penobscot Nation
+    aliases: [Penobscot Indian Nation, Penobscot Nation Indian Island]
+  - id: tribe:maliseet
+    name: Houlton Band of Maliseet Indians
+    aliases: [Houlton Band of Maliseets, Maliseet Indians Houlton Band]
+  - id: tribe:mikmaq
+    name: Mi'kmaq Nation
+    aliases: [Aroostook Band of Micmacs, Aroostook Band of Micmac Indians, Micmac Nation, Mikmaq Nation]
+
+# Generic patterns for other public bodies (matched after the explicit entries).
+patterns:
+  - regex: '\bwater district\b|\bwater districts\b|\bsewer district\b'
+    type: state_local_agency
+    prefix: gov:me-
+  - regex: '\bsoil and water conservation district\b'
+    type: state_local_agency
+    prefix: gov:me-
+
+# Names that are public but outside the scope of the network (dropped, not matched).
+ignore:
+  - Maine Minor Civil Division
+  - Maine Minior Civil Division
+  - US Coast Guard
+  - US Department of Defense
+  - Federal Aviation Administration (USDOT)
+  - US Veteran's Administration
+  - Maine Department of Transportation
+  - Maine Port Authority
+  - University of Maine System
+  - University of Maine at Orono
+  - Private Land Owner
+  - Unknown

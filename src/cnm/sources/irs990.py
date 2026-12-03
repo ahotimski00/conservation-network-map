@@ -90,27 +90,49 @@ def latest_per_period(index: pl.DataFrame, eins: Iterable[str]) -> pl.DataFrame:
     )
 
 
+def _batch_prefix(batch_id: str) -> str:
+    """'2024_TEOS_XML_05a' -> '2024_TEOS_XML_05' (batches can span sibling zips 05A, 05B)."""
+    return re.sub(r"[A-Za-z]$", "", batch_id).upper()
+
+
+def _directories(urls: Iterable[str], client: httpx.Client) -> pl.DataFrame:
+    frames = [cached_directory(u, client, CD_DIR) for u in sorted(set(urls))]
+    if not frames:
+        return pl.DataFrame()
+    return pl.concat(frames).with_columns(object_id=pl.col("name").str.extract(r"(\d{18})", 1))
+
+
 def _locate(filings: pl.DataFrame, zips: dict[int, list[str]], client: httpx.Client) -> pl.DataFrame:
-    """Attach zip_url and central-directory entry fields to each filing."""
-    located = []
-    for (year,), group in filings.group_by(["index_year"]):
-        urls = zips.get(int(year), [])
-        with_batch = group.filter(pl.col("batch_id").is_not_null())
-        dirs: list[pl.DataFrame] = []
-        if with_batch.height == group.height:
-            needed = {
-                u for u in urls if u.rsplit("/", 1)[-1].removesuffix(".zip") in set(with_batch["batch_id"])
-            }
-        else:
-            needed = set(urls)
-        for url in sorted(needed):
-            dirs.append(cached_directory(url, client, CD_DIR))
-        if not dirs:
+    """Attach zip_url and central-directory entry fields to each filing.
+
+    Order of search: the zips named by the batch ID (any letter suffix), then
+    every zip of the index year, then the neighboring years' zips (a few
+    filings are indexed in one year but archived in the next).
+    """
+    located: list[pl.DataFrame] = []
+    remaining = filings
+    for stage in ("batch", "year", "neighbors"):
+        if remaining.is_empty():
+            break
+        urls: set[str] = set()
+        for (year,), group in remaining.group_by(["index_year"]):
+            y = int(year)  # type: ignore[call-overload]
+            if stage == "batch":
+                prefixes = {_batch_prefix(b) for b in group["batch_id"].drop_nulls()}
+                urls |= {
+                    u for u in zips.get(y, [])
+                    if any(u.rsplit("/", 1)[-1].upper().startswith(p) for p in prefixes)
+                }
+            elif stage == "year":
+                urls |= set(zips.get(y, []))
+            else:
+                urls |= set(zips.get(y - 1, [])) | set(zips.get(y + 1, []))
+        cd = _directories(urls, client)
+        if cd.is_empty():
             continue
-        cd = pl.concat(dirs).with_columns(
-            object_id=pl.col("name").str.extract(r"(\d{18})", 1)
-        )
-        located.append(group.join(cd, on="object_id", how="inner"))
+        found = remaining.join(cd, on="object_id", how="inner").unique(subset="object_id")
+        located.append(found)
+        remaining = remaining.join(found.select("object_id"), on="object_id", how="anti")
     if not located:
         return filings.head(0)
     return pl.concat(located, how="diagonal")

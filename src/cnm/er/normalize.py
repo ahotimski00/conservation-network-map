@@ -1,0 +1,96 @@
+"""Name normalization shared by every matcher.
+
+Goal: two spellings of the same organization normalize to the same string,
+while distinctive words survive. "The Conservation Fund" and "Conservation
+Fund, A Nonprofit Corporation" both become "conservation fund";
+"Society for the Protection of NH Forests" and "Society for the Protection of
+New Hampshire Forests" both become "society protection new hampshire forests".
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+
+# Whole-phrase boilerplate removed before tokenizing.
+_PHRASES = [
+    r"\ba (?:non ?profit|not for profit) corp(?:oration)?\b",
+    r"\ba (?:maine|massachusetts|new hampshire|vermont|delaware|new york) (?:non ?profit )?corp(?:oration)?\b",
+    r"\bnon ?profit corp(?:oration)?\b",
+    r"\bd ?b ?a\b.*$",  # keep the legal name; the d/b/a name is added as an alias elsewhere
+]
+
+ABBREVIATIONS = {
+    "assn": "association",
+    "assoc": "association",
+    "ag": "agricultural",
+    "cons": "conservation",
+    "conserv": "conservation",
+    "consv": "conservation",
+    "dept": "department",
+    "fdn": "foundation",
+    "fndn": "foundation",
+    "fnd": "foundation",
+    "ctr": "center",
+    "intl": "international",
+    "mt": "mount",
+    "mtn": "mountain",
+    "natl": "national",
+    "soc": "society",
+    "svc": "service",
+    "svcs": "services",
+    "tr": "trust",
+    "wtrshd": "watershed",
+    "wildlif": "wildlife",
+    "nh": "new hampshire",
+    "vt": "vermont",
+    "ma": "massachusetts",
+    "me": "maine",
+    "ny": "new york",
+    "us": "united states",
+    "usa": "united states",
+    "u s": "united states",
+    "st": "saint",
+    "ifw": "inland fisheries wildlife",
+    "mdifw": "maine inland fisheries wildlife",
+    "usfws": "united states fish wildlife service",
+}
+
+LEGAL = {"inc", "incorporated", "corp", "corporation", "co", "company", "llc", "ltd", "limited", "the"}
+STOP = {"of", "for", "and", "a", "an", "at", "in", "on", "to", "&"}
+
+_NON_ALNUM = re.compile(r"[^a-z0-9 ]+")
+_SPACES = re.compile(r"\s+")
+
+
+def _ascii(s: str) -> str:
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
+
+
+def normalize(name: str | None) -> str:
+    if not name:
+        return ""
+    s = _ascii(name).lower()
+    s = s.replace("&", " and ").replace("'", "").replace("’", "")
+    s = _NON_ALNUM.sub(" ", s)
+    s = _SPACES.sub(" ", s).strip()
+    s = re.sub(r"\bu s\b", "us", s)
+    for pat in _PHRASES:
+        s = re.sub(pat, " ", s)
+    out: list[str] = []
+    for tok in s.split():
+        tok = ABBREVIATIONS.get(tok, tok)
+        out.extend(tok.split())
+    return " ".join(t for t in out if t not in LEGAL and t not in STOP)
+
+
+def tokens(name: str | None) -> list[str]:
+    return normalize(name).split()
+
+
+def dba_alias(name: str | None) -> str | None:
+    """The 'doing business as' part of a name, if any."""
+    if not name:
+        return None
+    m = re.search(r"\bd\s*/?\s*b\s*/?\s*a\b\s*:?\s*(.+)$", name, flags=re.IGNORECASE)
+    return m.group(1).strip() if m else None
