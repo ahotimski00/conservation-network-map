@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Return xmlns="http://www.irs.gov/efile" returnVersion="2023v5.0">
+  <ReturnHeader>
+    <ReturnTypeCd>990</ReturnTypeCd>
+    <TaxPeriodEndDt>2024-12-31</TaxPeriodEndDt>
+    <TaxYr>2024</TaxYr>
+    <Filer>
+      <EIN>011111111</EIN>
+      <BusinessName><BusinessNameLine1Txt>Example Coast Land Trust</BusinessNameLine1Txt></BusinessName>
+      <USAddress><AddressLine1Txt>1 Harbor Rd</AddressLine1Txt><CityNm>Portland</CityNm><StateAbbreviationCd>ME</StateAbbreviationCd><ZIPCd>041010000</ZIPCd></USAddress>
+    </Filer>
+  </ReturnHeader>
+  <ReturnData>
+    <IRS990>
+      <WebsiteAddressTxt>www.example-coast.org</WebsiteAddressTxt>
+      <ActivityOrMissionDesc>Protects coastal land and water.</ActivityOrMissionDesc>
+      <CYTotalRevenueAmt>1250000</CYTotalRevenueAmt>
+      <CYTotalExpensesAmt>990000</CYTotalExpensesAmt>
+      <TotalAssetsEOYAmt>8000000</TotalAssetsEOYAmt>
+      <CYGrantsAndSimilarPaidAmt>60000</CYGrantsAndSimilarPaidAmt>
+      <GovernmentGrantsAmt>300000</GovernmentGrantsAmt>
+      <Form990PartVIISectionAGrp>
+        <PersonNm>Jordan Q Example</PersonNm>
+        <TitleTxt>Executive Director</TitleTxt>
+        <ReportableCompFromOrgAmt>95000</ReportableCompFromOrgAmt>
+      </Form990PartVIISectionAGrp>
+    </IRS990>
+    <IRS990ScheduleI>
+      <RecipientTable>
+        <RecipientBusinessName><BusinessNameLine1Txt>Example River Watershed Assn</BusinessNameLine1Txt></RecipientBusinessName>
+        <RecipientEIN>022222222</RecipientEIN>
+        <USAddress><CityNm>Bangor</CityNm><StateAbbreviationCd>ME</StateAbbreviationCd><ZIPCd>04401</ZIPCd></USAddress>
+        <IRCSectionDesc>501(c)(3)</IRCSectionDesc>
+        <CashGrantAmt>50000</CashGrantAmt>
+        <PurposeOfGrantTxt>Land Conservation</PurposeOfGrantTxt>
+      </RecipientTable>
+      <RecipientTable>
+        <RecipientBusinessName><BusinessNameLine1Txt>Town of Example</BusinessNameLine1Txt></RecipientBusinessName>
+        <USAddress><CityNm>Example</CityNm><StateAbbreviationCd>ME</StateAbbreviationCd><ZIPCd>04000</ZIPCd></USAddress>
+        <CashGrantAmt>10000</CashGrantAmt>
+        <NonCashAssistanceAmt>2500</NonCashAssistanceAmt>
+        <PurposeOfGrantTxt>Trail work</PurposeOfGrantTxt>
+      </RecipientTable>
+    </IRS990ScheduleI>
+    <IRS990ScheduleJ>
+      <RltdOrgOfficerTrstKeyEmplGrp><PersonNm>Jordan Q Example</PersonNm></RltdOrgOfficerTrstKeyEmplGrp>
+    </IRS990ScheduleJ>
+    <IRS990ScheduleR>
+      <IdDisregardedEntitiesGrp>
+        <DisregardedEntityName><BusinessNameLine1Txt>Example Holdings LLC</BusinessNameLine1Txt></DisregardedEntityName>
+        <EIN>011111111</EIN>
+      </IdDisregardedEntitiesGrp>
+      <IdRelatedTaxExemptOrgGrp>
+        <DisregardedEntityName><BusinessNameLine1Txt>Friends of Example Coast</BusinessNameLine1Txt></DisregardedEntityName>
+        <EIN>033333333</EIN>
+        <PrimaryActivitiesTxt>Supporting organization</PrimaryActivitiesTxt>
+        <LegalDomicileStateCd>ME</LegalDomicileStateCd>
+      </IdRelatedTaxExemptOrgGrp>
+      <IdRelatedOrgTxblCorpTrGrp>
+        <RelatedOrganizationName><BusinessNameLine1Txt>Charitable Remainder Unitrusts (2)</BusinessNameLine1Txt></RelatedOrganizationName>
+        <PrimaryActivitiesTxt>Split-Interest Agreements</PrimaryActivitiesTxt>
+      </IdRelatedOrgTxblCorpTrGrp>
+    </IRS990ScheduleR>
+  </ReturnData>
+</Return>
