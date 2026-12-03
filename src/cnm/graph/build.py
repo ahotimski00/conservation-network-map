@@ -178,6 +178,7 @@ def build() -> Graph:
                            program=f"{r['aln']} {r['aln_title'] or ''}".strip(),
                            score=rec[1], status=_status(rec[2]), place=r["pop_state"] or r["state"]))
     sub = pl.read_parquet(usaspending.SUB_PATH)
+    prime_total = {r["award_key"]: r["amount"] for r in prime.iter_rows(named=True)}
     for i, r in enumerate(sub.iter_rows(named=True)):
         if not _aln_ok(r["aln"], r["subagency"]):
             continue
@@ -186,10 +187,16 @@ def build() -> Graph:
         if p is None or c is None or p[0] == c[0] or not r["amount"]:
             continue
         agency = by_usa.get(r["subagency"], r["subagency"])
+        # Data-quality rule: a subaward can't exceed its prime award. When it does (a known
+        # reporting error), keep the link but drop the dollar figure.
+        cap = prime_total.get(r["prime_key"])
+        bad_amount = cap is not None and r["amount"] > cap * 1.05
         edges.append(_edge(p[0], c[0], "federal_subaward", subtype=agency, evidence="federal_subaward",
-                           source_name="USAspending.gov (subaward)",
+                           source_name="USAspending.gov (subaward)" + (
+                               f"; reported amount ${r['amount']:,.0f} exceeds the ${cap:,.0f} prime award and is withheld"
+                               if bad_amount else ""),
                            url=USASPENDING_AWARD.format(key=r["prime_key"]) if r["prime_key"] else None,
-                           record=f"usasub:{rid}", year=r["fy"], amount=float(r["amount"]),
+                           record=f"usasub:{rid}", year=r["fy"], amount=None if bad_amount else float(r["amount"]),
                            program=f"{r['aln']} {r['aln_title'] or ''}".strip(),
                            score=min(p[1], c[1]), status=_status(p[2], c[2]), place=r["pop_state"] or r["state"]))
 
@@ -278,9 +285,12 @@ def build() -> Graph:
     edges.extend(edges_ds)
 
     e = pl.DataFrame(edges, infer_schema_length=None).unique(subset="edge_id")
-    nodes = _nodes(e, mcl, b, bodies, datasets)
+    nodes, relevant = _nodes(e, mcl, b, bodies, datasets)
     keep = set(nodes["node_id"].to_list())
     e = e.filter(pl.col("source").is_in(keep) & pl.col("target").is_in(keep))
+    # A grantor that is a node (because it funds conservation) doesn't bring its own
+    # unrelated incoming grants along: grants count only into conservation-relevant orgs.
+    e = e.filter((pl.col("edge_type") != "grant") | pl.col("target").is_in(list(relevant)))
     return Graph(nodes, e, mcl, datasets)
 
 
@@ -324,7 +334,7 @@ def _dataset_edges(pad: pl.DataFrame, mcl_records: int) -> tuple[list[dict[str, 
 
 
 def _nodes(e: pl.DataFrame, mcl: gpd.GeoDataFrame, b: pl.DataFrame, bodies: pl.DataFrame,
-           datasets: list[dict[str, Any]]) -> pl.DataFrame:
+           datasets: list[dict[str, Any]]) -> tuple[pl.DataFrame, set[str]]:
     s = settings()
     st = s.region.state
     funders = {f"ein:{f['ein']}": f for f in irs_pipeline.curated_funders()}
@@ -347,10 +357,18 @@ def _nodes(e: pl.DataFrame, mcl: gpd.GeoDataFrame, b: pl.DataFrame, bodies: pl.D
         k for k, r in bmf_by.items()
         if r["ntee"] and re.match(r"^(C0|C3|C6|C9|D3)", r["ntee"]) and r["state"] == st
     }
-    in_region_fed = {
-        n for n in fed if not n.startswith("ein:") or (bmf_by.get(n) or {}).get("state") == st
-        or n in holders or n in pad_holders
-    }
+    def fed_ok(n: str) -> bool:
+        if not n.startswith("ein:") or n in holders or n in pad_holders:
+            return True
+        r = bmf_by.get(n) or {}
+        # Federal conservation money alone admits only organizations whose NTEE code fits
+        # (environment, animals, agriculture and farmland, recreation, science, public benefit,
+        # philanthropy).
+        ntee = r.get("ntee") or ""
+        ntee_ok = not ntee or ntee[0] in "CDNUWT" or ntee.startswith("K2")  # K2: agriculture, farmland
+        return r.get("state") == st and ntee_ok
+
+    in_region_fed = {n for n in fed if fed_ok(n)}
     relevant = core | holders | pad_holders | listed | in_region_fed | set(funders) | conservation_ntee
     # Grants only count toward relevance on the recipient side.
     grants = e.filter(pl.col("edge_type") == "grant")
@@ -424,7 +442,7 @@ def _nodes(e: pl.DataFrame, mcl: gpd.GeoDataFrame, b: pl.DataFrame, bodies: pl.D
         elif nid in ds_by:
             row.update(name=ds_by[nid]["name"], node_type="dataset", url=ds_by[nid].get("url"))
         rows.append(row)
-    return pl.DataFrame(rows, infer_schema_length=None)
+    return pl.DataFrame(rows, infer_schema_length=None), relevant | non_org
 
 
 _SMALL = {"of", "and", "the", "for", "in", "at", "on", "to", "a"}

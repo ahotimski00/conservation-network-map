@@ -56,7 +56,17 @@ function colorFor(t: NodeType): string {
   return palette[v] ?? palette.neutral!;
 }
 
+/** Scale node sizes with the pane so phones don't get oversized discs. */
+let sizeScale = 1;
+function updateSizeScale(container: HTMLElement): void {
+  sizeScale = Math.min(1.15, Math.max(0.6, container.clientWidth / 560));
+}
+
 function nodeSize(r: NodeRec): number {
+  return baseNodeSize(r) * sizeScale;
+}
+
+function baseNodeSize(r: NodeRec): number {
   if (r.type === "coalition" || r.type === "dataset") return 6;
   if (isPublic(r.type)) {
     const net = (r["in$"] ?? 0) + (r["out$"] ?? 0);
@@ -87,6 +97,7 @@ function edgeBaseSize(e: EdgeRec, amt: number, n: number): number {
 
 export function initGraph(container: HTMLElement, nodes: NodeRec[], edges: EdgeRec[]): void {
   readPalette();
+  updateSizeScale(container);
   graph = new Graph<NodeAttrs, EdgeAttrs>({ multi: true, type: "mixed" });
   for (const r of nodes) {
     const rg = ring(r);
@@ -130,7 +141,7 @@ export function initGraph(container: HTMLElement, nodes: NodeRec[], edges: EdgeR
     edgeReducer: (key: string, data: Record<string, unknown>, attrs: EdgeAttrs) => reduceEdge(key, data, attrs),
   } as never) as unknown as SigmaLike;
   const sg = sigma;
-  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__cnm = { sigma: sg, graph };
+  if (import.meta.env.DEV || location.search.includes("debug")) (window as unknown as Record<string, unknown>).__cnm = { sigma: sg, graph };
 
   sg.on("clickNode", ({ node }: { node: string }) => update({ selected: node }));
   sg.on("clickStage", () => {
@@ -361,5 +372,10 @@ export function bindLegend(root: HTMLElement): void {
 }
 
 export function resizeGraph(): void {
+  const el = document.getElementById("graph");
+  if (el && el.clientWidth) {
+    updateSizeScale(el);
+    graph.forEachNode((n, a) => graph.setNodeAttribute(n, "size", nodeSize(a.rec)));
+  }
   sigma?.resize();
 }

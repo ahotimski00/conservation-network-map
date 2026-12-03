@@ -1,172 +1,165 @@
 {
  "graph": {
-  "nodes": 502,
-  "edges": 1257,
-  "connected_nodes": 318,
-  "components": 1,
-  "density": 0.02494
+  "nodes": 476,
+  "edges": 1099,
+  "connected_nodes": 292,
+  "components": 2,
+  "density": 0.02587
  },
  "communities": [
   {
    "id": 0,
-   "size": 78,
-   "label": "Maine Community Foundation Inc / Onion Foundation",
+   "size": 68,
+   "label": "Onion Foundation / Elmina B Sewall Foundation",
    "top": [
-    "ein:010391479",
     "ein:471289795",
     "ein:010387404",
-    "ein:010535144",
-    "ein:010372429",
-    "ein:010498551",
-    "ein:010355563",
-    "ein:010493897"
+    "ein:200041017",
+    "ein:010446468",
+    "ein:222714194",
+    "agency:nrcs",
+    "ein:010504905",
+    "ein:046626994"
    ],
    "types": {
-    "nonprofit": 62,
-    "funder": 12,
-    "state_local_agency": 3,
-    "tribal_nation": 1
+    "federal_agency": 1,
+    "nonprofit": 46,
+    "funder": 17,
+    "state_local_agency": 4
    }
   },
   {
    "id": 1,
-   "size": 65,
-   "label": "Nature Conservancy / Maine Bureau of Parks and Lands",
+   "size": 62,
+   "label": "Maine Bureau of Parks and Lands / Southern Maine Conservation Collaborative",
    "top": [
-    "ein:530242652",
     "gov:me-bpl",
     "ein:455011505",
     "ein:237099105",
     "gov:me-ifw",
-    "ein:222849309",
-    "ein:010446468",
-    "ein:222714194"
+    "gov:me-dacf",
+    "ein:010528014",
+    "ein:222658964",
+    "agency:usfs"
    ],
    "types": {
-    "federal_agency": 2,
-    "nonprofit": 52,
-    "funder": 3,
-    "state_local_agency": 8
+    "federal_agency": 4,
+    "nonprofit": 47,
+    "funder": 4,
+    "state_local_agency": 7
    }
   },
   {
    "id": 2,
-   "size": 43,
-   "label": "Maine Farmland Trust Inc / Libra Foundation",
+   "size": 47,
+   "label": "Maine Community Foundation Inc / National Park Service",
    "top": [
-    "ein:010528014",
-    "ein:046626994",
-    "ein:222986809",
-    "agency:nrcs",
-    "ein:222786731",
-    "ein:010238552",
-    "ein:016048322",
-    "ein:010378420"
+    "ein:010391479",
+    "agency:nps",
+    "ein:010425071",
+    "ein:010541478",
+    "ein:201054593",
+    "ein:222586108",
+    "ein:010202467",
+    "ein:010270690"
    ],
    "types": {
     "federal_agency": 1,
-    "nonprofit": 25,
-    "funder": 17
+    "nonprofit": 39,
+    "funder": 7
    }
   },
   {
    "id": 3,
-   "size": 42,
-   "label": "U.S. Fish and Wildlife Service / Maine Department of Agriculture, Conservation and Forestry",
+   "size": 45,
+   "label": "Nature Conservancy / U.S. Fish and Wildlife Service",
    "top": [
+    "ein:530242652",
     "agency:usfws",
-    "gov:me-dacf",
     "agency:noaa",
     "ein:521384139",
-    "ein:222658964",
-    "agency:usfs",
-    "ein:010248780",
-    "ein:010504905"
+    "ein:010532938",
+    "ein:222724055",
+    "tribe:penobscot",
+    "ein:132618801"
    ],
    "types": {
-    "federal_agency": 5,
+    "federal_agency": 3,
     "nonprofit": 28,
-    "funder": 2,
+    "funder": 6,
     "state_local_agency": 4,
-    "tribal_nation": 3
+    "tribal_nation": 4
    }
   },
   {
    "id": 4,
-   "size": 34,
-   "label": "Davis Conservation Foundation / Quimby Family Foundation",
+   "size": 40,
+   "label": "Davis Conservation Foundation / Forest Society of Maine",
    "top": [
     "ein:222976811",
-    "ein:200041017",
-    "ein:222655830",
+    "ein:020413555",
     "ein:010447619",
+    "ein:813548148",
+    "ein:237222333",
     "ein:016083123",
-    "ein:222966924",
-    "ein:453069168",
-    "ein:223458955"
+    "ein:046001677",
+    "ein:222966924"
    ],
    "types": {
-    "nonprofit": 28,
-    "funder": 4,
-    "state_local_agency": 2
+    "nonprofit": 37,
+    "funder": 2,
+    "state_local_agency": 1
    }
   },
   {
    "id": 5,
-   "size": 22,
-   "label": "National Park Service / Friends of Acadia",
+   "size": 15,
+   "label": "Morton-Kelly Charitable Trust / Maine Audubon Society",
    "top": [
-    "agency:nps",
-    "ein:010425071",
-    "ein:010211777",
-    "ein:010426251",
-    "ein:201054593",
+    "ein:010442078",
+    "ein:010248780",
+    "ein:222849309",
+    "ein:010352474",
     "ein:222736834",
+    "ein:010452620",
     "ein:475008812",
-    "ein:200718450"
+    "ein:222985019"
    ],
    "types": {
-    "federal_agency": 1,
-    "nonprofit": 18,
-    "funder": 3
+    "nonprofit": 10,
+    "funder": 4,
+    "state_local_agency": 1
    }
   },
   {
    "id": 6,
-   "size": 19,
-   "label": "Morton-Kelly Charitable Trust / Kennebec Savings Bank Foundation",
+   "size": 13,
+   "label": "Kennebec Savings Bank Foundation / Royal River Conservation Trust",
    "top": [
-    "ein:010442078",
     "ein:222624600",
+    "ein:010472430",
     "ein:010440729",
-    "ein:223089641",
     "ein:010453264",
-    "ein:526047992",
-    "ein:010535846",
-    "ein:223181644"
+    "ein:261526329",
+    "ein:010346944",
+    "ein:010545442",
+    "ein:010508136"
    ],
    "types": {
-    "nonprofit": 16,
-    "funder": 3
+    "nonprofit": 12,
+    "funder": 1
    }
   },
   {
    "id": 7,
-   "size": 15,
-   "label": "Forest Society of Maine / Maine Mountain Collaborative",
+   "size": 2,
+   "label": "Defend Our Health / Protect South Portland",
    "top": [
-    "ein:020413555",
-    "ein:813548148",
-    "ein:237222333",
-    "ein:010541131",
-    "ein:273160688",
-    "ein:010717546",
-    "ein:010524375",
-    "ein:526046689"
+    "ein:383791803",
+    "ein:463391435"
    ],
    "types": {
-    "nonprofit": 14,
-    "funder": 1
+    "nonprofit": 2
    }
   }
  ],
@@ -175,37 +168,31 @@
    "node_id": "ein:010391479",
    "name": "Maine Community Foundation Inc",
    "node_type": "funder",
-   "degree": 172
+   "degree": 151
   },
   {
    "node_id": "ein:222976811",
    "name": "Davis Conservation Foundation",
    "node_type": "funder",
-   "degree": 105
+   "degree": 102
   },
   {
    "node_id": "ein:471289795",
    "name": "Onion Foundation",
    "node_type": "funder",
-   "degree": 89
-  },
-  {
-   "node_id": "ein:010387404",
-   "name": "Elmina B Sewall Foundation",
-   "node_type": "funder",
-   "degree": 77
+   "degree": 80
   },
   {
    "node_id": "ein:530242652",
    "name": "Nature Conservancy",
    "node_type": "nonprofit",
-   "degree": 71
+   "degree": 67
   },
   {
-   "node_id": "ein:200041017",
-   "name": "Quimby Family Foundation",
+   "node_id": "ein:010387404",
+   "name": "Elmina B Sewall Foundation",
    "node_type": "funder",
-   "degree": 54
+   "degree": 63
   },
   {
    "node_id": "gov:me-bpl",
@@ -226,10 +213,16 @@
    "degree": 49
   },
   {
+   "node_id": "ein:200041017",
+   "name": "Quimby Family Foundation",
+   "node_type": "funder",
+   "degree": 46
+  },
+  {
    "node_id": "agency:usfws",
    "name": "U.S. Fish and Wildlife Service",
    "node_type": "federal_agency",
-   "degree": 45
+   "degree": 44
   },
   {
    "node_id": "gov:me-ifw",
@@ -241,16 +234,10 @@
    "node_id": "gov:me-dacf",
    "name": "Maine Department of Agriculture, Conservation and Forestry",
    "node_type": "state_local_agency",
-   "degree": 30
+   "degree": 29
   }
  ],
  "top_weighted": [
-  {
-   "node_id": "ein:010391479",
-   "name": "Maine Community Foundation Inc",
-   "node_type": "funder",
-   "weighted_degree": 555
-  },
   {
    "node_id": "gov:me-bpl",
    "name": "Maine Bureau of Parks and Lands",
@@ -264,16 +251,22 @@
    "weighted_degree": 507
   },
   {
+   "node_id": "ein:010391479",
+   "name": "Maine Community Foundation Inc",
+   "node_type": "funder",
+   "weighted_degree": 479
+  },
+  {
    "node_id": "agency:usfws",
    "name": "U.S. Fish and Wildlife Service",
    "node_type": "federal_agency",
-   "weighted_degree": 363
+   "weighted_degree": 359
   },
   {
    "node_id": "gov:me-dacf",
    "name": "Maine Department of Agriculture, Conservation and Forestry",
    "node_type": "state_local_agency",
-   "weighted_degree": 289
+   "weighted_degree": 288
   },
   {
    "node_id": "ein:237099105",
@@ -285,37 +278,37 @@
    "node_id": "ein:530242652",
    "name": "Nature Conservancy",
    "node_type": "nonprofit",
-   "weighted_degree": 241
+   "weighted_degree": 229
   },
   {
    "node_id": "ein:222976811",
    "name": "Davis Conservation Foundation",
    "node_type": "funder",
-   "weighted_degree": 219
-  },
-  {
-   "node_id": "ein:010387404",
-   "name": "Elmina B Sewall Foundation",
-   "node_type": "funder",
-   "weighted_degree": 218
+   "weighted_degree": 214
   },
   {
    "node_id": "agency:noaa",
    "name": "National Oceanic and Atmospheric Administration",
    "node_type": "federal_agency",
-   "weighted_degree": 216
+   "weighted_degree": 200
   },
   {
    "node_id": "ein:471289795",
    "name": "Onion Foundation",
    "node_type": "funder",
-   "weighted_degree": 193
+   "weighted_degree": 175
+  },
+  {
+   "node_id": "ein:010387404",
+   "name": "Elmina B Sewall Foundation",
+   "node_type": "funder",
+   "weighted_degree": 170
   },
   {
    "node_id": "agency:nps",
    "name": "National Park Service",
    "node_type": "federal_agency",
-   "weighted_degree": 154
+   "weighted_degree": 141
   }
  ],
  "top_betweenness": [
@@ -323,73 +316,73 @@
    "node_id": "ein:010391479",
    "name": "Maine Community Foundation Inc",
    "node_type": "funder",
-   "betweenness": 0.396522
+   "betweenness": 0.372821
   },
   {
    "node_id": "ein:222976811",
    "name": "Davis Conservation Foundation",
    "node_type": "funder",
-   "betweenness": 0.13053
+   "betweenness": 0.151776
   },
   {
    "node_id": "ein:530242652",
    "name": "Nature Conservancy",
    "node_type": "nonprofit",
-   "betweenness": 0.095962
+   "betweenness": 0.102485
   },
   {
    "node_id": "ein:471289795",
    "name": "Onion Foundation",
    "node_type": "funder",
-   "betweenness": 0.092658
-  },
-  {
-   "node_id": "ein:010387404",
-   "name": "Elmina B Sewall Foundation",
-   "node_type": "funder",
-   "betweenness": 0.060665
-  },
-  {
-   "node_id": "gov:me-bpl",
-   "name": "Maine Bureau of Parks and Lands",
-   "node_type": "state_local_agency",
-   "betweenness": 0.052706
+   "betweenness": 0.090277
   },
   {
    "node_id": "ein:237099105",
    "name": "Maine Coast Heritage Trust",
    "node_type": "nonprofit",
-   "betweenness": 0.050516
+   "betweenness": 0.059405
+  },
+  {
+   "node_id": "gov:me-bpl",
+   "name": "Maine Bureau of Parks and Lands",
+   "node_type": "state_local_agency",
+   "betweenness": 0.058901
+  },
+  {
+   "node_id": "ein:010387404",
+   "name": "Elmina B Sewall Foundation",
+   "node_type": "funder",
+   "betweenness": 0.050796
   },
   {
    "node_id": "agency:noaa",
    "name": "National Oceanic and Atmospheric Administration",
    "node_type": "federal_agency",
-   "betweenness": 0.044042
-  },
-  {
-   "node_id": "agency:nps",
-   "name": "National Park Service",
-   "node_type": "federal_agency",
-   "betweenness": 0.03297
+   "betweenness": 0.038731
   },
   {
    "node_id": "agency:usfws",
    "name": "U.S. Fish and Wildlife Service",
    "node_type": "federal_agency",
-   "betweenness": 0.032362
+   "betweenness": 0.037365
+  },
+  {
+   "node_id": "ein:455011505",
+   "name": "Southern Maine Conservation Collaborative",
+   "node_type": "nonprofit",
+   "betweenness": 0.031919
   },
   {
    "node_id": "ein:200041017",
    "name": "Quimby Family Foundation",
    "node_type": "funder",
-   "betweenness": 0.030357
+   "betweenness": 0.030121
   },
   {
-   "node_id": "ein:222624600",
-   "name": "Kennebec Savings Bank Foundation",
-   "node_type": "funder",
-   "betweenness": 0.027204
+   "node_id": "gov:me-dacf",
+   "name": "Maine Department of Agriculture, Conservation and Forestry",
+   "node_type": "state_local_agency",
+   "betweenness": 0.026981
   }
  ],
  "bridges": [
@@ -397,73 +390,73 @@
    "node_id": "ein:010391479",
    "name": "Maine Community Foundation Inc",
    "node_type": "funder",
-   "bridge_score": 2.775654
+   "bridge_score": 2.236928
   },
   {
    "node_id": "ein:222976811",
    "name": "Davis Conservation Foundation",
    "node_type": "funder",
-   "bridge_score": 0.913709
+   "bridge_score": 0.910657
   },
   {
    "node_id": "ein:530242652",
    "name": "Nature Conservancy",
    "node_type": "nonprofit",
-   "bridge_score": 0.671733
+   "bridge_score": 0.61491
   },
   {
    "node_id": "ein:471289795",
    "name": "Onion Foundation",
    "node_type": "funder",
-   "bridge_score": 0.648608
-  },
-  {
-   "node_id": "ein:010387404",
-   "name": "Elmina B Sewall Foundation",
-   "node_type": "funder",
-   "bridge_score": 0.424655
-  },
-  {
-   "node_id": "gov:me-bpl",
-   "name": "Maine Bureau of Parks and Lands",
-   "node_type": "state_local_agency",
-   "bridge_score": 0.368942
+   "bridge_score": 0.54166
   },
   {
    "node_id": "ein:237099105",
    "name": "Maine Coast Heritage Trust",
    "node_type": "nonprofit",
-   "bridge_score": 0.353614
+   "bridge_score": 0.356432
+  },
+  {
+   "node_id": "gov:me-bpl",
+   "name": "Maine Bureau of Parks and Lands",
+   "node_type": "state_local_agency",
+   "bridge_score": 0.353404
+  },
+  {
+   "node_id": "ein:010387404",
+   "name": "Elmina B Sewall Foundation",
+   "node_type": "funder",
+   "bridge_score": 0.304774
   },
   {
    "node_id": "agency:usfws",
    "name": "U.S. Fish and Wildlife Service",
    "node_type": "federal_agency",
-   "bridge_score": 0.226535
-  },
-  {
-   "node_id": "ein:200041017",
-   "name": "Quimby Family Foundation",
-   "node_type": "funder",
-   "bridge_score": 0.212498
+   "bridge_score": 0.224188
   },
   {
    "node_id": "ein:455011505",
    "name": "Southern Maine Conservation Collaborative",
    "node_type": "nonprofit",
-   "bridge_score": 0.182069
+   "bridge_score": 0.191513
   },
   {
    "node_id": "gov:me-dacf",
    "name": "Maine Department of Agriculture, Conservation and Forestry",
    "node_type": "state_local_agency",
-   "bridge_score": 0.179304
+   "bridge_score": 0.161884
   },
   {
-   "node_id": "agency:nps",
-   "name": "National Park Service",
-   "node_type": "federal_agency",
-   "bridge_score": 0.164849
+   "node_id": "gov:me-ifw",
+   "name": "Maine Department of Inland Fisheries and Wildlife",
+   "node_type": "state_local_agency",
+   "bridge_score": 0.157334
+  },
+  {
+   "node_id": "ein:200041017",
+   "name": "Quimby Family Foundation",
+   "node_type": "funder",
+   "bridge_score": 0.150606
   }
  ],
  "isolates": [
@@ -1348,7 +1341,7 @@
    "form_type": "990-N"
   }
  ],
- "generated": "2026-12-03T19:35:02+00:00",
+ "generated": "2026-12-03T19:43:31+00:00",
  "pipeline_version": "0.1.0",
  "region": {
   "state": "ME",
@@ -1356,26 +1349,26 @@
  },
  "counts": {
   "nodes_by_type": {
-   "coalition": 1,
-   "nonprofit": 421,
-   "funder": 51,
-   "state_local_agency": 17,
-   "federal_agency": 9,
+   "nonprofit": 399,
    "tribal_nation": 4,
-   "dataset": 11
+   "federal_agency": 9,
+   "funder": 47,
+   "state_local_agency": 17,
+   "dataset": 11,
+   "coalition": 1
   },
   "evidence_by_type": {
-   "federal_award": 881,
    "co_held_easement": 986,
-   "grant": 2224,
-   "federal_subaward": 112,
+   "grant": 1851,
+   "federal_award": 839,
+   "federal_subaward": 109,
+   "related_org": 79,
    "coalition_member": 84,
-   "data_sharing": 21,
-   "related_org": 84
+   "data_sharing": 21
   },
   "evidence_by_status": {
-   "auto_matched": 2293,
-   "verified_record": 2086,
+   "verified_record": 1951,
+   "auto_matched": 2005,
    "name_only": 13
   },
   "core_orgs": 287,
@@ -1727,32 +1720,11 @@
    "padus_records": 4404
   },
   {
-   "node_id": "dataset:nps-tracts",
-   "name": "NPS Land Resources Tracts",
-   "url": null,
-   "records": 0,
-   "padus_records": 5
-  },
-  {
    "node_id": "dataset:usfs-lands",
    "name": "USFS Land Status",
    "url": null,
    "records": 0,
    "padus_records": 6
-  },
-  {
-   "node_id": "dataset:tpl-parkserve",
-   "name": "TPL ParkServe",
-   "url": null,
-   "records": 0,
-   "padus_records": 336
-  },
-  {
-   "node_id": "dataset:usfws-cadastral",
-   "name": "USFWS Cadastral Data",
-   "url": null,
-   "records": 0,
-   "padus_records": 27
   },
   {
    "node_id": "dataset:tnc-secured-areas",
@@ -1762,11 +1734,32 @@
    "padus_records": 4702
   },
   {
+   "node_id": "dataset:usfws-cadastral",
+   "name": "USFWS Cadastral Data",
+   "url": null,
+   "records": 0,
+   "padus_records": 27
+  },
+  {
+   "node_id": "dataset:nps-tracts",
+   "name": "NPS Land Resources Tracts",
+   "url": null,
+   "records": 0,
+   "padus_records": 5
+  },
+  {
    "node_id": "dataset:tpl-conservation-almanac",
    "name": "TPL Conservation Almanac",
    "url": null,
    "records": 0,
    "padus_records": 57
+  },
+  {
+   "node_id": "dataset:tpl-parkserve",
+   "name": "TPL ParkServe",
+   "url": null,
+   "records": 0,
+   "padus_records": 336
   },
   {
    "node_id": "dataset:tnc-lands",
@@ -1776,18 +1769,18 @@
    "padus_records": 258
   },
   {
-   "node_id": "dataset:nrcs-easements",
-   "name": "NRCS Easements",
-   "url": null,
-   "records": 0,
-   "padus_records": 54
-  },
-  {
    "node_id": "dataset:nced",
    "name": "National Conservation Easement Database",
    "url": "https://conservationeasement.us/",
    "records": 0,
    "padus_records": 2707
+  },
+  {
+   "node_id": "dataset:nrcs-easements",
+   "name": "NRCS Easements",
+   "url": null,
+   "records": 0,
+   "padus_records": 54
   }
  ]
 }

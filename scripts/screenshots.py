@@ -52,7 +52,7 @@ async def capture(ws_url: str, base: str) -> None:
                        {"width": w, "height": h, "deviceScaleFactor": 2, "mobile": w < 600})
             await send("Emulation.setEmulatedMedia",
                        {"features": [{"name": "prefers-color-scheme", "value": scheme}]})
-            await send("Page.navigate", {"url": f"{base}/?shot={name}{hash_}"})
+            await send("Page.navigate", {"url": f"{base}/?debug=1&shot={name}{hash_}"})
             deadline = time.time() + 60
             while time.time() < deadline:
                 r = await send("Runtime.evaluate", {"expression": "document.body.dataset.mapReady || ''", "returnByValue": True})
@@ -61,14 +61,17 @@ async def capture(ws_url: str, base: str) -> None:
                 await asyncio.sleep(0.5)
             if setup:
                 await send("Runtime.evaluate", {"expression": setup})
-            await asyncio.sleep(2.0)
+            await asyncio.sleep(1.5)
+            # Force one graph frame right before capture (headless can skip the first one).
+            await send("Runtime.evaluate", {"expression": "window.__cnm && window.__cnm.sigma.refresh()"})
+            await asyncio.sleep(1.0)
             shot = await send("Page.captureScreenshot", {"format": "png"})
             (OUT / f"{name}.png").write_bytes(base64.b64decode(shot["data"]))
             print("saved", name)
 
 
 def main() -> None:
-    base = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:5173"
+    base = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173"
     OUT.mkdir(parents=True, exist_ok=True)
     proc = subprocess.Popen(
         [CHROME, "--headless=new", "--remote-debugging-port=9333", "--use-angle=swiftshader",

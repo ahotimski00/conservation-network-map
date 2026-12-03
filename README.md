@@ -1,5 +1,149 @@
-# Conservation Network Map
+# Conservation Network Map: Maine
 
-Who the conservation organizations in a region are, where they work, how big they are, and how they connect to each other and to public agencies, built only from public data.
+An interactive map of who Maine's conservation organizations are, where they hold land, how big they are, and how they connect to each other, to funders, and to federal, state and tribal governments. Every link on the map is a public record, and every record links back to its source.
 
-First region: Maine. Work in progress; see [docs/phase1-audit-and-design.md](docs/phase1-audit-and-design.md) for the data audit and design.
+![Network and map view](docs/screenshots/overview.png)
+
+**What's in it (Maine, December 2026 build):** 476 organizations and public bodies, 3,969 evidence records behind 1,099 collaboration links (plus coalition and data-sharing links), 12,851 conserved parcels, $581M in federal conservation awards (FY2015 to FY2026) and 1,851 itemized grants from IRS filings (tax years 2018 to 2025).
+
+## What you can do with it
+
+| View | What it shows |
+|---|---|
+| **Network + map** | A force-directed network (sigma.js) beside a parcel map (MapLibre). Click an organization to light up its partners in the graph and its land on the map, with every link listed and sourced in the side panel. Color is sector (nonprofit, funder, public body); node area is annual budget; line width is dollars or number of records. |
+| **Ego view** | One organization in the center, its direct partners on a ring (optionally a second ring). |
+| **Year slider** | Filter links and parcels by year, or step through the years with Play. |
+| **Federal money** | A Sankey of prime awards: agency, program, recipient, place of performance. Prime awards only, so subawards are never double counted. |
+| **Summary panel** | Most connected organizations, bridges between clusters, the clusters themselves, and the organizations with no recorded link. |
+| **Table** | Every organization and every link as sortable, filterable, keyboard-navigable tables with CSV download. |
+| **About the data** | Sources, as-of dates, terms, matching precision and the known gaps. |
+| **Suggest a connection** | A form that sends suggestions to a review sheet. Nothing is published until it's checked. |
+
+| | |
+|---|---|
+| ![Selected organization](docs/screenshots/selected-org.png) | ![Federal money](docs/screenshots/federal-money.png) |
+| ![Ego view](docs/screenshots/ego-view.png) | ![Table view](docs/screenshots/table.png) |
+
+## Data sources and terms
+
+| Source | Used for | As of | Terms |
+|---|---|---|---|
+| [IRS Exempt Organizations Business Master File](https://www.irs.gov/charities-non-profits/exempt-organizations-business-master-file-extract-eo-bmf) | The organization universe, NTEE codes, addresses for matching | 2026-11-09 | Public domain |
+| [IRS Form 990 e-file XML](https://www.irs.gov/charities-non-profits/form-990-series-downloads) | Budgets, Schedule I grants, Schedule R related organizations, 990-PF grants | Index years 2020 to 2026 (tax years 2018 to 2025; 2024 is the newest complete year) | Public domain |
+| [USAspending.gov API](https://api.usaspending.gov/) | Federal grants, cooperative agreements and subawards from NOAA, USFWS, USFS, NRCS, NPS, USGS and conservation programs at EPA | FY2015 to FY2026, retrieved 2026-12-03 | Public domain |
+| [Maine Conserved Lands](https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Conserved_Lands_All/FeatureServer) (Maine DACF / MEGIS) | Parcels, up to two holders per parcel, acquisition year | Last edited 2026-12-02 | State public data. Publisher note: not legal boundaries; access not implied |
+| [PAD-US 4.1](https://doi.org/10.5066/P96WBCHS) (USGS) | Joint-holder easements, dataset provenance | Published 2025-03-31 | Public domain |
+| [Maine Land Trust Network directory](https://www.mltn.org/trusts/alphabetical/) | Coalition listing | 2026-12-03 | Used only as evidence of a listing |
+| [Land Trust Accreditation Commission](https://landtrustaccreditation.org/directory) | Accredited yes/no and year | 2026-12-03 | Attribute only; the list is not republished |
+| [U.S. Census cartographic boundaries](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html) | County base map (works offline) | 2024 | Public domain |
+| [USGS The National Map](https://basemap.nationalmap.gov/) | Optional shaded-relief basemap | Live | Public domain |
+| [ProPublica Nonprofit Explorer](https://projects.propublica.org/nonprofits/) | Search during development and outbound "IRS filings" links only | | CC BY-NC-ND 3.0; no ProPublica data is republished |
+
+The National Conservation Easement Database stopped updating in January 2025, so easements come from the state layer and from PAD-US, which carries the last NCED extract.
+
+## How it's built
+
+```
+cnm fetch bmf | irs | footprints | usaspending | directories | boundaries   one command per source, cached raw downloads
+cnm parse-irs                                                              allow-list 990 parser
+cnm resolve                                                                entity resolution over every source
+cnm evaluate                                                               matching precision report
+cnm build                                                                  graph, metrics, Parquet/GeoParquet and web JSON
+cnm all                                                                    everything, in order
+```
+
+**Reading IRS filings without downloading them.** The IRS publishes 990 XML only in monthly zips of 70 MB to 3.7 GB. The pipeline reads each zip's central directory once through HTTP range requests (it asks the server for only part of a file), then fetches single filings, so 1,869 returns cost a few hundred MB of index files plus small reads instead of tens of gigabytes. Deflate64-compressed members and batches split across sibling archives are handled.
+
+**Outputs.** `data/processed/` holds `nodes.parquet`, `edges.parquet` (one row per piece of evidence), `edges_agg.parquet`, `summary.json`, and `footprints.parquet` (GeoParquet, rebuilt locally, not committed). `web/public/data/` holds the JSON and simplified GeoJSON the site loads.
+
+### Data model
+
+- **Nodes:** nonprofit, funder, federal agency, state or local body, tribal nation, coalition, dataset. The IRS EIN is the master key (`ein:#########`); public bodies come from a hand-built authority table (`config/agencies.yml`); holders that no longer appear in IRS records (dissolved or never registered) are kept by name and flagged.
+- **Links:** grant, federal award, federal subaward, co-held land (including state Land for Maine's Future project agreements), related organization (Schedule R and agency structure), coalition listing, data sharing, and partnership (reviewed suggestions or text extraction). Every evidence row carries its source, year, dollars where there are any, a link to the record, and how the names were matched.
+- **Scope:** an organization is included when it has a conservation NTEE code in Maine, holds mapped land, appears in a conservation directory, receives conservation-program federal money, or is a curated funder. A foundation becomes a funder node through its conservation grants, not its other giving.
+
+### Entity resolution
+
+Federal awards and parcel records have no EIN, so names are matched to the national IRS Business Master File:
+
+1. EINs from filings are used as is; manual aliases (`config/aliases.yml`, each with its evidence) come next; then the public-body table.
+2. Names are normalized (legal suffixes, abbreviations, plurals, "(formerly ...)" notes), candidates are retrieved from an inverted index by their rarest word, and scored with a rarity-weighted token overlap plus rapidfuzz similarity and location agreement. Generic words count for little, so "Kennebunk Land Trust" never matches "Kittery Land Trust".
+3. Scores fall into auto-accept, review and reject bands. Only auto-accepted and reviewed matches are published; uncertain matches go to `review/uncertain_matches.csv`.
+
+**Results** (`review/er_report.md`):
+
+| Check | Precision at the auto-accept threshold |
+|---|---|
+| 1,902 Schedule I recipients whose EIN the filer reported (EIN hidden, matched by name and address) | 97.4% (84.6% coverage) |
+| Same, matched with only a state hint (like parcel holders) | 97.7% |
+| Same, conservation organizations only | 98.2% |
+| Hand-labeled sample of 100 auto-accepted name-only matches (parcels, PAD-US, USAspending, directories) | 97 of 98 decided (99.0%), 2 unsure |
+| Hand-labeled sample of review-band matches | 15 of 22 (68%), which is why that band stays off the map until reviewed |
+
+Most remaining "errors" in the automatic check are filer mistakes (a transposed or wrong EIN on the return) or several IRS entities sharing one name.
+
+### Network analysis
+
+Computed with networkx on the collaboration links (grants, awards, subawards, co-held land, related organizations, reviewed partnerships); coalition listings and dataset provenance are drawn but kept out of the metrics so a directory doesn't pose as a hub.
+
+- **Degree:** distinct partners. **Betweenness:** share of shortest paths running through an organization.
+- **Clusters:** Louvain communities with a fixed seed.
+- **Bridge score:** betweenness times the number of other clusters among an organization's partners.
+- **No recorded link:** in-region core conservation organizations with no link in any source.
+
+## Known gaps
+
+- **Most partnerships are never recorded** in a filing or dataset. 176 of 287 core Maine conservation organizations have no recorded link; that means no public record, not no relationship. 120 of them file a 990-N postcard.
+- **990-N filers** report no finances (drawn faded, size unknown). **990-EZ filers** don't itemize grants. **Schedule I** lists only grants over $5,000.
+- **Lag:** the newest complete IRS tax year is 2024. PAD-US 4.1 dates from March 2025. Maine Conserved Lands is current.
+- **Easements** that are withheld as sensitive or never reported aren't mapped; acreage means "publicly mapped".
+- **Federal money passed through the state** reaches nonprofits in this data only when a subaward was reported, and subaward reporting is incomplete. A subaward larger than its prime award is treated as a reporting error: the link is kept and the dollar figure is withheld.
+- **Municipal holders** are anonymized in the state layer ("Maine Minor Civil Division"), so towns aren't nodes.
+- **Universities and for-profit firms** are out of scope.
+
+## Privacy
+
+Organizations only. The 990 parser reads an allow-list of elements and never touches officer, compensation or individual-grant sections; grants to individuals are dropped; holder names that look like a person's are never matched, stored or logged; person names attached to IRS legal names ("... Trustee", "FBO ...") are stripped; grant purposes, mission statements and award descriptions are not published.
+
+## Run it
+
+Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 20 or later. Nothing installs system-wide.
+
+```bash
+uv sync
+uv run cnm all          # about 30 minutes cold; reruns use the cache
+uv run pytest
+cd web && npm install && npm run dev
+```
+
+`npm run build` writes a static site to `web/dist/` that any static host can serve; `.github/workflows/pages.yml` publishes it to GitHub Pages from the committed data.
+
+### Suggestion form
+
+The form posts to a Google Form so answers land in a Google Sheet for review:
+
+1. Create a Google Form with five short-answer questions: first organization, second organization, kind of connection, public source link, note.
+2. Use "Get pre-filled link" to read each question's `entry.NNNN` id, and put the form's `formResponse` URL and the ids in `web/public/config.json`.
+3. To publish reviewed suggestions, download the response sheet as CSV, add an `Approved` column, mark checked rows `yes`, and run `uv run cnm suggestions-import responses.csv && uv run cnm build`. Only organization names, the kind of link and the source URL are kept.
+
+Without a form configured, the site offers the suggestion as a download instead.
+
+### Text extraction (optional)
+
+`uv sync --extra extract`, list public pages in `config/extract_sources.yml`, set `ANTHROPIC_API_KEY`, and run `uv run cnm extract-partners`. Claude reads each page and returns partner organizations as structured output. A link is kept only if its supporting quote appears word for word in the page; person names in quotes are redacted. Results go to `review/extracted_partners.csv` and appear on the map as "from text, unverified" until marked `accept` or `reject`; `uv run cnm extract-report` gives precision on the reviewed rows.
+
+## Repository layout
+
+```
+src/cnm/sources/   one module per source (IRS, USAspending, parcels, directories, boundaries)
+src/cnm/er/        normalization, candidate index, resolver, evaluation
+src/cnm/graph/     graph build, metrics, exports
+config/            region settings, funders, public bodies, aliases, datasets
+review/            uncertain matches, labeled check set, ER report
+web/               static site (Vite, TypeScript, sigma.js, MapLibre, d3-sankey)
+docs/              design notes and screenshots
+```
+
+## License
+
+Code: MIT (see `LICENSE`). Data produced by the pipeline stays under each source's own terms listed above.

@@ -2,12 +2,17 @@ import {
   Map as MLMap,
   NavigationControl,
   Popup,
+  setWorkerUrl,
   type ExpressionSpecification,
   type FilterSpecification,
   type MapMouseEvent,
   type StyleSpecification,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+// Bundle MapLibre's worker (with its shared chunk) so it loads from the built site too.
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+
+setWorkerUrl(workerUrl);
 import type { NodeRec } from "./data";
 import { acres, cssVar, esc } from "./format";
 import { state, subscribe, update, yearWindow } from "./state";
