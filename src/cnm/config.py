@@ -51,6 +51,8 @@ class UsaSpendingSettings(BaseModel):
     award_type_codes: list[str]
     subagencies: list[str]
     toptier_agencies: list[str]
+    epa_aln_include: list[str] = []
+    aln_exclude: list[str] = []
 
 
 class ArcgisSettings(BaseModel):

@@ -108,6 +108,14 @@ patterns:
     type: state_local_agency
     prefix: gov:me-
 
+# Public bodies and institutions outside the scope of the network (dropped, not
+# matched against nonprofits). Applied after the explicit entries above.
+ignore_patterns:
+  - '\buniversity\b|\bcollege\b|\binstitute of technology\b'
+  - '^(town|city|village|county) of\b|\bcity hall\b|\btown office\b'
+  - '^state of\b|\bgovernor.?s office\b|\bdepartment of\b|\bdept\.? of\b|\bcommission\b'
+  - '\bsanitary district\b|\bschool district\b|\bschool department\b'
+
 # Names that are public but outside the scope of the network (dropped, not matched).
 ignore:
   - Maine Minor Civil Division

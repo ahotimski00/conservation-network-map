@@ -1,5 +1,41 @@
 # Manual entity-resolution overrides, applied before any fuzzy matching.
 # Key: a raw name exactly as it appears in a source (matching ignores case and
 # punctuation). Value: a node id (ein:#########, agency:..., gov:..., tribe:...)
-# or "drop" to exclude the name. Review/uncertain_matches.csv suggests lines.
-{}
+# or "drop" to exclude the name. review/uncertain_matches.csv suggests lines.
+#
+# Every entry names its evidence. Successor mappings send parcels held under a
+# predecessor's name to the organization that holds them today.
+
+# Mergers and renames (verified 2026-12-03 in local news and the organizations' own pages)
+Medomak Valley Land Trust: ein:222658964            # merged into Midcoast Conservancy, ~2019
+Sheepscot Valley Conservation Association: ein:222658964  # Midcoast Conservancy formed 2016 by merger
+Sheepscot Wellspring Land Alliance: ein:222658964   # part of the 2016 Midcoast Conservancy merger
+Damariscotta Lake Watershed Association: ein:222658964  # part of the 2016 Midcoast Conservancy merger
+Damariscotta Lake Regon of MidCoast Conservancy: ein:222658964
+Hidden Valley Nature Center: ein:222658964          # part of the 2016 Midcoast Conservancy merger
+Damariscotta River Association: ein:237303162       # united with PWA as Coastal Rivers Conservation Trust, 2019
+Pemaquid Watershed Association: ein:237303162       # united with DRA as Coastal Rivers Conservation Trust, 2019
+Coastal River Conservation Trust: ein:237303162
+Belgrade Regional Conservation Alliance: ein:043047156  # legal name of 7 Lakes Alliance (d/b/a)
+Quoddy Regional Land Trust: ein:010430078           # merged with Great Auk Land Trust as Downeast Coastal Conservancy, 2009
+Great Auk Land Trust: ein:010430078
+Falmouth Land Trust: ein:010372429                  # IRS name: Falmouth Conservation Trust (same address and website)
+New England Wildflower Society: ein:042104768       # renamed Native Plant Trust in 2019
+
+# Same organization, different spelling (IRS record checked: same town)
+Scarborough Land Trust: ein:010352474               # IRS: Scarborough Land Conservation Trust, Scarborough
+Oceanside Conservation Trust of Casco Bay: ein:010376587  # IRS: Oceanside Conservation Trust, Portland
+Mousam Way Land Trust: ein:016157155                # IRS: Sanford-Springvale Mousam Way Land Tr, Sanford
+Downeast Lakes Land Trust: ein:010541131            # IRS: Down East Lakes Land Tr, Grand Lake Stream
+Applachain Mountain Club: ein:046001677             # typo for Appalachian Mountain Club
+The Nature Conservancy in Maine: ein:530242652      # state program of The Nature Conservancy
+National Audubon Society: ein:131624102             # several IRS records share this name; national office
+National Audubon Society, Inc: ein:131624102
+Open Space Institute: ein:521053406                 # New York office; an unrelated Montana org shares the name
+Laudholm Trust & Wells National Estuarine Research Reserve: ein:010380763
+Wells National Estuarine Research Reserve & Laudholm Trust: ein:010380763
+
+# Not organizations
+None: drop
+Pending: drop
+Unknown: drop

@@ -31,6 +31,12 @@ usaspending:
     - U.S. Geological Survey
   toptier_agencies:
     - Environmental Protection Agency
+  # EPA awards are mostly water-infrastructure loans and state program grants;
+  # only these conservation-related EPA programs are kept.
+  epa_aln_include: ["66.456", "66.460", "66.461", "66.462", "66.466", "66.479", "66.481", "66.484", "66.950", "66.951"]
+  # Programs from the other agencies that are outside conservation
+  # (historic preservation, NAGPRA, battlefield grants).
+  aln_exclude: ["15.904", "15.922", "15.923", "15.926", "15.929", "15.957"]
 
 arcgis:
   maine_conserved_lands: https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Conserved_Lands_All/FeatureServer/0
@@ -38,4 +44,4 @@ arcgis:
 
 entity_resolution:
   auto_accept: 88
-  review_floor: 72
+  review_floor: 75

@@ -67,10 +67,19 @@ def _ascii(s: str) -> str:
     return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
 
 
+def stem(tok: str) -> str:
+    """Light plural folding: rivers -> river, lakes -> lake (not 'ss' words)."""
+    if len(tok) > 4 and tok.endswith("s") and not tok.endswith("ss"):
+        return tok[:-1]
+    return tok
+
+
 def normalize(name: str | None) -> str:
     if not name:
         return ""
     s = _ascii(name).lower()
+    s = re.sub(r"\((?:formerly|fka|f/k/a|aka|a/k/a)[^)]*\)?", " ", s)
+    s = re.sub(r"\bformerly\b.*$", " ", s)
     s = s.replace("&", " and ").replace("'", "").replace("’", "")
     s = _NON_ALNUM.sub(" ", s)
     s = _SPACES.sub(" ", s).strip()
@@ -81,7 +90,7 @@ def normalize(name: str | None) -> str:
     for tok in s.split():
         tok = ABBREVIATIONS.get(tok, tok)
         out.extend(tok.split())
-    return " ".join(t for t in out if t not in LEGAL and t not in STOP)
+    return " ".join(stem(t) for t in out if t not in LEGAL and t not in STOP)
 
 
 def tokens(name: str | None) -> list[str]:
@@ -94,3 +103,28 @@ def dba_alias(name: str | None) -> str | None:
         return None
     m = re.search(r"\bd\s*/?\s*b\s*/?\s*a\b\s*:?\s*(.+)$", name, flags=re.IGNORECASE)
     return m.group(1).strip() if m else None
+
+
+ORG_WORDS = {
+    "trust", "conservancy", "conservation", "association", "society", "foundation", "club",
+    "council", "alliance", "fund", "land", "lands", "preserve", "district", "department",
+    "service", "nation", "tribe", "band", "company", "partnership", "center", "institute",
+    "network", "commission", "authority", "university", "college", "school", "church",
+    "friends", "audubon", "watershed", "river", "lake", "lakes", "forest", "forests",
+    "wildlife", "heritage", "coalition", "federation", "initiative", "project", "inc",
+    "corp", "corporation", "llc", "ltd", "town", "city", "county", "board", "agency",
+    "program", "partners", "farm", "farms", "museum", "garden", "gardens", "estate",
+}
+
+
+def looks_like_person(raw: str) -> bool:
+    """Heuristic: 2 to 4 alphabetic words with no organization word (e.g. 'Jane Q. Doe')."""
+    words = re.findall(r"[A-Za-z][A-Za-z'.-]*", raw)
+    if not 2 <= len(words) <= 4:
+        return False
+    lowered = {w.lower().strip(".") for w in words}
+    if lowered & ORG_WORDS:
+        return False
+    return all(w[0].isupper() for w in words if len(w) > 1)
+
+

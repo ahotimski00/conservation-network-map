@@ -1,0 +1,60 @@
+# Dataset nodes and the data-sharing links behind them.
+#
+# PAD-US records carry an aggregation source (Agg_Src) naming the dataset each
+# record came from. Each rule maps Agg_Src values (regex) to a dataset node and
+# to the organizations or agencies that publish that dataset. The pipeline adds
+# "contributes to" links from publishers to datasets and from datasets to PAD-US,
+# weighted by record counts in the region.
+
+padus:
+  id: dataset:padus-4-1
+  name: PAD-US 4.1 (USGS)
+  url: https://doi.org/10.5066/P96WBCHS
+  publishers: [agency:usgs]
+
+maine_conserved_lands:
+  id: dataset:maine-conserved-lands
+  name: Maine Conserved Lands (Maine DACF / MEGIS)
+  url: https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Conserved_Lands_All/FeatureServer
+  publishers: [gov:me-dacf]
+
+rules:
+  - match: 'Maine_Conserved_Lands|^MDACF'
+    id: dataset:maine-conserved-lands
+  - match: 'Secured_Areas|_SA20\d\d_'
+    id: dataset:tnc-secured-areas
+    name: TNC Secured Areas (Northeast)
+    publishers: ["ein:530242652"]
+  - match: '^TNC_.*TNC_Lands'
+    id: dataset:tnc-lands
+    name: TNC Lands
+    publishers: ["ein:530242652"]
+  - match: '^NCED'
+    id: dataset:nced
+    name: National Conservation Easement Database
+    url: https://conservationeasement.us/
+    publishers: ["ein:237222333", "ein:135643799"]
+  - match: 'ParkServe'
+    id: dataset:tpl-parkserve
+    name: TPL ParkServe
+    publishers: ["ein:237222333"]
+  - match: 'Almanac'
+    id: dataset:tpl-conservation-almanac
+    name: TPL Conservation Almanac
+    publishers: ["ein:237222333"]
+  - match: 'NRCS'
+    id: dataset:nrcs-easements
+    name: NRCS Easements
+    publishers: [agency:nrcs]
+  - match: '^(FWS|USFWS)'
+    id: dataset:usfws-cadastral
+    name: USFWS Cadastral Data
+    publishers: [agency:usfws]
+  - match: '^NPS'
+    id: dataset:nps-tracts
+    name: NPS Land Resources Tracts
+    publishers: [agency:nps]
+  - match: '^USFS'
+    id: dataset:usfs-lands
+    name: USFS Land Status
+    publishers: [agency:usfs]

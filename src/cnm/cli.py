@@ -74,6 +74,44 @@ def fetch_directories(refresh: bool = False) -> None:
     typer.echo(f"MLTN: {m.height} listed land trusts; LTAC: {a.height} in region")
 
 
+@app.command()
+def resolve() -> None:
+    """Entity resolution over every source; writes mentions and the review file."""
+    import polars as pl
+
+    from cnm.er import pipeline
+
+    df = pipeline.run()
+    summary = df.group_by("source", "band").len().sort("source", "band")
+    typer.echo(str(summary))
+    typer.echo(f"uncertain matches for review: {pipeline.UNCERTAIN_PATH}")
+    _ = pl
+
+
+@app.command()
+def evaluate() -> None:
+    """Entity-resolution precision on the gold set and the hand-labeled set."""
+    from cnm.er import evaluate as ev
+    from cnm.er.pipeline import build_resolver
+
+    m = ev.report(build_resolver().index)
+    for key in ("with_address", "state_hint_only"):
+        typer.echo(key)
+        for r in m[key]:
+            typer.echo(f"  >= {r['threshold']}: coverage {r['coverage']:.1%}, precision {r['precision']}")
+    typer.echo(f"report: {ev.REPORT_PATH}")
+
+
+@app.command()
+def build() -> None:
+    """Build the graph, compute metrics and write Parquet, GeoParquet and web JSON."""
+    from cnm.graph import build as gb
+    from cnm.graph import export
+
+    stats = export.write(gb.build())
+    typer.echo(stats)
+
+
 @app.command("parse-irs")
 def parse_irs() -> None:
     """Parse cached 990 XML into filings, grants and related-org tables."""

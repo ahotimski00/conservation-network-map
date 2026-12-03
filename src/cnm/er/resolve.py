@@ -23,32 +23,9 @@ from rapidfuzz import fuzz
 
 from cnm.config import load_yaml, settings
 from cnm.er.index import Candidate, OrgIndex, Query
-from cnm.er.normalize import normalize
+from cnm.er.normalize import looks_like_person, normalize
 
 GOV_GENERIC = {"maine", "department", "state", "united", "states", "bureau", "office", "division"}
-
-ORG_WORDS = {
-    "trust", "conservancy", "conservation", "association", "society", "foundation", "club",
-    "council", "alliance", "fund", "land", "lands", "preserve", "district", "department",
-    "service", "nation", "tribe", "band", "company", "partnership", "center", "institute",
-    "network", "commission", "authority", "university", "college", "school", "church",
-    "friends", "audubon", "watershed", "river", "lake", "lakes", "forest", "forests",
-    "wildlife", "heritage", "coalition", "federation", "initiative", "project", "inc",
-    "corp", "corporation", "llc", "ltd", "town", "city", "county", "board", "agency",
-    "program", "partners", "farm", "farms", "museum", "garden", "gardens", "estate",
-}
-
-
-def looks_like_person(raw: str) -> bool:
-    """Heuristic: 2 to 4 alphabetic words with no organization word (e.g. 'Jane Q. Doe')."""
-    words = re.findall(r"[A-Za-z][A-Za-z'.-]*", raw)
-    if not 2 <= len(words) <= 4:
-        return False
-    lowered = {w.lower().strip(".") for w in words}
-    if lowered & ORG_WORDS:
-        return False
-    return all(w[0].isupper() for w in words if len(w) > 1)
-
 
 def name_hash(raw: str) -> str:
     return hashlib.sha1(raw.strip().lower().encode()).hexdigest()[:12]
@@ -92,6 +69,7 @@ class AgencyTable:
                 if body.usaspending:
                     self.alias_norm[normalize(body.usaspending)] = body.node_id
         self.ignore = {normalize(x) for x in raw.get("ignore", []) or []}
+        self.ignore_patterns = [re.compile(p, re.IGNORECASE) for p in raw.get("ignore_patterns", []) or []]
         self.patterns = [
             (re.compile(p["regex"], re.IGNORECASE), p["type"], p["prefix"]) for p in raw.get("patterns", []) or []
         ]
@@ -125,6 +103,8 @@ class AgencyTable:
                 node_id = f"{prefix}{slug}"
                 self.pattern_bodies.setdefault(node_id, PublicBody(node_id, raw.strip(), kind, None, None))
                 return node_id, 95.0, "pattern"
+        if any(rx.search(raw) for rx in self.ignore_patterns):
+            return None, 100.0, "ignored"
         return None, 0.0, "none"
 
     def get(self, node_id: str) -> PublicBody | None:
