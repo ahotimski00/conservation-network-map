@@ -1,7 +1,7 @@
 import "./style.css";
 import { loadConfig, loadCore } from "./data";
 import { initAbout, initSuggest } from "./dialogs";
-import { initSearch, initSizeToggle, initTimebar, initViews } from "./controls";
+import { initLabelToggle, initSearch, initSizeToggle, initTimebar, initViews } from "./controls";
 import { bindLegend, initGraph, legendHTML, resizeGraph, retheme as rethemeGraph } from "./graph";
 import { initMap, legendHTML as mapLegend, resizeMap, retheme as rethemeMap, setRelief } from "./map";
 import { initSankey } from "./sankey";
@@ -65,6 +65,7 @@ async function main(): Promise<void> {
   initSearch(nodes);
   initTimebar();
   initSizeToggle();
+  initLabelToggle();
   initTable(nodes, edges);
   initAbout(summary);
   initSuggest(nodes, config);

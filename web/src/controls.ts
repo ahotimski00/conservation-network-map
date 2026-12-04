@@ -1,7 +1,7 @@
 import type { NodeRec } from "./data";
 import { TYPE_LABELS } from "./data";
 import { esc, typeVar } from "./format";
-import { YEAR_MAX, YEAR_MIN, state, subscribe, update } from "./state";
+import { YEAR_MAX, YEAR_MIN, saveLabelPref, state, subscribe, update } from "./state";
 
 /** Accessible search combobox (WAI-ARIA combobox with listbox popup). */
 export function initSearch(nodes: NodeRec[]): void {
@@ -154,4 +154,13 @@ export function initSizeToggle(): void {
   document.querySelectorAll<HTMLInputElement>("input[name=size-mode]").forEach((r) =>
     r.addEventListener("change", () => r.checked && update({ sizeMode: r.value as "budget" | "network" })),
   );
+}
+
+export function initLabelToggle(): void {
+  const box = document.getElementById("labels-toggle") as HTMLInputElement;
+  box.checked = state.showLabels;
+  box.addEventListener("change", () => {
+    saveLabelPref(box.checked);
+    update({ showLabels: box.checked });
+  });
 }

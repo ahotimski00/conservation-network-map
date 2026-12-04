@@ -14,6 +14,7 @@ export interface AppState {
   edgeTypes: Set<EdgeType>;
   showIsolates: boolean;
   showRecent: boolean;
+  showLabels: boolean;
 }
 
 type Listener = (s: AppState, changed: Set<keyof AppState>) => void;
@@ -38,7 +39,25 @@ export const state: AppState = {
   edgeTypes: new Set(ALL_EDGE_TYPES),
   showIsolates: true,
   showRecent: false,
+  showLabels: readLabelPref(),
 };
+
+/** Names on the graph default off (clean graph); the choice is remembered per browser. */
+function readLabelPref(): boolean {
+  try {
+    return localStorage.getItem("cnm-labels") === "on";
+  } catch {
+    return false;
+  }
+}
+
+export function saveLabelPref(on: boolean): void {
+  try {
+    localStorage.setItem("cnm-labels", on ? "on" : "off");
+  } catch {
+    /* private mode: the setting still applies for this visit */
+  }
+}
 
 const listeners: Listener[] = [];
 

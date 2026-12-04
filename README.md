@@ -10,7 +10,7 @@ An interactive map of who Maine's conservation organizations are, where they hol
 
 | View | What it shows |
 |---|---|
-| **Network + map** | A force-directed network (sigma.js) beside a parcel map (MapLibre). Click an organization to light up its partners in the graph and its land on the map, with every link listed and sourced in the side panel. Color is sector (nonprofit, funder, public body); node area is annual budget; line width is dollars or number of records. |
+| **Network + map** | A force-directed network (sigma.js) beside a parcel map (MapLibre); names on the graph are off by default (hover shows them) and a "Show names" box turns them on. Click an organization to light up its partners in the graph and its land on the map, with every link listed and sourced in the side panel. Color is sector (nonprofit, funder, public body); node area is annual budget; line width is dollars or number of records. |
 | **Ego view** | One organization in the center, its direct partners on a ring (optionally a second ring). |
 | **Year slider** | Filter links and parcels by year, or step through the years with Play. |
 | **Federal money** | A Sankey of prime awards: agency, program, recipient, place of performance. Prime awards only, so subawards are never double counted. |

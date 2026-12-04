@@ -233,6 +233,8 @@ function reduceNode(key: string, data: Record<string, unknown>, a: NodeAttrs): R
       out.zIndex = 0;
     }
   }
+  // Names off: no text on the graph at all (the hover tooltip and side panel still name nodes).
+  if (!state.showLabels) out.labelVisibility = "hidden";
   return out;
 }
 
