@@ -6,8 +6,9 @@ Usage:
 
 Serves `web/dist/` on a local port, drives headless Chrome through the demo over
 the DevTools protocol, records the page with Page.startScreencast and pipes the
-frames into ffmpeg. A drawn cursor, click ripples and captions are injected into
-the page so a silent video is easy to follow. `--test` records only the first
+frames into ffmpeg. The app runs in an iframe under a dark caption band, so
+player controls (which sit at the bottom of the frame) never cover a caption.
+A drawn cursor and click ripples are injected into the app. `--test` records only the first
 two scenes. Needs Google Chrome and ffmpeg; no new Python packages.
 """
 
@@ -34,7 +35,8 @@ DIST = ROOT / "web" / "dist"
 DEFAULT_OUT = ROOT / "presenting" / "demo.mp4"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 DEBUG_PORT = 9334
-CSS_W, CSS_H, SCALE = 1440, 810, 4 / 3  # 1920 x 1080 frames
+CSS_W, CSS_H, SCALE = 1600, 900, 1.2  # 1920 x 1080 frames
+BAND = 72  # caption band height (CSS px) above the app; the app gets CSS_H - BAND
 FPS = 30
 PACE = 0.6  # multiplies every pause, cursor move and keystroke; set with --pace
 CURSOR = "halo"  # "halo" (yellow circle behind a black arrow), "red" (red arrow) or "plain"
@@ -54,49 +56,35 @@ OVERLAY_JS = r"""
   .demo-ripple{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
     border:3px solid #e8590c;z-index:2147483646;pointer-events:none;animation:demo-rip .55s ease-out forwards}
   @keyframes demo-rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.7);opacity:0}}
-  #demo-cursor,#demo-caption,#demo-card{margin:0;border:0;overflow:visible;background:none;color:inherit}
+  #demo-cursor{margin:0;border:0;overflow:visible;background:none;color:inherit}
   .demo-ripple{padding:0;background:none;overflow:visible}
   #demo-cursor{padding:0;inset:0 auto auto 0;width:auto;height:auto}
-  #demo-caption{position:fixed;inset:auto auto 26px 50%;width:max-content;transform:translateX(-50%);max-width:82%;
-    padding:11px 22px;border-radius:10px;background:rgba(18,22,26,.88);color:#fff;
-    font:500 19px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;
-    z-index:2147483645;pointer-events:none;opacity:0}
-  #demo-caption.on{opacity:1}
-  #demo-card:popover-open{display:flex}
-  #demo-card{position:fixed;inset:0;width:auto;height:auto;padding:0;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;gap:14px;background:#11171c;color:#fff;z-index:2147483647;
-    font:650 46px/1.2 system-ui,-apple-system,sans-serif;opacity:0;transition:opacity .6s;pointer-events:none}
-  #demo-card.on{opacity:1}
-  #demo-card small{font:400 22px/1.4 system-ui,-apple-system,sans-serif;opacity:.8}`;
+`;
   document.head.appendChild(s);
   const cur = document.createElement('div');
   cur.id = 'demo-cursor';
   cur.innerHTML = '<div class="halo"></div>'
     + '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.4L20 11z" '
     + 'fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-  const cap = document.createElement('div');
-  cap.id = 'demo-caption';
-  const card = document.createElement('div');
-  card.id = 'demo-card';
-  document.body.append(cur, cap, card);
+  document.body.append(cur);
   // Popovers sit in the top layer; re-showing one moves it above any open modal dialog.
   const raise = (el) => {
     if (!el.showPopover) return;
     if (el.matches(':popover-open')) el.hidePopover();
     el.showPopover();
   };
-  for (const el of [card, cap, cur]) { el.popover = 'manual'; raise(el); }
+  cur.popover = 'manual'; raise(cur);
   window.__demo = {
     cursorStyle(name) { cur.className = name; },
     place(x, y) {
       cur.style.transitionDuration = '0ms';
       cur.style.transform = `translate(${x - 3}px,${y - 2}px)`;
-      if (document.querySelector('dialog[open]')) { raise(cap); raise(cur); }
+      if (document.querySelector('dialog[open]')) raise(cur);
     },
     move(x, y, ms) {
       cur.style.transitionDuration = ms + 'ms';
       cur.style.transform = `translate(${x - 3}px,${y - 2}px)`;
-      if (document.querySelector('dialog[open]')) { raise(cap); raise(cur); }
+      if (document.querySelector('dialog[open]')) raise(cur);
     },
     ripple(x, y) {
       const r = document.createElement('div'); r.className = 'demo-ripple';
@@ -104,22 +92,34 @@ OVERLAY_JS = r"""
       document.body.appendChild(r); raise(r);
       setTimeout(() => r.remove(), 700);
     },
-    caption(t) {
-      // Instant swap: timers and transitions stall while the page redraws heavy views.
-      if (!t) { cap.classList.remove('on'); return; }
-      cap.textContent = t;
-      if (document.querySelector('dialog[open]')) { raise(cap); raise(cur); }
-      cap.classList.add('on');
-    },
-    card(title, sub) {
-      if (!title) { card.classList.remove('on'); return; }
-      card.innerHTML = `<div>${title}</div>` + (sub ? `<small>${sub}</small>` : '');
-      raise(card);
-      card.classList.add('on');
-    },
   };
 })();
 """
+
+# Outer page: caption band on top, the app in an iframe below, and the end card over both.
+WRAPPER_HTML = f"""<!doctype html><meta charset="utf-8"><title>demo</title>
+<style>
+  html, body {{ margin: 0; height: 100%; background: #11171c; overflow: hidden; }}
+  #band {{ position: fixed; inset: 0 0 auto 0; height: {BAND}px; display: flex; align-items: center;
+    justify-content: center; padding: 0 40px; box-sizing: border-box; color: #fff; text-align: center;
+    font: 500 24px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }}
+  #app {{ position: fixed; left: 0; top: {BAND}px; width: 100%; height: calc(100% - {BAND}px); border: 0;
+    background: #fff; }}
+  #card {{ position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 14px; background: #11171c; color: #fff; opacity: 0;
+    font: 650 46px/1.2 system-ui, -apple-system, sans-serif; pointer-events: none; }}
+  #card.on {{ opacity: 1; }}
+  #card small {{ font: 400 22px/1.4 system-ui, -apple-system, sans-serif; opacity: .8; }}
+</style>
+<div id="band"></div><iframe id="app" src="/?debug=1"></iframe><div id="card"></div>
+<script>
+  const band = document.getElementById('band'), card = document.getElementById('card');
+  window.__band = {{
+    caption(t) {{ band.textContent = t || ''; }},
+    card(title, sub) {{ card.innerHTML = `<div>${{title}}</div>` + (sub ? `<small>${{sub}}</small>` : '');
+      card.classList.add('on'); }},
+  }};
+</script>"""
 
 
 async def wait(seconds: float) -> None:
@@ -197,7 +197,7 @@ class Page:
         self.pending: dict[int, asyncio.Future[dict]] = {}
         self.clock_offset: float | None = None  # screencast timestamp minus time.time()
         self.caption_until = 0.0  # a caption stays up at least long enough to read
-        self.cur = (CSS_W / 2 + 3, 422.0)  # cursor tip, matching the overlay's start transform
+        self.cur = (723.0, 422.0)  # cursor tip, matching the overlay's start transform
 
     async def reader(self) -> None:
         async for raw in self.ws:
@@ -221,6 +221,11 @@ class Page:
         return await fut
 
     async def js(self, expr: str) -> Any:
+        """Evaluate in the app iframe."""
+        return await self.outer(f"document.getElementById('app').contentWindow.eval({json.dumps(expr)})")
+
+    async def outer(self, expr: str) -> Any:
+        """Evaluate in the wrapper page (caption band and end card)."""
         r = await self.send("Runtime.evaluate", {"expression": expr, "returnByValue": True, "awaitPromise": True})
         if "exceptionDetails" in r:
             raise RuntimeError(f"JS error in: {expr[:80]}... {r['exceptionDetails'].get('text')}")
@@ -235,7 +240,7 @@ class Page:
     async def caption(self, text: str | None) -> None:
         """Swap the caption, first letting the current one stay up long enough to read."""
         await self.hold()
-        await self.js(f"__demo.caption({json.dumps(text)})")
+        await self.outer(f"__band.caption({json.dumps(text)})")
         words = len(text.split()) if text else 0
         self.caption_until = time.time() + (0.6 + words / 4.5 if words else 0.0)
 
@@ -274,7 +279,7 @@ class Page:
             # Captions are timed on the wall clock: credit back the capture time the video skipped.
             self.caption_until += (time.time() - wall0) - steps / FPS
         self.cur = (x, y)
-        await self.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y})
+        await self.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y + BAND})
         await asyncio.sleep(0.1)
 
     async def click(self, selector: str, ms: int = 700) -> None:
@@ -284,7 +289,7 @@ class Page:
         await self.js(f"__demo.ripple({x}, {y})")
         for kind in ("mousePressed", "mouseReleased"):
             await self.send("Input.dispatchMouseEvent",
-                            {"type": kind, "x": x, "y": y, "button": "left", "clickCount": 1})
+                            {"type": kind, "x": x, "y": y + BAND, "button": "left", "clickCount": 1})
         await wait(0.3)
 
     async def type(self, text: str, delay: float = 0.09) -> None:
@@ -409,7 +414,7 @@ async def scene_about(p: Page) -> None:
 
 async def scene_end(p: Page) -> None:
     await p.caption(None)
-    await p.js("__demo.card('Conservation Network Map: Maine', 'Al Hotimski')")
+    await p.outer("__band.card('Conservation Network Map: Maine', 'Al Hotimski')")
     await wait(3.5)
 
 
@@ -429,14 +434,19 @@ async def run(ws_url: str, base: str, out: Path, test: bool) -> None:
                         {"width": CSS_W, "height": CSS_H, "deviceScaleFactor": SCALE, "mobile": False})
         await page.send("Emulation.setEmulatedMedia",
                         {"features": [{"name": "prefers-color-scheme", "value": "light"}]})
-        await page.send("Page.navigate", {"url": f"{base}/?debug=1"})
+        await page.send("Page.navigate", {"url": f"{base}/__demo.html"})
         deadline = time.time() + 90
         while time.time() < deadline:
-            if await page.js("document.body && document.body.dataset.mapReady || ''") == "1":
+            ready = "(() => { const f = document.getElementById('app'); const d = f && f.contentDocument;" \
+                " return (d && d.body && d.body.dataset.mapReady) || ''; })()"
+            if await page.outer(ready) == "1":
                 break
             await asyncio.sleep(0.5)
         else:
             raise RuntimeError("map never became ready")
+        over = await page.js("document.scrollingElement.scrollHeight - innerHeight")
+        if over > 0:
+            print(f"warning: app is {over}px taller than its frame; scenes may scroll it under the band")
         await page.js(OVERLAY_JS)
         await page.js(f"__demo.cursorStyle({json.dumps(CURSOR)})")
         await page.js("window.__cnm && window.__cnm.sigma.refresh()")
@@ -458,6 +468,17 @@ def serve(directory: Path) -> tuple[http.server.ThreadingHTTPServer, str]:
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args: Any) -> None:
             pass
+
+        def do_GET(self) -> None:
+            if self.path != "/__demo.html":
+                return super().do_GET()
+            body = WRAPPER_HTML.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return None
 
     handler = functools.partial(Quiet, directory=str(directory))
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
