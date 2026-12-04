@@ -1,0 +1,508 @@
+"""Record a captioned walkthrough of the web app as an MP4.
+
+Usage:
+    cd web && npm run build && cd ..
+    uv run python scripts/demo_video.py [--out presenting/demo.mp4] [--test]
+
+Serves `web/dist/` on a local port, drives headless Chrome through the demo over
+the DevTools protocol, records the page with Page.startScreencast and pipes the
+frames into ffmpeg. A drawn cursor, click ripples and captions are injected into
+the page so a silent video is easy to follow. `--test` records only the first
+two scenes. Needs Google Chrome and ffmpeg; no new Python packages.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import base64
+import functools
+import http.server
+import json
+import subprocess
+import threading
+import time
+import urllib.request
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+from typing import Any
+
+import websockets
+
+ROOT = Path(__file__).resolve().parent.parent
+DIST = ROOT / "web" / "dist"
+DEFAULT_OUT = ROOT / "presenting" / "demo.mp4"
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+DEBUG_PORT = 9334
+CSS_W, CSS_H, SCALE = 1440, 810, 4 / 3  # 1920 x 1080 frames
+FPS = 30
+PACE = 0.6  # multiplies every pause, cursor move and keystroke; set with --pace
+CURSOR = "halo"  # "halo" (yellow circle behind a black arrow), "red" (red arrow) or "plain"
+
+OVERLAY_JS = r"""
+(() => {
+  if (window.__demo) return;
+  const s = document.createElement('style');
+  s.textContent = `
+  #demo-cursor{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;
+    transition:transform .7s cubic-bezier(.4,0,.2,1);transform:translate(720px,420px)}
+  #demo-cursor svg{position:relative;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+  #demo-cursor .halo{display:none;position:absolute;left:-19px;top:-20px;width:44px;height:44px;border-radius:50%;
+    background:rgba(255,212,0,.42);box-shadow:0 0 0 2px rgba(240,180,0,.8)}
+  #demo-cursor.halo .halo{display:block}
+  #demo-cursor.red path{fill:#e03131}
+  .demo-ripple{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+    border:3px solid #e8590c;z-index:2147483646;pointer-events:none;animation:demo-rip .55s ease-out forwards}
+  @keyframes demo-rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.7);opacity:0}}
+  #demo-cursor,#demo-caption,#demo-card{margin:0;border:0;overflow:visible;background:none;color:inherit}
+  .demo-ripple{padding:0;background:none;overflow:visible}
+  #demo-cursor{padding:0;inset:0 auto auto 0;width:auto;height:auto}
+  #demo-caption{position:fixed;inset:auto auto 26px 50%;width:max-content;transform:translateX(-50%);max-width:82%;
+    padding:11px 22px;border-radius:10px;background:rgba(18,22,26,.88);color:#fff;
+    font:500 19px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;
+    z-index:2147483645;pointer-events:none;opacity:0}
+  #demo-caption.on{opacity:1}
+  #demo-card:popover-open{display:flex}
+  #demo-card{position:fixed;inset:0;width:auto;height:auto;padding:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:14px;background:#11171c;color:#fff;z-index:2147483647;
+    font:650 46px/1.2 system-ui,-apple-system,sans-serif;opacity:0;transition:opacity .6s;pointer-events:none}
+  #demo-card.on{opacity:1}
+  #demo-card small{font:400 22px/1.4 system-ui,-apple-system,sans-serif;opacity:.8}`;
+  document.head.appendChild(s);
+  const cur = document.createElement('div');
+  cur.id = 'demo-cursor';
+  cur.innerHTML = '<div class="halo"></div>'
+    + '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.4L20 11z" '
+    + 'fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  const cap = document.createElement('div');
+  cap.id = 'demo-caption';
+  const card = document.createElement('div');
+  card.id = 'demo-card';
+  document.body.append(cur, cap, card);
+  // Popovers sit in the top layer; re-showing one moves it above any open modal dialog.
+  const raise = (el) => {
+    if (!el.showPopover) return;
+    if (el.matches(':popover-open')) el.hidePopover();
+    el.showPopover();
+  };
+  for (const el of [card, cap, cur]) { el.popover = 'manual'; raise(el); }
+  window.__demo = {
+    cursorStyle(name) { cur.className = name; },
+    place(x, y) {
+      cur.style.transitionDuration = '0ms';
+      cur.style.transform = `translate(${x - 3}px,${y - 2}px)`;
+      if (document.querySelector('dialog[open]')) { raise(cap); raise(cur); }
+    },
+    move(x, y, ms) {
+      cur.style.transitionDuration = ms + 'ms';
+      cur.style.transform = `translate(${x - 3}px,${y - 2}px)`;
+      if (document.querySelector('dialog[open]')) { raise(cap); raise(cur); }
+    },
+    ripple(x, y) {
+      const r = document.createElement('div'); r.className = 'demo-ripple';
+      r.style.left = x + 'px'; r.style.top = y + 'px'; r.style.position = 'fixed'; r.popover = 'manual';
+      document.body.appendChild(r); raise(r);
+      setTimeout(() => r.remove(), 700);
+    },
+    caption(t) {
+      // Instant swap: timers and transitions stall while the page redraws heavy views.
+      if (!t) { cap.classList.remove('on'); return; }
+      cap.textContent = t;
+      if (document.querySelector('dialog[open]')) { raise(cap); raise(cur); }
+      cap.classList.add('on');
+    },
+    card(title, sub) {
+      if (!title) { card.classList.remove('on'); return; }
+      card.innerHTML = `<div>${title}</div>` + (sub ? `<small>${sub}</small>` : '');
+      raise(card);
+      card.classList.add('on');
+    },
+  };
+})();
+"""
+
+
+async def wait(seconds: float) -> None:
+    """Pause for a scripted beat, scaled by PACE."""
+    await asyncio.sleep(seconds * PACE)
+
+
+class Recorder:
+    """Turns irregular screencast frames into a constant-rate ffmpeg stream."""
+
+    def __init__(self, out: Path) -> None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        self.proc = subprocess.Popen(
+            ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg",
+             "-framerate", str(FPS), "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+             "-vf", "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2",
+             "-crf", "20", "-preset", "medium", "-movflags", "+faststart", str(out)],
+            stdin=subprocess.PIPE,
+        )
+        self.start: float | None = None
+        self.last: bytes | None = None
+        self.written = 0
+        self.locked = False  # while True, screencast frames are ignored and push() writes frames
+        self.min_ts = 0.0  # frames captured before this (during a locked stretch) are stale
+
+    def frame(self, data: bytes, ts: float) -> None:
+        if self.locked or ts < self.min_ts:
+            return
+        if self.start is None:
+            self.start = ts
+        self._fill_until(ts)
+        self.last = data
+
+    def lock(self, ts: float) -> None:
+        """Fill up to ts, then take frames only from push()."""
+        self._fill_until(ts)
+        self.locked = True
+
+    def push(self, data: bytes) -> None:
+        """Write exactly one frame (one step of a frame-locked animation)."""
+        if self.proc.stdin is not None:
+            self.proc.stdin.write(data)
+            self.written += 1
+            self.last = data
+
+    def unlock(self, ts: float) -> None:
+        """Resume wall-clock filling, shifting the clock so the pushed frames keep their length."""
+        if self.start is not None:
+            self.start = ts - self.written / FPS
+        self.min_ts = ts
+        self.locked = False
+
+    def _fill_until(self, ts: float) -> None:
+        if self.last is None or self.start is None or self.proc.stdin is None:
+            return
+        target = int((ts - self.start) * FPS)
+        while self.written < target:
+            self.proc.stdin.write(self.last)
+            self.written += 1
+
+    def close(self, end_ts: float) -> None:
+        self._fill_until(end_ts)
+        if self.proc.stdin:
+            self.proc.stdin.close()
+        self.proc.wait()
+
+
+class Page:
+    """Minimal DevTools client: commands, screencast frames, and demo helpers."""
+
+    def __init__(self, ws: Any, rec: Recorder) -> None:
+        self.ws = ws
+        self.rec = rec
+        self.msg_id = 0
+        self.pending: dict[int, asyncio.Future[dict]] = {}
+        self.clock_offset: float | None = None  # screencast timestamp minus time.time()
+        self.caption_until = 0.0  # a caption stays up at least long enough to read
+        self.cur = (CSS_W / 2 + 3, 422.0)  # cursor tip, matching the overlay's start transform
+
+    async def reader(self) -> None:
+        async for raw in self.ws:
+            msg = json.loads(raw)
+            if "id" in msg and msg["id"] in self.pending:
+                self.pending.pop(msg["id"]).set_result(msg.get("result", {}))
+            elif msg.get("method") == "Page.screencastFrame":
+                p = msg["params"]
+                ts = p["metadata"]["timestamp"]
+                if self.clock_offset is None:
+                    self.clock_offset = ts - time.time()
+                self.rec.frame(base64.b64decode(p["data"]), ts)
+                await self.ws.send(json.dumps({"id": 0, "method": "Page.screencastFrameAck",
+                                               "params": {"sessionId": p["sessionId"]}}))
+
+    async def send(self, method: str, params: dict | None = None) -> dict:
+        self.msg_id += 1
+        fut: asyncio.Future[dict] = asyncio.get_running_loop().create_future()
+        self.pending[self.msg_id] = fut
+        await self.ws.send(json.dumps({"id": self.msg_id, "method": method, "params": params or {}}))
+        return await fut
+
+    async def js(self, expr: str) -> Any:
+        r = await self.send("Runtime.evaluate", {"expression": expr, "returnByValue": True, "awaitPromise": True})
+        if "exceptionDetails" in r:
+            raise RuntimeError(f"JS error in: {expr[:80]}... {r['exceptionDetails'].get('text')}")
+        return r.get("result", {}).get("value")
+
+    async def hold(self) -> None:
+        """Wait until the current caption has been up long enough to read."""
+        left = self.caption_until - time.time()
+        if left > 0:
+            await asyncio.sleep(left)
+
+    async def caption(self, text: str | None) -> None:
+        """Swap the caption, first letting the current one stay up long enough to read."""
+        await self.hold()
+        await self.js(f"__demo.caption({json.dumps(text)})")
+        words = len(text.split()) if text else 0
+        self.caption_until = time.time() + (0.6 + words / 4.5 if words else 0.0)
+
+    async def center(self, selector: str, scroll: bool = True) -> tuple[float, float]:
+        expr = f"""(() => {{
+          const el = document.querySelector({json.dumps(selector)});
+          if (!el) return null;
+          {"el.scrollIntoView({block: 'nearest'});" if scroll else ""}
+          const r = el.getBoundingClientRect();
+          return [r.left + r.width / 2, r.top + r.height / 2];
+        }})()"""
+        pos = await self.js(expr)
+        if pos is None:
+            raise RuntimeError(f"element not found: {selector}")
+        return float(pos[0]), float(pos[1])
+
+    def now_ts(self) -> float:
+        return time.time() + (self.clock_offset or 0.0)
+
+    async def move_to(self, x: float, y: float, ms: int = 700) -> None:
+        """Glide the cursor one captured frame per step, so motion is smooth however slow capture is."""
+        steps = max(1, round(ms * PACE / 1000 * FPS))
+        x0, y0 = self.cur
+        if self.clock_offset is None:  # not recording yet
+            await self.js(f"__demo.place({x}, {y})")
+        else:
+            wall0 = time.time()
+            self.rec.lock(self.now_ts())
+            for i in range(1, steps + 1):
+                t = i / steps
+                e = t * t * (3 - 2 * t)
+                await self.js(f"__demo.place({x0 + (x - x0) * e:.1f}, {y0 + (y - y0) * e:.1f})")
+                shot = await self.send("Page.captureScreenshot", {"format": "jpeg", "quality": 88})
+                self.rec.push(base64.b64decode(shot["data"]))
+            self.rec.unlock(self.now_ts())
+            # Captions are timed on the wall clock: credit back the capture time the video skipped.
+            self.caption_until += (time.time() - wall0) - steps / FPS
+        self.cur = (x, y)
+        await self.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y})
+        await asyncio.sleep(0.1)
+
+    async def click(self, selector: str, ms: int = 700) -> None:
+        await self.hold()
+        x, y = await self.center(selector)
+        await self.move_to(x, y, ms)
+        await self.js(f"__demo.ripple({x}, {y})")
+        for kind in ("mousePressed", "mouseReleased"):
+            await self.send("Input.dispatchMouseEvent",
+                            {"type": kind, "x": x, "y": y, "button": "left", "clickCount": 1})
+        await wait(0.3)
+
+    async def type(self, text: str, delay: float = 0.09) -> None:
+        for ch in text:
+            await self.send("Input.insertText", {"text": ch})
+            await wait(delay)
+
+    async def key(self, key: str, code: int) -> None:
+        for kind in ("keyDown", "keyUp"):
+            await self.send("Input.dispatchKeyEvent",
+                            {"type": kind, "key": key, "code": key, "windowsVirtualKeyCode": code})
+        await asyncio.sleep(0.2)
+
+
+# JS function: nearest ancestor (or self) that actually scrolls.
+SCROLLER = ("((sel) => { let el = document.querySelector(sel);"
+            " while (el && el.scrollHeight <= el.clientHeight + 4) el = el.parentElement;"
+            " return el || document.scrollingElement; })")
+
+
+# ---- Scenes. Captions use only figures from README.md. ----
+
+async def scene_overview(p: Page) -> None:
+    await p.caption("Maine's conservation network, built only from public records: "
+                    "476 organizations and public bodies, 3,969 records behind 1,099 links.")
+    await wait(4.5)
+    x, y = await p.center("#graph-legend", scroll=False)
+    await p.move_to(x, y, 900)
+    await p.caption("Color is sector, node size is annual budget, and every line is a grant, "
+                    "a federal award or land two groups hold together.")
+    await wait(4.5)
+
+
+async def scene_search(p: Page) -> None:
+    await p.caption("Search any organization.")
+    await p.click("#search-input")
+    await p.type("coast heritage")
+    await wait(0.6)
+    await p.key("Enter", 13)
+    await p.caption("Its partners light up in the network and its conserved land on the map.")
+    await wait(4.0)
+    x, y = await p.center("#details", scroll=False)
+    await p.move_to(x, y, 800)
+    await p.caption("The side panel lists every link with the public record behind it.")
+    await p.js(f"{SCROLLER}('#details').scrollBy({{top: 380, behavior: 'smooth'}})")
+    await wait(3.5)
+    await p.js(f"{SCROLLER}('#details').scrollTo({{top: 0, behavior: 'smooth'}})")
+    await wait(1.0)
+
+
+async def scene_ego(p: Page) -> None:
+    await p.click("#details [data-action=ego1]")
+    await p.caption("Ego view: one organization in the center, its direct partners on a ring.")
+    await wait(4.5)
+    await p.click("#details [data-action=ego1]")
+    await wait(0.8)
+
+
+async def scene_years(p: Page) -> None:
+    await p.click("#all-years")
+    await p.js("(() => { const r = document.getElementById('year-range'); r.value = '2023';"
+               " r.dispatchEvent(new Event('input', {bubbles: true})); })()")
+    await p.caption("The year slider replays links and land over time.")
+    await p.click("#year-play")
+    await asyncio.sleep(3.5)  # 2023 to 2026 at 0.9 s per year (app timing, not scaled)
+    await p.click("#all-years")
+    await wait(0.6)
+
+
+async def scene_money(p: Page) -> None:
+    await p.caption(None)
+    await p.click('[data-view="money"]')
+    await p.caption("$581M in federal conservation awards, FY2015 to FY2026: "
+                    "agency to program to recipient. Prime awards only.")
+    await wait(5.5)
+    await p.click("#sankey-np")
+    await p.caption("Filtered to nonprofits.")
+    await wait(4.0)
+    await p.click("#sankey-np")
+
+
+async def scene_data_sharing(p: Page) -> None:
+    await p.caption(None)
+    await p.click('[data-view="network"]')
+    await p.key("Escape", 27)
+    await wait(0.8)
+    await p.js("""(() => {
+      const h = [...document.querySelectorAll('#summary h3')].find(h => h.textContent.trim() === 'Data sharing');
+      h.scrollIntoView({behavior: 'smooth', block: 'start'});
+    })()""")
+    await p.caption("Data sharing: the national inventory (PAD-US) uses Maine's 2021 snapshot of its conserved lands.")
+    await wait(3.5)
+    await p.click("#summary [data-action=recent]")
+    await p.caption("About 498 parcels (174,500 acres) conserved since 2022 are likely missing from it, "
+                    "outlined on the map.")
+    await wait(6.0)
+    await p.click("#summary [data-action=recent]")
+
+
+async def scene_table(p: Page) -> None:
+    await p.caption(None)
+    await p.click('[data-view="table"]')
+    await p.caption("Every organization and link as a sortable, keyboard-navigable table with CSV download.")
+    await p.click("#table-filter")
+    await p.type("land trust")
+    await wait(4.0)
+
+
+async def scene_about(p: Page) -> None:
+    await p.caption(None)
+    await p.click("#about-open")
+    await p.caption("Sources, as-of dates and known gaps. "
+                    "Name matching is 97 to 99 percent precise on checked samples.")
+    await wait(3.0)
+    await p.js(f"{SCROLLER}('#about-body').scrollBy({{top: 500, behavior: 'smooth'}})")
+    await wait(3.0)
+    await p.click("#about-dialog form button")
+    await p.caption(None)
+    await p.click('[data-view="network"]')
+    await wait(0.8)
+
+
+async def scene_end(p: Page) -> None:
+    await p.caption(None)
+    await p.js("__demo.card('Conservation Network Map: Maine', 'Al Hotimski')")
+    await wait(3.5)
+
+
+SCENES: list[Callable[[Page], Awaitable[None]]] = [
+    scene_overview, scene_search, scene_ego, scene_years, scene_money,
+    scene_data_sharing, scene_table, scene_about, scene_end,
+]
+
+
+async def run(ws_url: str, base: str, out: Path, test: bool) -> None:
+    rec = Recorder(out)
+    async with websockets.connect(ws_url, max_size=64 * 2**20) as ws:
+        page = Page(ws, rec)
+        reader = asyncio.create_task(page.reader())
+        await page.send("Page.enable")
+        await page.send("Emulation.setDeviceMetricsOverride",
+                        {"width": CSS_W, "height": CSS_H, "deviceScaleFactor": SCALE, "mobile": False})
+        await page.send("Emulation.setEmulatedMedia",
+                        {"features": [{"name": "prefers-color-scheme", "value": "light"}]})
+        await page.send("Page.navigate", {"url": f"{base}/?debug=1"})
+        deadline = time.time() + 90
+        while time.time() < deadline:
+            if await page.js("document.body && document.body.dataset.mapReady || ''") == "1":
+                break
+            await asyncio.sleep(0.5)
+        else:
+            raise RuntimeError("map never became ready")
+        await page.js(OVERLAY_JS)
+        await page.js(f"__demo.cursorStyle({json.dumps(CURSOR)})")
+        await page.js("window.__cnm && window.__cnm.sigma.refresh()")
+        await asyncio.sleep(1.5)
+        await page.send("Page.startScreencast", {"format": "jpeg", "quality": 88,
+                                                 "maxWidth": 1920, "maxHeight": 1080})
+        await asyncio.sleep(1.0)
+        for i, scene in enumerate(SCENES[:2] if test else SCENES):
+            print(f"scene {i + 1}: {scene.__name__}")
+            await scene(page)
+        end = time.time() + (page.clock_offset or 0.0)
+        await page.send("Page.stopScreencast")
+        reader.cancel()
+    rec.close(end)
+    print(f"saved {out} ({rec.written / FPS:.1f} s, {out.stat().st_size / 1e6:.1f} MB)")
+
+
+def serve(directory: Path) -> tuple[http.server.ThreadingHTTPServer, str]:
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args: Any) -> None:
+            pass
+
+    handler = functools.partial(Quiet, directory=str(directory))
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, f"http://127.0.0.1:{httpd.server_address[1]}"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--test", action="store_true", help="record only the first two scenes")
+    ap.add_argument("--gl", default="metal", choices=["metal", "swiftshader"],
+                    help="WebGL backend: metal uses the GPU (smooth); swiftshader is CPU-only (slow)")
+    ap.add_argument("--pace", type=float, default=PACE,
+                    help="scale for pauses, cursor moves and typing (1.0 = slow and deliberate)")
+    ap.add_argument("--cursor", default=CURSOR, choices=["halo", "red", "plain"],
+                    help="cursor highlight: yellow halo, red arrow, or plain black arrow")
+    args = ap.parse_args()
+    globals()["PACE"] = args.pace
+    globals()["CURSOR"] = args.cursor
+    if not (DIST / "index.html").exists():
+        raise SystemExit("web/dist is missing: run `npm run build` in web/ first")
+    httpd, base = serve(DIST)
+    chrome = subprocess.Popen(
+        [CHROME, "--headless=new", f"--remote-debugging-port={DEBUG_PORT}",
+         f"--use-angle={args.gl}", "--enable-unsafe-swiftshader", "--hide-scrollbars", f"--window-size={CSS_W},{CSS_H}",
+         "about:blank"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    try:
+        page_info = None
+        for _ in range(50):
+            try:
+                tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{DEBUG_PORT}/json").read())
+                page_info = next(t for t in tabs if t.get("type") == "page")
+                break
+            except Exception:
+                time.sleep(0.2)
+        if page_info is None:
+            raise SystemExit("Chrome did not start")
+        asyncio.run(run(page_info["webSocketDebuggerUrl"], base, args.out, args.test))
+    finally:
+        chrome.terminate()
+        httpd.shutdown()
+
+
+if __name__ == "__main__":
+    main()
