@@ -52,7 +52,7 @@ async function main(): Promise<void> {
   const legend = document.getElementById("graph-legend")!;
   legend.innerHTML = legendHTML();
   bindLegend(legend);
-  initMap(document.getElementById("map")!, nodes, partnersOf);
+  initMap(document.getElementById("map")!, nodes, partnersOf, edges);
   document.getElementById("map-legend")!.innerHTML = mapLegend();
   bindMapLegend(document.getElementById("map-legend")!);
   const recentToggle = document.getElementById("recent-toggle") as HTMLInputElement;

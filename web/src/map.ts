@@ -13,7 +13,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 
 setWorkerUrl(workerUrl);
-import type { NodeRec } from "./data";
+import type { EdgeRec, NodeRec } from "./data";
 import { acres, cssVar, esc } from "./format";
 import {
   MAP_HOLDERS, MAP_KINDS, type MapHolder, type MapKind, soloToggle, state, subscribe, update, yearWindow,
@@ -25,6 +25,11 @@ type FC = { type: "FeatureCollection"; features: Feature[] };
 let map: MLMap;
 let data: FC | null = null;
 let nodeById = new Map<string, NodeRec>();
+let allNodes: NodeRec[] = [];
+let allEdges: EdgeRec[] = [];
+let deck: typeof import("./mapDeck") | null = null;
+let deckOn = false;
+let layersReady = false; // set once the parcel layers exist (map.loaded() also waits for tiles)
 let partnersOf: (id: string) => string[] = () => [];
 const SECTOR_OF: Record<string, string> = {
   nonprofit: "n", funder: "f", federal_agency: "g", state_local_agency: "g", tribal_nation: "g",
@@ -147,8 +152,12 @@ function addFootprintLayers(): void {
   applyFilters();
 }
 
-export function initMap(container: HTMLElement, nodes: NodeRec[], partners: (id: string) => string[]): void {
+export function initMap(
+  container: HTMLElement, nodes: NodeRec[], partners: (id: string) => string[], edges: EdgeRec[] = [],
+): void {
   nodeById = new Map(nodes.map((n) => [n.id, n]));
+  allNodes = nodes;
+  allEdges = edges;
   partnersOf = partners;
   map = new MLMap({
     container,
@@ -179,6 +188,8 @@ export function initMap(container: HTMLElement, nodes: NodeRec[], partners: (id:
       if (!p.h1 && p.h2) p.k1 = p.k2;
     }
     addFootprintLayers();
+    layersReady = true;
+    void syncDeck();
     if (state.selected) fitTo(state.selected);
     map.once("idle", () => (document.body.dataset.mapReady = "1"));
   });
@@ -211,9 +222,23 @@ export function initMap(container: HTMLElement, nodes: NodeRec[], partners: (id:
         changed.has("edgeTypes") || changed.has("showRecent") || changed.has("mapKinds") || changed.has("mapHolders")) {
       applyFilters();
     }
+    if (changed.has("showArcs")) void syncDeck();
+    else if (deckOn && (changed.has("selected") || changed.has("allYears") || changed.has("yearTo") ||
+        changed.has("singleYear") || changed.has("edgeTypes") || changed.has("mapHolders"))) deck?.render();
     if (changed.has("selected") && s.selected) fitTo(s.selected);
     if (changed.has("view") && s.view === "network") setTimeout(() => map.resize(), 0);
   });
+}
+
+/** Load deck.gl on first use and add or remove its overlay to match state.showArcs. */
+async function syncDeck(): Promise<void> {
+  if (!layersReady || state.showArcs === deckOn) return;
+  deckOn = state.showArcs;
+  if (deckOn) {
+    deck ??= await import("./mapDeck");
+    if (!state.showArcs) return; // switched off while loading
+    deck.initDeck(map, allNodes, allEdges);
+  } else if (deck) deck.removeDeck(map);
 }
 
 function applyFilters(): void {
@@ -292,6 +317,7 @@ export function retheme(): void {
     map.setPaintProperty("fp-partner", "line-color", c.ink2);
     map.setPaintProperty("fp-recent", "line-color", c.ink);
   }
+  if (deckOn) deck?.rethemeDeck();
 }
 
 const KIND_LABELS: [MapKind, string, string][] = [
@@ -313,6 +339,7 @@ export function legendHTML(): string {
     <div class="group" role="group" aria-label="Show land by holder type">${holder}
       <button type="button" class="cat-reset" hidden>Show all</button></div>
     <label class="item"><input type="checkbox" id="recent-toggle" /> Dashed: conserved since 2022, likely not yet in PAD-US</label>
+    <label class="item"><input type="checkbox" id="arcs-toggle" /> Money arcs: grants and federal money between land holders (dot at the center of each holder's land)</label>
     <span class="note">Selected org: dark outline · partners: gray outline. Click a parcel to see its holders.</span>`;
 }
 
@@ -327,7 +354,11 @@ export function bindMapLegend(root: HTMLElement): void {
       update({ mapHolders: soloToggle(state.mapHolders, MAP_HOLDERS, btn.dataset.holder as MapHolder) });
     }
   });
+  const arcs = root.querySelector<HTMLInputElement>("#arcs-toggle")!;
+  arcs.checked = state.showArcs;
+  arcs.addEventListener("change", () => update({ showArcs: arcs.checked }));
   subscribe((s, changed) => {
+    if (changed.has("showArcs")) arcs.checked = s.showArcs;
     if (!changed.has("mapKinds") && !changed.has("mapHolders")) return;
     root.querySelectorAll<HTMLButtonElement>("button[data-kind]").forEach((b) =>
       b.setAttribute("aria-pressed", String(s.mapKinds.has(b.dataset.kind as MapKind))));

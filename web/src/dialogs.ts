@@ -42,6 +42,8 @@ export function initAbout(summary: Summary): void {
       <li><strong>Withheld and unreported easements</strong>: some easements are withheld as sensitive, and reporting is voluntary; acreage means "publicly mapped".</li>
       <li><strong>Federal money that passes through the state</strong> (Forest Legacy, for example) reaches nonprofits only if a subaward was reported, and subaward reporting is incomplete.</li>
       <li><strong>${int(c.name_only_nodes)} holders aren't in current IRS records</strong> (dissolved, merged or never registered); they appear by name only.</li>
+      <li><strong>The national inventory lags the state layer</strong>: ${int(summary.data_sharing.recent.parcels)} parcels (about ${int(Math.round(summary.data_sharing.recent.acres / 100) * 100)} acres) conserved since PAD-US took its ${summary.data_sharing.snapshot_year} snapshot of Maine Conserved Lands are likely missing from PAD-US.</li>
+      <li><strong>Money arcs on the map</strong> connect only organizations that hold mapped land, drawn from the acre-weighted center of each one's land, not its office. Federal agencies and out-of-state funders hold no mapped Maine land, so their money shows in the network and the Federal money tab instead.</li>
       <li>Organizations only: no individual's name is collected from filings, parcels or awards.</li>
     </ul>
     <p class="note">Generated ${esc(summary.generated.slice(0, 10))}. Code: MIT. Each source keeps its own terms (above).</p>`;

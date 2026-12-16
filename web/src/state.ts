@@ -17,6 +17,8 @@ export interface AppState {
   edgeTypes: Set<EdgeType>;
   showIsolates: boolean;
   showRecent: boolean;
+  /** Map overlay (deck.gl): holder points and money arcs between land holders. */
+  showArcs: boolean;
   showLabels: boolean;
   graph3d: boolean;
   nodeCats: Set<NodeCat>;
@@ -66,6 +68,7 @@ export const state: AppState = {
   edgeTypes: new Set(ALL_EDGE_TYPES),
   showIsolates: true,
   showRecent: false,
+  showArcs: false,
   showLabels: readLabelPref(),
   graph3d: false,
   nodeCats: new Set(NODE_CATS),
@@ -137,7 +140,7 @@ export function edgeInWindow(yrs: Record<string, [number, number]> | undefined):
   return n > 0 ? { n, amt } : null;
 }
 
-// Shareable URL state: #org=ein:123&view=money&year=2020&single=1&ego=1&g=3d
+// Shareable URL state: #org=ein:123&view=money&year=2020&single=1&ego=1&g=3d&arcs=1
 function writeHash(): void {
   const p = new URLSearchParams();
   if (state.selected) p.set("org", state.selected);
@@ -147,6 +150,7 @@ function writeHash(): void {
   if (state.ego) p.set("ego", String(state.ego));
   if (state.graph3d) p.set("g", "3d");
   if (state.moneyAll && state.selected) p.set("money", "all");
+  if (state.showArcs) p.set("arcs", "1");
   const h = p.toString();
   history.replaceState(null, "", h ? `#${h}` : location.pathname + location.search);
 }
@@ -168,5 +172,6 @@ export function readHash(): Partial<AppState> {
   if (ego === 1 || ego === 2) out.ego = ego;
   if (p.get("g") === "3d") out.graph3d = true;
   if (p.get("money") === "all") out.moneyAll = true;
+  if (p.get("arcs") === "1") out.showArcs = true;
   return out;
 }

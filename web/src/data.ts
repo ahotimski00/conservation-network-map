@@ -57,6 +57,9 @@ export interface NodeRec {
   new22?: number;
   new22ac?: number;
   nopad?: boolean;
+  /** Acre-weighted center of the organization's mapped land (lon, lat), if it holds any. */
+  ax?: number;
+  ay?: number;
 }
 
 export interface DataSharing {

@@ -133,7 +133,7 @@ def write(graph: Graph) -> dict[str, Any]:
     fp.to_parquet(PROCESSED / "footprints.parquet")
 
     # Web files
-    web_nodes = _web_nodes(nodes)
+    web_nodes = _web_nodes(nodes, _anchors(fp))
     (WEB_DATA / "nodes.json").write_text(json.dumps(web_nodes, separators=(",", ":")))
     web_edges, evidence = _web_edges(agg, graph.edges)
     (WEB_DATA / "edges.json").write_text(json.dumps(web_edges, separators=(",", ":")))
@@ -175,7 +175,28 @@ def _acres_by_node(fp: gpd.GeoDataFrame) -> pl.DataFrame:
     )
 
 
-def _web_nodes(nodes: pl.DataFrame) -> list[dict[str, Any]]:
+def _anchors(fp: gpd.GeoDataFrame) -> dict[str, tuple[float, float]]:
+    """Acre-weighted center of each holder's mapped land (lon, lat): where the map draws its point and arcs.
+
+    The same rule as the `anchor_lon/anchor_lat` columns in the DuckDB store.
+    """
+    pts = fp.to_crs(5070).representative_point().to_crs(4326)
+    rows = []
+    for col in ("h1", "h2"):
+        held = fp[col].notna()
+        rows.append(pl.DataFrame({"node_id": fp.loc[held, col].astype(str).to_list(),
+                                  "lon": pts[held].x.to_list(), "lat": pts[held].y.to_list(),
+                                  "w": fp.loc[held, "gis_acres"].astype(float).to_list()}))
+    df = pl.concat(rows).filter(pl.col("w") > 0)
+    agg = df.group_by("node_id").agg(
+        ((pl.col("lon") * pl.col("w")).sum() / pl.col("w").sum()).alias("lon"),
+        ((pl.col("lat") * pl.col("w")).sum() / pl.col("w").sum()).alias("lat"),
+    )
+    return {r["node_id"]: (round(r["lon"], 4), round(r["lat"], 4)) for r in agg.iter_rows(named=True)}
+
+
+def _web_nodes(nodes: pl.DataFrame, anchors: dict[str, tuple[float, float]] | None = None) -> list[dict[str, Any]]:
+    anchors = anchors or {}
     out = []
     for r in nodes.iter_rows(named=True):
         size = r["expenses"] if r["expenses"] is not None else r["revenue"]
@@ -193,6 +214,8 @@ def _web_nodes(nodes: pl.DataFrame) -> list[dict[str, Any]]:
             "parcels": r["parcels"], "new22": r["new_parcels"], "new22ac": round(r["new_acres"]),
             "nopad": r["not_in_padus"],
         }
+        if r["node_id"] in anchors:
+            d["ax"], d["ay"] = anchors[r["node_id"]]
         # Drop empty values to keep the file small; numbers (including 0) and True stay.
         out.append({k: v for k, v in d.items() if not (v is None or v is False or v == "")})
     return out

@@ -12,6 +12,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@deck.gl/core": "^9.4.2",
+    "@deck.gl/layers": "^9.4.2",
+    "@deck.gl/mapbox": "^9.4.2",
     "3d-force-graph": "^1.80.3",
     "d3-format": "^3.1.0",
     "d3-sankey": "^0.12.3",
