@@ -4,13 +4,13 @@ An interactive map of who Maine's conservation organizations are, where they hol
 
 ![Network and map view](docs/screenshots/overview.png)
 
-**What's in it (Maine, December 2026 build):** 473 organizations and public bodies, 3,969 evidence records behind 1,099 collaboration links (plus coalition and data-sharing links), 12,851 conserved parcels, $581M in federal conservation awards (FY2015 to FY2026) and 1,851 itemized grants from IRS filings (tax years 2018 to 2025).
+**What's in it (Maine, December 2026 build):** 473 organizations and public bodies, 3,969 evidence records behind 1,099 collaboration links (plus coalition and data-sharing links), 12,851 conserved parcels in the state layer (10,451 of them held by organizations in the network), $581M in federal conservation awards (FY2015 to FY2026) and 1,851 itemized grants from IRS filings (tax years 2018 to 2025).
 
 ## What you can do with it
 
 | View | What it shows |
 |---|---|
-| **Network + map** | A force-directed network (sigma.js) beside a parcel map (MapLibre); names on the graph are off by default (hover shows them) and a "Show names" box turns them on. A 2D/3D switch opens the same network in 3D (3d-force-graph on three.js): drag to orbit, scroll to zoom, click an organization to fly to it, with its partners lit and money links animated. The 3D code loads only when switched on. Legend colors are clickable on both panes: click one to show only that type (on the map, by how land is held or by holder type), click others to add them back. On the Federal money tab, selecting an organization (search, or click it in the diagram) narrows the Sankey to its own awards, the subawards it received and the subawards it passed on, and the year slider and play button step it through time. The map's home button returns to the whole state, and both the map and the graph stop panning a little past the data. Click an organization to light up its partners in the graph and its land on the map, with every link listed and sourced in the side panel. Color is sector (nonprofit, funder, public body); node area is annual budget; line width is dollars or number of records. |
+| **Network + map** | A force-directed network (sigma.js) beside a parcel map (MapLibre); names on the graph are off by default (hover shows them) and a "Show names" box turns them on. A 2D/3D switch opens the same network in 3D (3d-force-graph on three.js): drag to orbit, scroll to zoom, click an organization to fly to it, with its partners lit and money links animated. The 3D code loads only when switched on. Legend colors are clickable on both panes: click one to show only that type (on the map, by how land is held or by holder type), click others to add them back. On the Federal money tab, selecting an organization (search, or click it in the diagram) narrows the Sankey to its own awards, the subawards it received and the subawards it passed on, and the year slider and play button step it through time. A "Money arcs" box on the map legend adds a deck.gl overlay (loaded only when switched on): a dot at the acre-weighted center of each land holder's mapped land, and arcs for grants and federal money between holders, following the selection, year slider and link-type filters. The map's home button returns to the whole state, and both the map and the graph stop panning a little past the data. Click an organization to light up its partners in the graph and its land on the map, with every link listed and sourced in the side panel. Color is sector (nonprofit, funder, public body); node area is annual budget; line width is dollars or number of records. |
 | **Ego view** | One organization in the center, its direct partners on a ring (optionally a second ring). |
 | **Year slider** | Filter links and parcels by year, or step through the years with Play. |
 | **Federal money** | A Sankey of prime awards: agency, program, recipient, place of performance. Prime awards only, so subawards are never double counted. |
@@ -51,8 +51,17 @@ cnm parse-irs                                                              allow
 cnm resolve                                                                entity resolution over every source
 cnm evaluate                                                               matching precision report
 cnm build                                                                  graph, metrics, Parquet/GeoParquet and web JSON
+cnm db                                                                     DuckDB store (spatial) for the agent and SQL
 cnm all                                                                    everything, in order
+cnm rebuild                                                                everything from the cache only, no downloads
+cnm export-bq                                                              Parquet files and SQL for the BigQuery sandbox (optional)
 ```
+
+**One-command rebuild.** `cnm rebuild` runs every step with `CNM_OFFLINE=1`: each request must come from `data/raw/`, and a cache miss stops the run with the missing URL instead of downloading. It takes about 3 minutes and reproduces the committed tables; `scripts/compare_build_to_git.py` checks a rebuild against the last commit column by column.
+
+**DuckDB store.** `cnm db` loads the processed tables, the parcels (with the spatial extension) and the build metadata into `data/processed/cnm.duckdb`: `organizations`, `evidence`, `links`, `parcels`, `parcel_holders`, `parcel_counties`, `counties`, an `awards` view, and `sources`, `known_gaps`, `facts` and `build_info`. Areas are computed in EPSG:5070 (equal-area). 177 parcels with invalid rings are repaired with `ST_MakeValid`; small islands outside the generalized county lines are assigned to the nearest county. The spatial extension is downloaded once into `.duckdb_extensions/` in the repo, not your home folder.
+
+**BigQuery (optional).** `cnm export-bq` writes the store's tables as Parquet to `outputs/bq/` (about 10 MB, geometry as WKT text). [sql/bigquery/](sql/bigquery/README.md) has the steps for the free BigQuery sandbox (no billing account), a script that turns WKT into `GEOGRAPHY`, and the MCP tools' queries in BigQuery SQL. A test runs the non-spatial ones against DuckDB and checks they match the tools.
 
 **Reading IRS filings without downloading them.** The IRS publishes 990 XML only in monthly zips of 70 MB to 3.7 GB. The pipeline reads each zip's central directory once through HTTP range requests (it asks the server for only part of a file), then fetches single filings, so 1,869 returns cost a few hundred MB of index files plus small reads instead of tens of gigabytes. Deflate64-compressed members and batches split across sibling archives are handled.
 
@@ -90,7 +99,7 @@ Most remaining "errors" in the automatic check are filer mistakes (a transposed 
 PAD-US 4.1 records carry their aggregation source, so the pipeline counts, for Maine, how many records each shared dataset contributes and the range of source dates (TNC Secured Areas 4,702 records, Maine Conserved Lands 4,404 from its 2021 snapshot, the National Conservation Easement Database 2,707 dating back to 2011, and smaller TPL, TNC, NRCS and federal sources). It then compares the national inventory with the current state layer:
 
 - **498 parcels (about 174,500 acres) acquired since 2022** are in the state layer but likely not yet in PAD-US, whose copy of the state layer is a 2021 snapshot; 422 of those parcels are held by nonprofits. A few may arrive through other contributors' newer extracts.
-- **14 of 96 organizations** holding land in the state layer are not named as a holder anywhere in PAD-US (about 14,000 acres; a name-level comparison).
+- **13 of 96 organizations** holding land in the state layer are not named as a holder anywhere in PAD-US (about 12,300 acres; a name-level comparison).
 
 ### Network analysis
 
@@ -122,11 +131,54 @@ Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 20 or late
 ```bash
 uv sync
 uv run cnm all          # about 30 minutes cold; reruns use the cache
+uv run cnm rebuild      # about 3 minutes, from the cache only
 uv run pytest
 cd web && npm install && npm run dev
 ```
 
 `npm run build` writes a static site to `web/dist/` that any static host can serve. `.github/workflows/pages.yml` publishes it to GitHub Pages from the committed data; it runs only when started by hand from the Actions tab.
+
+### Ask the data with Claude (MCP server)
+
+`src/cnm/agent/` is a small [MCP](https://modelcontextprotocol.io/) server (a standard way to give an AI assistant tools) with eight read-only tools over the DuckDB store:
+
+| Tool | What it answers |
+|---|---|
+| `search_organizations` | find an organization's id by name, type or county |
+| `get_organization` | budget and filing year, land by county, accreditation, network position, link counts |
+| `get_partners` | every organization linked to one, by link type, with dollars, years and a `link_id` |
+| `shared_funders` | funders that gave to both of two organizations |
+| `organizations_in_area` | land holders in a county or a WKT polygon, acres clipped to the area |
+| `federal_awards` | federal money by agency and program; prime awards and subawards kept apart |
+| `explain_edge` | the public records behind a link: source, record id, URL, how the names were matched |
+| `about_data` | sources and dates, matching precision, known gaps, headline counts |
+
+The store is opened read-only and every tool runs fixed, parameterized SQL; there is no free-form SQL tool. Ambiguous names return the closest candidates instead of a guess. Every call appends one line to `logs/tool_calls.jsonl` with its arguments, the SQL it ran, row counts, timing and the result, so any answer can be traced to its queries; set `CNM_RUN_TAG` to label a session's calls.
+
+Build the store first (`uv run cnm db`), then install the extra: `uv sync --extra agent`.
+
+An evaluation set of 15 questions with independently computed answers, a runner and a scorer live in [evals/](evals/README.md).
+
+**Claude Code:**
+
+```bash
+claude mcp add conservation-network -- uv run --directory /path/to/conservation-network-map --extra agent cnm-mcp
+```
+
+**Claude Desktop:** add this to `claude_desktop_config.json` (Settings, Developer, Edit Config) and restart:
+
+```json
+{
+  "mcpServers": {
+    "conservation-network": {
+      "command": "uv",
+      "args": ["run", "--directory", "/path/to/conservation-network-map", "--extra", "agent", "cnm-mcp"]
+    }
+  }
+}
+```
+
+Give `uv` as a full path (`which uv`) if Claude Desktop can't find it.
 
 ### Suggestion form
 
@@ -148,10 +200,13 @@ Without a form configured, the site offers the suggestion as a download instead.
 src/cnm/sources/   one module per source (IRS, USAspending, parcels, directories, boundaries)
 src/cnm/er/        normalization, candidate index, resolver, evaluation
 src/cnm/graph/     graph build, metrics, exports
+src/cnm/db.py      DuckDB store
+src/cnm/agent/     MCP server: tools, read-only store access, call log
 config/            region settings, funders, public bodies, aliases, datasets
 review/            uncertain matches, labeled check set, ER report
-web/               static site (Vite, TypeScript, sigma.js, 3d-force-graph, MapLibre, d3-sankey)
-docs/              design notes and screenshots
+web/               static site (Vite, TypeScript, sigma.js, 3d-force-graph, MapLibre, deck.gl, d3-sankey)
+sql/bigquery/      BigQuery sandbox load steps and queries
+docs/              customer brief, architecture, delivery report template, design notes, screenshots
 ```
 
 ## License
