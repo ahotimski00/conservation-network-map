@@ -43,7 +43,10 @@ Polish the web app's look: 3D network view first (done 2026-12-15), then visual 
   captures named shots only (headless Chrome) and prints page errors per shot.
 
 ## Open items (owner)
-- Maine Conserved Lands reuse terms before making the repo public.
+- Repo made public and the site deployed to GitHub Pages on 2026-12-16, before the state replied about
+  Maine Conserved Lands reuse terms. The About panel carries the state's disclaimer; a question to the
+  Maine GeoLibrary Board about republishing the parcel outlines is pending. If they object, drop
+  `footprints.geojson` from the site.
 - Review "owner review pending" aliases and `review/er_labels.csv`.
 - Verify `presenting/findings-to-verify.md`; set Google Form IDs in `web/public/config.json`.
 - Demo video (`scripts/demo_video.py`, 2026-12-16): 22 s, five scenes (overview, 2D select, 3D orbit,
