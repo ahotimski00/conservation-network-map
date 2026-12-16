@@ -4,13 +4,13 @@ An interactive map of who Maine's conservation organizations are, where they hol
 
 ![Network and map view](docs/screenshots/overview.png)
 
-**What's in it (Maine, December 2026 build):** 476 organizations and public bodies, 3,969 evidence records behind 1,099 collaboration links (plus coalition and data-sharing links), 12,851 conserved parcels, $581M in federal conservation awards (FY2015 to FY2026) and 1,851 itemized grants from IRS filings (tax years 2018 to 2025).
+**What's in it (Maine, December 2026 build):** 473 organizations and public bodies, 3,969 evidence records behind 1,099 collaboration links (plus coalition and data-sharing links), 12,851 conserved parcels, $581M in federal conservation awards (FY2015 to FY2026) and 1,851 itemized grants from IRS filings (tax years 2018 to 2025).
 
 ## What you can do with it
 
 | View | What it shows |
 |---|---|
-| **Network + map** | A force-directed network (sigma.js) beside a parcel map (MapLibre); names on the graph are off by default (hover shows them) and a "Show names" box turns them on. Click an organization to light up its partners in the graph and its land on the map, with every link listed and sourced in the side panel. Color is sector (nonprofit, funder, public body); node area is annual budget; line width is dollars or number of records. |
+| **Network + map** | A force-directed network (sigma.js) beside a parcel map (MapLibre); names on the graph are off by default (hover shows them) and a "Show names" box turns them on. A 2D/3D switch opens the same network in 3D (3d-force-graph on three.js): drag to orbit, scroll to zoom, click an organization to fly to it, with its partners lit and money links animated. The 3D code loads only when switched on. Legend colors are clickable on both panes: click one to show only that type (on the map, by how land is held or by holder type), click others to add them back. On the Federal money tab, selecting an organization (search, or click it in the diagram) narrows the Sankey to its own awards, the subawards it received and the subawards it passed on, and the year slider and play button step it through time. The map's home button returns to the whole state, and both the map and the graph stop panning a little past the data. Click an organization to light up its partners in the graph and its land on the map, with every link listed and sourced in the side panel. Color is sector (nonprofit, funder, public body); node area is annual budget; line width is dollars or number of records. |
 | **Ego view** | One organization in the center, its direct partners on a ring (optionally a second ring). |
 | **Year slider** | Filter links and parcels by year, or step through the years with Play. |
 | **Federal money** | A Sankey of prime awards: agency, program, recipient, place of performance. Prime awards only, so subawards are never double counted. |
@@ -24,6 +24,7 @@ An interactive map of who Maine's conservation organizations are, where they hol
 |---|---|
 | ![Selected organization](docs/screenshots/selected-org.png) | ![Federal money](docs/screenshots/federal-money.png) |
 | ![Ego view](docs/screenshots/ego-view.png) | ![Data sharing](docs/screenshots/data-sharing.png) |
+| ![3D network](docs/screenshots/network-3d.png) | ![3D network, organization selected](docs/screenshots/network-3d-selected.png) |
 
 ## Data sources and terms
 
@@ -70,6 +71,7 @@ Federal awards and parcel records have no EIN, so names are matched to the natio
 1. EINs from filings are used as is; manual aliases (`config/aliases.yml`, each with its evidence) come next; then the public-body table.
 2. Names are normalized (legal suffixes, abbreviations, plurals, "(formerly ...)" notes), candidates are retrieved from an inverted index by their rarest word, and scored with a rarity-weighted token overlap plus rapidfuzz similarity and location agreement. Generic words count for little, so "Kennebunk Land Trust" never matches "Kittery Land Trust".
 3. Scores fall into auto-accept, review and reject bands. Only auto-accepted and reviewed matches are published; uncertain matches go to `review/uncertain_matches.csv`.
+4. After the build, `scripts/find_duplicate_nodes.py` compares every pair of organizations in the finished network (same or near-same normalized name, or one name plus extra words) and writes `outputs/duplicate_candidates.csv`. Confirmed duplicates become alias lines; the rest are listed for review.
 
 **Results** (`review/er_report.md`):
 
@@ -148,7 +150,7 @@ src/cnm/er/        normalization, candidate index, resolver, evaluation
 src/cnm/graph/     graph build, metrics, exports
 config/            region settings, funders, public bodies, aliases, datasets
 review/            uncertain matches, labeled check set, ER report
-web/               static site (Vite, TypeScript, sigma.js, MapLibre, d3-sankey)
+web/               static site (Vite, TypeScript, sigma.js, 3d-force-graph, MapLibre, d3-sankey)
 docs/              design notes and screenshots
 ```
 

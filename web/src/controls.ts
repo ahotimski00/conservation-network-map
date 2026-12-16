@@ -1,3 +1,4 @@
+import { setMode } from "./graph3d";
 import type { NodeRec } from "./data";
 import { TYPE_LABELS } from "./data";
 import { esc, typeVar } from "./format";
@@ -163,4 +164,24 @@ export function initLabelToggle(): void {
     saveLabelPref(box.checked);
     update({ showLabels: box.checked });
   });
+}
+
+/** 2D/3D switch for the network pane. 3D loads on first use; without WebGL it falls back to 2D. */
+export function initDimToggle(): void {
+  const radios = [...document.querySelectorAll<HTMLInputElement>('input[name="graph-dim"]')];
+  const sync = () => radios.forEach((r) => (r.checked = (r.value === "3d") === state.graph3d));
+  radios.forEach((r) => r.addEventListener("change", () => r.checked && update({ graph3d: r.value === "3d" })));
+  subscribe((s, changed) => {
+    if (!changed.has("graph3d")) return;
+    sync();
+    document.body.dataset.graphMode = s.graph3d ? "3d" : "2d";
+    void setMode(s.graph3d).then((ok) => {
+      if (ok) return;
+      update({ graph3d: false });
+      const sub = document.getElementById("brand-sub");
+      if (sub) sub.dataset.note = "3D view needs WebGL, which this browser has turned off.";
+      alert("The 3D view needs WebGL, which is not available in this browser. Showing the 2D graph.");
+    });
+  });
+  sync();
 }

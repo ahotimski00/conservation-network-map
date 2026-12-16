@@ -52,9 +52,14 @@
               <label><input type="radio" name="size-mode" value="budget" checked /> Budget</label>
               <label><input type="radio" name="size-mode" value="network" /> $ in network</label>
             </div>
+            <div class="seg" role="radiogroup" aria-label="Network view">
+              <label><input type="radio" name="graph-dim" value="2d" checked /> 2D</label>
+              <label><input type="radio" name="graph-dim" value="3d" /> 3D</label>
+            </div>
             <label class="check small"><input type="checkbox" id="labels-toggle" /> Show names</label>
           </div>
           <div id="graph" class="graph" role="img" aria-label="Network graph of organizations and their recorded links. Use search or the table view for keyboard access."></div>
+          <div id="graph3d" class="graph graph3d" hidden role="img" aria-label="3D network graph. Drag to orbit, scroll to zoom, click an organization to fly to it. Use search or the table view for keyboard access."></div>
           <div class="legend" id="graph-legend"></div>
           <div class="graph-tools">
             <button type="button" id="zoom-in" class="icon" aria-label="Zoom in">+</button>
@@ -77,6 +82,7 @@
         <div class="pane">
           <div class="pane-head">
             <h2>Federal money: agency → program → recipient → place of performance</h2>
+            <span class="sankey-focus" id="sankey-focus" hidden></span>
             <label class="check small"><input type="checkbox" id="sankey-np" /> Nonprofits only</label>
             <label class="check small"><input type="checkbox" id="sankey-other" checked /> Group small recipients</label>
           </div>

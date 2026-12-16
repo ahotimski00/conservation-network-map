@@ -15,6 +15,7 @@
   --funder: #eb6834;
   --public: #1baf7a;
   --neutral: #898781;
+  --coalition: #d4a106; /* coalition and dataset nodes */
   --edge: rgba(82, 81, 78, 0.22);
   --edge-hi: rgba(11, 11, 11, 0.75);
   --fee-alpha: 0.72;
@@ -39,6 +40,7 @@
     --funder: #d95926;
     --public: #199e70;
     --neutral: #898781;
+    --coalition: #e8c037; /* coalition and dataset nodes */
     --edge: rgba(195, 194, 183, 0.2);
     --edge-hi: rgba(240, 239, 236, 0.8);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
@@ -60,6 +62,7 @@
   --funder: #d95926;
   --public: #199e70;
   --neutral: #898781;
+  --coalition: #e8c037; /* coalition and dataset nodes */
   --edge: rgba(195, 194, 183, 0.2);
   --edge-hi: rgba(240, 239, 236, 0.8);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
@@ -149,6 +152,15 @@ main {
 .pane-note { margin: 0 12px 6px; color: var(--ink-2); font-size: 12.5px; }
 .graph, .map { flex: 1; min-height: 420px; position: relative; }
 .graph { cursor: grab; }
+.graph[hidden] { display: none; }
+.graph3d { contain: size; background: #0d0e1c; overflow: hidden; border-radius: 0 0 6px 6px; }
+.graph3d canvas { display: block; outline: none; }
+.g3-label {
+  font: 500 11.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: #eef3ff; white-space: nowrap;
+  padding: 1px 5px; border-radius: 3px; background: rgba(13, 14, 28, 0.55); text-shadow: 0 0 4px #0d0e1c;
+  pointer-events: none; transform: translateY(-4px);
+}
+body[data-graph-mode="3d"] .pane-graph .graph-tools .icon { background: rgba(20, 30, 50, 0.85); color: #eef3ff; border-color: #2a3a58; }
 .graph-tools { position: absolute; right: 10px; top: 46px; display: flex; flex-direction: column; gap: 4px; }
 .seg { display: inline-flex; gap: 10px; align-items: center; font-size: 12.5px; color: var(--ink-2); }
 .seg-label { color: var(--muted); }
@@ -164,6 +176,14 @@ main {
 .legend fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .legend legend { float: left; margin-right: 6px; color: var(--muted); }
 .legend .group { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.legend button.cat {
+  font: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: 999px;
+  padding: 2px 8px 2px 6px; margin: -3px 0; cursor: pointer;
+}
+.legend button.cat:hover { border-color: var(--hair); }
+.legend button.cat[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }
+.legend button.cat[aria-pressed="false"] .swatch { background: transparent !important; box-shadow: inset 0 0 0 1.5px currentColor; }
+.legend .cat-reset { font: inherit; font-size: 12px; background: none; border: 0; padding: 0; color: var(--focus); text-decoration: underline; cursor: pointer; }
 
 /* Tooltips */
 .tip {
@@ -245,11 +265,23 @@ dialog form[method="dialog"] { padding: 10px 22px 18px; text-align: right; }
 /* MapLibre controls in dark mode */
 .maplibregl-ctrl-group { background: var(--surface) !important; }
 .maplibregl-ctrl-group button span { filter: var(--ctrl-filter, none); }
+.maplibregl-ctrl-group .map-home { color: var(--ink); display: grid; place-items: center; }
 :root[data-theme="dark"] { --ctrl-filter: invert(1); }
 .maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--surface) 80%, transparent) !important; color: var(--ink-2); font-size: 11px; }
 .maplibregl-ctrl-attrib a { color: var(--ink-2); }
-.maplibregl-popup-content { background: var(--surface); color: var(--ink); border-radius: 8px; box-shadow: var(--shadow); font-size: 12.5px; }
-.maplibregl-popup-tip { border-top-color: var(--surface) !important; border-bottom-color: var(--surface) !important; }
+/* Map popups follow the theme. MapLibre's own sheet loads later and sets a white box, so these
+   selectors are made more specific; the arrow color depends on which side the popup opens. */
+.map .maplibregl-popup .maplibregl-popup-content { background: var(--surface); color: var(--ink); border-radius: 8px; box-shadow: var(--shadow); font-size: 12.5px; }
+.map .maplibregl-popup .maplibregl-popup-content a { color: var(--ink); }
+.map .maplibregl-popup .maplibregl-popup-close-button { color: var(--ink-2); }
+.map .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.map .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.map .maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--surface); }
+.map .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.map .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.map .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--surface); }
+.map .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--surface); }
+.map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--surface); }
 
 @media (max-width: 1180px) {
   main { grid-template-columns: 1fr; }
@@ -257,7 +289,10 @@ dialog form[method="dialog"] { padding: 10px 22px 18px; text-align: right; }
 }
 @media (max-width: 860px) {
   .topbar { grid-template-columns: 1fr; }
-  .view-network { grid-template-columns: 1fr; }
+  .view-network { grid-template-columns: 1fr; grid-template-rows: max-content max-content; min-height: max-content; }
+  /* Stacked panes grow to fit the graph and its legend instead of clipping them. */
+  main { grid-auto-rows: max-content; }
+  .view-network > .pane { min-height: max-content; }
   .graph, .map { min-height: 380px; }
   .timebar-note { display: none; }
 }
@@ -267,3 +302,8 @@ dialog form[method="dialog"] { padding: 10px 22px 18px; text-align: right; }
 @media (forced-colors: active) {
   .legend .swatch, .type-dot { forced-color-adjust: none; }
 }
+
+/* Federal money tab: which organization the Sankey is focused on */
+.sankey-focus { font-size: 13px; color: var(--ink-2); }
+.sankey-focus strong { color: var(--ink); }
+.linkish { background: none; border: 0; padding: 0 0 0 0.4em; color: var(--ink); text-decoration: underline; cursor: pointer; font: inherit; }

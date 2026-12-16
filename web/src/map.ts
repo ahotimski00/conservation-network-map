@@ -15,7 +15,9 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 setWorkerUrl(workerUrl);
 import type { NodeRec } from "./data";
 import { acres, cssVar, esc } from "./format";
-import { state, subscribe, update, yearWindow } from "./state";
+import {
+  MAP_HOLDERS, MAP_KINDS, type MapHolder, type MapKind, soloToggle, state, subscribe, update, yearWindow,
+} from "./state";
 
 type Feature = { type: "Feature"; properties: Record<string, unknown>; geometry: { type: string; coordinates: unknown } };
 type FC = { type: "FeatureCollection"; features: Feature[] };
@@ -29,6 +31,29 @@ const SECTOR_OF: Record<string, string> = {
   coalition: "x", dataset: "x",
 };
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** The whole state, as framed on load and by the home button. */
+const MAINE: [[number, number], [number, number]] = [[-71.2, 42.95], [-66.8, 47.5]];
+/** Panning stops a little beyond Maine (Gulf of Maine, New Hampshire, the Canadian border). */
+const PAN_LIMIT: [[number, number], [number, number]] = [[-74.5, 41.5], [-63.5, 48.9]];
+
+/** Map button that zooms back to the whole state. */
+class HomeControl {
+  private el?: HTMLDivElement;
+  onAdd(m: MLMap): HTMLElement {
+    const el = document.createElement("div");
+    el.className = "maplibregl-ctrl maplibregl-ctrl-group";
+    el.innerHTML = `<button type="button" class="map-home" aria-label="Zoom to all of Maine" title="Zoom to all of Maine">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 10 10 3.5 17 10M5.5 8v8.5h3.5v-5h2v5h3.5V8"
+      fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>`;
+    el.querySelector("button")!.addEventListener("click", () =>
+      m.fitBounds(MAINE, { padding: 16, duration: reduceMotion ? 0 : 600 }));
+    this.el = el;
+    return el;
+  }
+  onRemove(): void {
+    this.el?.remove();
+  }
+}
 
 function colors() {
   return {
@@ -128,7 +153,9 @@ export function initMap(container: HTMLElement, nodes: NodeRec[], partners: (id:
   map = new MLMap({
     container,
     style: style(),
-    bounds: [[-71.2, 42.95], [-66.8, 47.5]],
+    bounds: MAINE,
+    maxBounds: PAN_LIMIT,
+    minZoom: 4.5,
     fitBoundsOptions: { padding: 16 },
     attributionControl: { compact: true },
     cooperativeGestures: false,
@@ -136,7 +163,8 @@ export function initMap(container: HTMLElement, nodes: NodeRec[], partners: (id:
     pitchWithRotate: false,
   });
   map.addControl(new NavigationControl({ showCompass: false }), "top-right");
-  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__map = map;
+  map.addControl(new HomeControl(), "top-right");
+  if (import.meta.env.DEV || location.search.includes("debug")) (window as unknown as Record<string, unknown>).__map = map;
   map.on("error", (ev: { error?: { message?: string } }) => {
     // The relief basemap is optional; failures (offline) leave the county base in place.
     if (String(ev.error?.message ?? "").includes("nationalmap")) return;
@@ -180,7 +208,7 @@ export function initMap(container: HTMLElement, nodes: NodeRec[], partners: (id:
   }
   subscribe((s, changed) => {
     if (changed.has("selected") || changed.has("allYears") || changed.has("yearTo") || changed.has("singleYear") ||
-        changed.has("edgeTypes") || changed.has("showRecent")) {
+        changed.has("edgeTypes") || changed.has("showRecent") || changed.has("mapKinds") || changed.has("mapHolders")) {
       applyFilters();
     }
     if (changed.has("selected") && s.selected) fitTo(s.selected);
@@ -193,11 +221,18 @@ function applyFilters(): void {
   const yf = yearFilter();
   const sel = state.selected;
   const isEasement: FilterSpecification = ["==", ["get", "k1"], "easement"];
-  map.setFilter("fp-fee", ["all", ["!", isEasement], yf] as FilterSpecification);
-  map.setFilter("fp-esmt", ["all", isEasement, yf] as FilterSpecification);
-  map.setFilter("fp-line", yf);
+  // Legend filters: how the land is held, and the first holder's sector.
+  const kinds = state.mapKinds;
+  const kindF: FilterSpecification = kinds.size === MAP_KINDS.length ? ["boolean", true]
+    : kinds.has("easement") ? isEasement : (["!", isEasement] as FilterSpecification);
+  const holderF: FilterSpecification = state.mapHolders.size === MAP_HOLDERS.length ? ["boolean", true]
+    : (["in", ["get", "s1"], ["literal", [...state.mapHolders]]] as FilterSpecification);
+  const cf = ["all", yf, kindF, holderF] as FilterSpecification;
+  map.setFilter("fp-fee", kinds.has("fee") ? (["all", ["!", isEasement], cf] as FilterSpecification) : ["boolean", false]);
+  map.setFilter("fp-esmt", kinds.has("easement") ? (["all", isEasement, cf] as FilterSpecification) : ["boolean", false]);
+  map.setFilter("fp-line", cf);
   // Land conserved after the state snapshot that PAD-US 4.1 uses (dashed outline).
-  map.setFilter("fp-recent", state.showRecent ? (["all", ["has", "y"], [">", ["get", "y"], 2021], yf] as FilterSpecification) : ["boolean", false]);
+  map.setFilter("fp-recent", state.showRecent ? (["all", ["has", "y"], [">", ["get", "y"], 2021], cf] as FilterSpecification) : ["boolean", false]);
   if (sel) {
     const partners = partnersOf(sel);
     const dim: ExpressionSpecification = ["case", holderIn([sel]) as ExpressionSpecification, 0.85,
@@ -205,8 +240,8 @@ function applyFilters(): void {
     map.setPaintProperty("fp-fee", "fill-opacity", dim);
     map.setPaintProperty("fp-esmt", "fill-opacity", ["case", holderIn([sel]) as ExpressionSpecification, 1,
       holderIn(partners) as ExpressionSpecification, 0.6, 0.1]);
-    map.setFilter("fp-sel", ["all", holderIn([sel]), yf] as FilterSpecification);
-    map.setFilter("fp-partner", ["all", holderIn(partners), yf] as FilterSpecification);
+    map.setFilter("fp-sel", ["all", holderIn([sel]), cf] as FilterSpecification);
+    map.setFilter("fp-partner", ["all", holderIn(partners), cf] as FilterSpecification);
   } else {
     map.setPaintProperty("fp-fee", "fill-opacity", 0.55);
     map.setPaintProperty("fp-esmt", "fill-opacity", 0.85);
@@ -259,14 +294,48 @@ export function retheme(): void {
   }
 }
 
+const KIND_LABELS: [MapKind, string, string][] = [
+  ["fee", "Owned (fee)", '<span class="swatch sq" style="background:var(--ink-2)"></span>'],
+  ["easement", "Easement", '<span class="swatch hatch" style="color:var(--ink-2)"></span>'],
+];
+const HOLDER_LABELS: [MapHolder, string, string][] = [
+  ["n", "Nonprofit holder", "--nonprofit"], ["g", "Public holder", "--public"], ["f", "Funder holder", "--funder"],
+];
+const TIP = "Click to show only this; click others to add them back";
+
 export function legendHTML(): string {
+  const kind = KIND_LABELS.map(([k, label, sw]) =>
+    `<button type="button" class="item cat" data-kind="${k}" aria-pressed="true" title="${TIP}">${sw}${label}</button>`).join("");
+  const holder = HOLDER_LABELS.map(([h, label, v]) =>
+    `<button type="button" class="item cat" data-holder="${h}" aria-pressed="true" title="${TIP}"><span class="swatch sq" style="background:var(${v})"></span>${label}</button>`).join("");
   return `
-    <span class="item"><span class="swatch sq" style="background:var(--nonprofit)"></span>Owned (fee)</span>
-    <span class="item" style="color:var(--nonprofit)"><span class="swatch hatch"></span><span style="color:var(--ink-2)">Easement</span></span>
-    <span class="item"><span class="swatch sq" style="background:var(--public)"></span>Public holder</span>
-    <span class="item"><span class="swatch sq" style="background:var(--funder)"></span>Funder holder</span>
+    <div class="group" role="group" aria-label="Show land by how it is held">${kind}</div>
+    <div class="group" role="group" aria-label="Show land by holder type">${holder}
+      <button type="button" class="cat-reset" hidden>Show all</button></div>
     <label class="item"><input type="checkbox" id="recent-toggle" /> Dashed: conserved since 2022, likely not yet in PAD-US</label>
     <span class="note">Selected org: dark outline · partners: gray outline. Click a parcel to see its holders.</span>`;
+}
+
+/** Clicks on the map legend's categories (same rule as the network legend). */
+export function bindMapLegend(root: HTMLElement): void {
+  root.addEventListener("click", (ev) => {
+    const btn = (ev.target as HTMLElement).closest("button");
+    if (!btn) return;
+    if (btn.classList.contains("cat-reset")) update({ mapKinds: new Set(MAP_KINDS), mapHolders: new Set(MAP_HOLDERS) });
+    else if (btn.dataset.kind) update({ mapKinds: soloToggle(state.mapKinds, MAP_KINDS, btn.dataset.kind as MapKind) });
+    else if (btn.dataset.holder) {
+      update({ mapHolders: soloToggle(state.mapHolders, MAP_HOLDERS, btn.dataset.holder as MapHolder) });
+    }
+  });
+  subscribe((s, changed) => {
+    if (!changed.has("mapKinds") && !changed.has("mapHolders")) return;
+    root.querySelectorAll<HTMLButtonElement>("button[data-kind]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(s.mapKinds.has(b.dataset.kind as MapKind))));
+    root.querySelectorAll<HTMLButtonElement>("button[data-holder]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(s.mapHolders.has(b.dataset.holder as MapHolder))));
+    root.querySelector<HTMLButtonElement>(".cat-reset")!.hidden =
+      s.mapKinds.size === MAP_KINDS.length && s.mapHolders.size === MAP_HOLDERS.length;
+  });
 }
 
 export function resizeMap(): void {

@@ -22,6 +22,12 @@ Great Auk Land Trust: ein:010430078
 Falmouth Land Trust: ein:010372429                  # IRS name: Falmouth Conservation Trust (same address and website)
 New England Wildflower Society: ein:042104768       # renamed Native Plant Trust in 2019
 
+# Duplicates found by scripts/find_duplicate_nodes.py (2026-12-15): each name had become its own
+# name-only node beside the organization's IRS record.
+The Conservation Fund: ein:521388917                # IRS legal name "The Conservation Fund, a Nonprofit Corporation" (Arlington VA); scored 74 only because of the out-of-state address
+Appalachian Mountain Club - Maine Woods Initiative: ein:046001677  # an AMC program, not a separate organization
+Western Mountains Foundation - ME huts and trails: ein:010537084  # holder name itself says "ME huts and trails"; no separate Western Mountains Foundation in the IRS file
+
 # Same organization, different spelling (IRS record checked: same town)
 Scarborough Land Trust: ein:010352474               # IRS: Scarborough Land Conservation Trust, Scarborough
 Oceanside Conservation Trust of Casco Bay: ein:010376587  # IRS: Oceanside Conservation Trust, Portland

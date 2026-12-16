@@ -1,9 +1,12 @@
 import type { EdgeType } from "./data";
+import { NODE_CATS, type NodeCat } from "./format";
 
 export type View = "network" | "money" | "table";
 
 export interface AppState {
   selected: string | null;
+  /** Federal money tab: show every recipient even though an organization is selected. */
+  moneyAll: boolean;
   hovered: string | null;
   view: View;
   allYears: boolean;
@@ -15,6 +18,29 @@ export interface AppState {
   showIsolates: boolean;
   showRecent: boolean;
   showLabels: boolean;
+  graph3d: boolean;
+  nodeCats: Set<NodeCat>;
+  mapKinds: Set<MapKind>;
+  mapHolders: Set<MapHolder>;
+}
+
+/** Map legend categories: how land is held, and the holder's sector (n nonprofit, g public, f funder, x other). */
+export type MapKind = "fee" | "easement";
+export type MapHolder = "n" | "g" | "f" | "x";
+export const MAP_KINDS: MapKind[] = ["fee", "easement"];
+// Every mapped parcel has a nonprofit, public or funder first holder, so "x" (other) has no button.
+export const MAP_HOLDERS: MapHolder[] = ["n", "g", "f"];
+
+/**
+ * Legend click rule shared by the graph and map legends: with everything shown, a click shows only
+ * that category; after that each click adds or removes one, and removing the last shows all again.
+ */
+export function soloToggle<T>(cur: Set<T>, all: readonly T[], c: T): Set<T> {
+  if (cur.size === all.length) return new Set([c]);
+  const next = new Set(cur);
+  if (next.has(c)) next.delete(c);
+  else next.add(c);
+  return next.size ? next : new Set(all);
 }
 
 type Listener = (s: AppState, changed: Set<keyof AppState>) => void;
@@ -29,6 +55,7 @@ export const YEAR_MAX = 2026;
 
 export const state: AppState = {
   selected: null,
+  moneyAll: false,
   hovered: null,
   view: "network",
   allYears: true,
@@ -40,6 +67,10 @@ export const state: AppState = {
   showIsolates: true,
   showRecent: false,
   showLabels: readLabelPref(),
+  graph3d: false,
+  nodeCats: new Set(NODE_CATS),
+  mapKinds: new Set(MAP_KINDS),
+  mapHolders: new Set(MAP_HOLDERS),
 };
 
 /** Names on the graph default off (clean graph); the choice is remembered per browser. */
@@ -73,6 +104,11 @@ export function update(patch: Partial<AppState>): void {
       changed.add(k);
     }
   }
+  // Picking another organization focuses the federal money tab on it again.
+  if (changed.has("selected") && state.selected && state.moneyAll && !("moneyAll" in patch)) {
+    state.moneyAll = false;
+    changed.add("moneyAll");
+  }
   if (changed.size) {
     writeHash();
     for (const fn of listeners) fn(state, changed);
@@ -101,7 +137,7 @@ export function edgeInWindow(yrs: Record<string, [number, number]> | undefined):
   return n > 0 ? { n, amt } : null;
 }
 
-// Shareable URL state: #org=ein:123&view=money&year=2020&single=1&ego=1
+// Shareable URL state: #org=ein:123&view=money&year=2020&single=1&ego=1&g=3d
 function writeHash(): void {
   const p = new URLSearchParams();
   if (state.selected) p.set("org", state.selected);
@@ -109,6 +145,8 @@ function writeHash(): void {
   if (!state.allYears) p.set("year", String(state.yearTo));
   if (state.singleYear && !state.allYears) p.set("single", "1");
   if (state.ego) p.set("ego", String(state.ego));
+  if (state.graph3d) p.set("g", "3d");
+  if (state.moneyAll && state.selected) p.set("money", "all");
   const h = p.toString();
   history.replaceState(null, "", h ? `#${h}` : location.pathname + location.search);
 }
@@ -128,5 +166,7 @@ export function readHash(): Partial<AppState> {
   }
   const ego = Number(p.get("ego"));
   if (ego === 1 || ego === 2) out.ego = ego;
+  if (p.get("g") === "3d") out.graph3d = true;
+  if (p.get("money") === "all") out.moneyAll = true;
   return out;
 }

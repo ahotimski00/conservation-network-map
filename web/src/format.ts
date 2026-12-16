@@ -28,7 +28,7 @@ export function esc(s: unknown): string {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-/** CSS variable name for the color of a node type (three sectors plus neutral). */
+/** CSS variable name for the color of a node type (three sectors, plus yellow for coalition and dataset). */
 export function typeVar(t: NodeType): string {
   switch (t) {
     case "nonprofit":
@@ -39,6 +39,9 @@ export function typeVar(t: NodeType): string {
     case "state_local_agency":
     case "tribal_nation":
       return "--public";
+    case "coalition":
+    case "dataset":
+      return "--coalition";
     default:
       return "--neutral";
   }
@@ -66,4 +69,13 @@ function parse(c: string): number[] | null {
   if (!m) return null;
   const n = parseInt(m[1]!, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/** Legend categories the graph can be filtered by (the four node colors). */
+export type NodeCat = "nonprofit" | "funder" | "public" | "coalition";
+export const NODE_CATS: NodeCat[] = ["nonprofit", "funder", "public", "coalition"];
+
+export function nodeCat(t: NodeType): NodeCat {
+  const v = typeVar(t).slice(2);
+  return v === "nonprofit" || v === "funder" || v === "public" ? v : "coalition";
 }

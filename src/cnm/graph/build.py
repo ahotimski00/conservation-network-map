@@ -427,6 +427,8 @@ def _nodes(e: pl.DataFrame, mcl: gpd.GeoDataFrame, b: pl.DataFrame, bodies: pl.D
                     row.update(form_type="990-N", size_basis="990-N: receipts normally $50,000 or less")
                 elif r["revenue_amt"]:
                     row.update(revenue=r["revenue_amt"], assets=r["asset_amt"], size_basis="IRS BMF (latest return)")
+            if funders.get(nid, {}).get("name"):
+                row["name"] = funders[nid]["name"]  # curated display name ("The Conservation Fund", not the legal name)
             row["in_region"] = row["state"] == st
             is_pf = bool(r and r["foundation"] == "04")  # non-operating private foundation
             is_t = bool(r and r["ntee"] and r["ntee"].startswith("T"))

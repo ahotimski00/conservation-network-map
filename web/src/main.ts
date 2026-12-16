@@ -1,9 +1,9 @@
 import "./style.css";
 import { loadConfig, loadCore } from "./data";
 import { initAbout, initSuggest } from "./dialogs";
-import { initLabelToggle, initSearch, initSizeToggle, initTimebar, initViews } from "./controls";
+import { initDimToggle, initLabelToggle, initSearch, initSizeToggle, initTimebar, initViews } from "./controls";
 import { bindLegend, initGraph, legendHTML, resizeGraph, retheme as rethemeGraph } from "./graph";
-import { initMap, legendHTML as mapLegend, resizeMap, retheme as rethemeMap, setRelief } from "./map";
+import { bindMapLegend, initMap, legendHTML as mapLegend, resizeMap, retheme as rethemeMap, setRelief } from "./map";
 import { initSankey } from "./sankey";
 import { initSidebar, partnersOf } from "./sidebar";
 import { readHash, state, subscribe, update } from "./state";
@@ -54,6 +54,7 @@ async function main(): Promise<void> {
   bindLegend(legend);
   initMap(document.getElementById("map")!, nodes, partnersOf);
   document.getElementById("map-legend")!.innerHTML = mapLegend();
+  bindMapLegend(document.getElementById("map-legend")!);
   const recentToggle = document.getElementById("recent-toggle") as HTMLInputElement;
   recentToggle.addEventListener("change", () => update({ showRecent: recentToggle.checked }));
   subscribe((s, changed) => {
@@ -66,10 +67,11 @@ async function main(): Promise<void> {
   initTimebar();
   initSizeToggle();
   initLabelToggle();
+  initDimToggle();
   initTable(nodes, edges);
   initAbout(summary);
   initSuggest(nodes, config);
-  void initSankey(nodes);
+  void initSankey(nodes, edges);
   initViews(() => {
     resizeGraph();
     resizeMap();
