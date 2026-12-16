@@ -43,7 +43,9 @@ Polish the web app's look: 3D network view first (done 2026-12-15), then visual 
   captures named shots only (headless Chrome) and prints page errors per shot.
 
 ## Open items (owner)
-- Repo made public and the site deployed to GitHub Pages on 2026-12-16, before the state replied about
+- Repo made public and the site deployed on 2026-12-16 (https://ahotimski00.github.io/conservation-network-map/),
+  from the `gh-pages` branch via `scripts/deploy_pages.sh`. GitHub never registered
+  `.github/workflows/pages.yml` (0 workflows), so it is unused. Deployed before the state replied about
   Maine Conserved Lands reuse terms. The About panel carries the state's disclaimer; a question to the
   Maine GeoLibrary Board about republishing the parcel outlines is pending. If they object, drop
   `footprints.geojson` from the site.
