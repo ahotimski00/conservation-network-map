@@ -72,3 +72,23 @@ def subaward_overview() -> None:
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "Nature Conservancy")
     subaward_overview()
+
+
+def rank_maine_orgs(top: int = 8) -> None:
+    """Maine nonprofits with the most federal money flows (prime + subawards in and out)."""
+    nodes = {n["id"]: n for n in load("nodes.json")}
+    sk = load("sankey.json")
+    sub = [e for e in load("edges.json") if e.get("type") == "federal_subaward"]
+    score: Counter = Counter()
+    parts: dict[str, list[int]] = {}
+    for r in sk:
+        if nodes.get(r["r"], {}).get("type") == "nonprofit":
+            score[r["r"]] += r["amt"]
+            parts.setdefault(r["r"], [0, 0, 0])[0] += 1
+    for e in sub:
+        for end, i in ((e["t"], 1), (e["s"], 2)):
+            if nodes.get(end, {}).get("type") == "nonprofit":
+                score[end] += e.get("amt") or 0
+                parts.setdefault(end, [0, 0, 0])[i] += 1
+    for nid, v in score.most_common(top):
+        print(f"{nodes[nid]['name'][:40]:40} ${v / 1e6:6.1f}M  prime/subin/subout rows {parts[nid]}")

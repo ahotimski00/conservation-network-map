@@ -200,7 +200,13 @@ export function initGraph(container: HTMLElement, nodes: NodeRec[], edges: EdgeR
     }
     if (changed.has("ego") || (changed.has("selected") && s.ego)) applyEgo();
     if (changed.has("selected") && s.selected && !s.ego && !s.graph3d) focusNode(s.selected);
-    if ((changed.has("view") && s.view === "network") || (changed.has("graph3d") && !s.graph3d)) setTimeout(() => sigma?.resize(), 0);
+    if ((changed.has("view") && s.view === "network") || (changed.has("graph3d") && !s.graph3d)) {
+      // Resizing clears the canvases; redraw at once so the pane is never blank.
+      setTimeout(() => {
+        sigma?.resize();
+        sigma?.refresh();
+      }, 0);
+    }
     sigma?.refresh();
   });
   computeNeighbors();

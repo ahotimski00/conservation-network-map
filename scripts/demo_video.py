@@ -176,6 +176,8 @@ class Recorder:
         if self.last is None or self.start is None or self.proc.stdin is None:
             return
         target = int((ts - self.start) * FPS)
+        if target - self.written > 3 * FPS:
+            print(f"warning: filling {target - self.written} frames (ts {ts:.2f}, start {self.start:.2f})", flush=True)
         while self.written < target:
             self.proc.stdin.write(self.last)
             self.written += 1
@@ -222,7 +224,9 @@ class Page:
 
     async def js(self, expr: str) -> Any:
         """Evaluate in the app iframe."""
-        return await self.outer(f"document.getElementById('app').contentWindow.eval({json.dumps(expr)})")
+        # Promise.resolve adopts promises from the iframe's realm, so async snippets can be awaited too.
+        app = "document.getElementById('app').contentWindow"
+        return await self.outer(f"Promise.resolve({app}.eval({json.dumps(expr)}))")
 
     async def outer(self, expr: str) -> Any:
         """Evaluate in the wrapper page (caption band and end card)."""
@@ -310,121 +314,150 @@ SCROLLER = ("((sel) => { let el = document.querySelector(sel);"
             " return el || document.scrollingElement; })")
 
 
-# ---- Scenes. Captions use only figures from README.md. ----
+# ---- Scenes. Captions use only figures from README.md. Short captions keep the video short. ----
+
+async def set_year(p: Page, year: int) -> None:
+    """Turn off All years and move the slider to a year."""
+    if await p.js("document.getElementById('all-years').checked"):
+        await p.click("#all-years")
+    await p.js(f"(() => {{ const r = document.getElementById('year-range'); r.value = '{year}';"
+               " r.dispatchEvent(new Event('input', {bubbles: true})); })()")
+
 
 async def scene_overview(p: Page) -> None:
-    await p.caption("Maine's conservation network, built only from public records: "
-                    "476 organizations and public bodies, 3,969 records behind 1,099 links.")
-    await wait(4.5)
-    x, y = await p.center("#graph-legend", scroll=False)
-    await p.move_to(x, y, 900)
-    await p.caption("Color is sector, node size is annual budget, and every line is a grant, "
-                    "a federal award or land two groups hold together.")
-    await wait(4.5)
-
-
-async def scene_search(p: Page) -> None:
-    await p.caption("Search any organization.")
-    await p.click("#search-input")
-    await p.type("coast heritage")
-    await wait(0.6)
-    await p.key("Enter", 13)
-    await p.caption("Its partners light up in the network and its conserved land on the map.")
-    await wait(4.0)
-    x, y = await p.center("#details", scroll=False)
-    await p.move_to(x, y, 800)
-    await p.caption("The side panel lists every link with the public record behind it.")
-    await p.js(f"{SCROLLER}('#details').scrollBy({{top: 380, behavior: 'smooth'}})")
-    await wait(3.5)
-    await p.js(f"{SCROLLER}('#details').scrollTo({{top: 0, behavior: 'smooth'}})")
+    await p.caption("Maine's conservation network: 473 organizations, all from public records.")
     await wait(1.0)
 
 
-async def scene_ego(p: Page) -> None:
-    await p.click("#details [data-action=ego1]")
-    await p.caption("Ego view: one organization in the center, its direct partners on a ring.")
-    await wait(4.5)
-    await p.click("#details [data-action=ego1]")
-    await wait(0.8)
+async def scene_search(p: Page) -> None:
+    await p.caption(None)
+    await p.click("#search-input", ms=500)
+    await p.type("maine coast heritage", delay=0.04)
+    await p.key("Enter", 13)
+    await p.caption("Select an organization: its partners and land light up.")
+    await wait(1.2)
 
 
 async def scene_years(p: Page) -> None:
-    await p.click("#all-years")
-    await p.js("(() => { const r = document.getElementById('year-range'); r.value = '2023';"
-               " r.dispatchEvent(new Event('input', {bubbles: true})); })()")
-    await p.caption("The year slider replays links and land over time.")
+    await p.click('input[name="graph-dim"][value="2d"]')
+    await set_year(p, 2023)
+    await p.caption("Replay links and land year by year.")
     await p.click("#year-play")
-    await asyncio.sleep(3.5)  # 2023 to 2026 at 0.9 s per year (app timing, not scaled)
+    await asyncio.sleep(2.8)  # 2023 to 2026 at 0.9 s per year (app timing, not scaled)
     await p.click("#all-years")
-    await wait(0.6)
 
 
 async def scene_money(p: Page) -> None:
-    await p.caption(None)
-    await p.click('[data-view="money"]')
-    await p.caption("$581M in federal conservation awards, FY2015 to FY2026: "
-                    "agency to program to recipient. Prime awards only.")
-    await wait(5.5)
-    await p.click("#sankey-np")
-    await p.caption("Filtered to nonprofits.")
-    await wait(4.0)
-    await p.click("#sankey-np")
+    """Money tab opens on the selected organization, then a visible click resets it to every recipient."""
+    await p.click('[data-view="money"]', ms=500)
+    await p.caption("Its federal money for work in Maine: agency, program, organization.")
+    await wait(2.0)
+    await p.click("#details [data-action=back]", ms=600)
+    await p.caption("Back to the summary: all federal conservation money in Maine.")
+    await wait(2.4)
 
 
 async def scene_data_sharing(p: Page) -> None:
     await p.caption(None)
     await p.click('[data-view="network"]')
     await p.key("Escape", 27)
-    await wait(0.8)
+    await p.caption("Data sharing: land conserved since 2022 that the national inventory likely lacks.")
     await p.js("""(() => {
       const h = [...document.querySelectorAll('#summary h3')].find(h => h.textContent.trim() === 'Data sharing');
       h.scrollIntoView({behavior: 'smooth', block: 'start'});
     })()""")
-    await p.caption("Data sharing: the national inventory (PAD-US) uses Maine's 2021 snapshot of its conserved lands.")
-    await wait(3.5)
     await p.click("#summary [data-action=recent]")
-    await p.caption("About 498 parcels (174,500 acres) conserved since 2022 are likely missing from it, "
-                    "outlined on the map.")
-    await wait(6.0)
+    await p.caption("About 498 parcels, outlined on the map.")
+    await wait(2.5)
     await p.click("#summary [data-action=recent]")
 
 
-async def scene_table(p: Page) -> None:
-    await p.caption(None)
-    await p.click('[data-view="table"]')
-    await p.caption("Every organization and link as a sortable, keyboard-navigable table with CSV download.")
-    await p.click("#table-filter")
-    await p.type("land trust")
-    await wait(4.0)
+async def scene_3d(p: Page) -> None:
+    """3D view: the network turning slowly, then one organization's money links animated."""
+    # Typing waits on 3D frames, so the organization is picked in 2D (in the full demo, the search scene).
+    if await p.js("location.hash.includes('org=')") is False:
+        await p.click("#search-input")
+        await p.type("maine coast heritage")
+        await wait(0.4)
+        await p.key("Enter", 13)
+    await p.click('input[name="graph-dim"][value="3d"]', ms=500)
+    await p.caption("In 3D, its funding flows along the links.")
+    for _ in range(40):  # wait for the 3D code to load and fly to the organization
+        if await p.js("document.body.dataset.graph3dReady || ''") == "1":
+            break
+        await asyncio.sleep(0.25)
+    await asyncio.sleep(0.3)
+    await orbit(p, seconds=5.0, degrees=55)
+    # Live 3D drawing slows real-time capture; the next scene leaves this view, so stop drawing now.
+    await p.js("window.__cnm3d.pauseAnimation()")
 
 
-async def scene_about(p: Page) -> None:
-    await p.caption(None)
-    await p.click("#about-open")
-    await p.caption("Sources, as-of dates and known gaps. "
-                    "Name matching is 97 to 99 percent precise on checked samples.")
-    await wait(3.0)
-    await p.js(f"{SCROLLER}('#about-body').scrollBy({{top: 500, behavior: 'smooth'}})")
-    await wait(3.0)
-    await p.click("#about-dialog form button")
-    await p.caption(None)
-    await p.click('[data-view="network"]')
-    await wait(0.8)
+# Per frame during the close-up: orbit the camera one step, let the page draw, report draw ticks.
+ORBIT_STEP_JS = """(async (rad, f) => {
+  const fg = window.__cnm3d, c = fg.controls(), t = c.target, cam = fg.cameraPosition();
+  const dx = (cam.x - t.x) * f, dy = (cam.y - t.y) * f, dz = (cam.z - t.z) * f;
+  const cs = Math.cos(rad), sn = Math.sin(rad);
+  fg.cameraPosition({x: t.x + dx * cs - dz * sn, y: t.y + dy, z: t.z + dx * sn + dz * cs}, {x: t.x, y: t.y, z: t.z}, 0);
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const n = window.__ticks || 0; window.__ticks = 0; return n;
+})"""
+
+
+async def orbit(p: Page, seconds: float, degrees: float, zoom: float = 1.0, crop: bool = False) -> None:
+    """Frame-locked 3D orbit: each video frame is one camera step and one screenshot.
+
+    Real-time screencast captures 3D at only about 6 frames per second, so this stretch is built
+    frame by frame instead. Particles move a fixed step per drawn frame, so their speed is scaled
+    to the number of frames the page draws between screenshots.
+    """
+    box = await p.js("(() => { const r = document.querySelector('#graph3d').getBoundingClientRect();"
+                     " return [r.left, r.top, r.width, r.height]; })()")
+    left, top, _, height = (float(v) for v in box)
+    clip_h = height
+    clip_w = clip_h * 16 / 9
+    clip = {"x": max(0.0, left - 8), "y": top + BAND, "width": clip_w, "height": clip_h,
+            "scale": 1920 / clip_w / SCALE}  # optional close-up of the network pane, scaled to full HD
+    await p.js("(() => { const tick = () => { window.__ticks = (window.__ticks || 0) + 1;"
+               " requestAnimationFrame(tick); };"
+               " if (!window.__tickOn) { window.__tickOn = 1; requestAnimationFrame(tick); }"
+               " window.__baseSpeed = window.__baseSpeed || window.__cnm3d.linkDirectionalParticleSpeed(); })()")
+    frames = round(seconds * FPS)
+    step = degrees / frames * 3.14159265 / 180
+    dolly = zoom ** (1 / frames)  # camera distance shrinks to `zoom` of its start over the close-up
+    p.rec.lock(p.now_ts())
+    ticks_seen: list[int] = []
+    for i in range(frames):
+        ticks = int(await p.js(f"{ORBIT_STEP_JS}({step}, {dolly})"))
+        if i:
+            ticks_seen.append(ticks)
+        if i == 8:  # at real speed the page draws 2 frames per video frame (60 vs 30 per second)
+            k = 2 / max(2, sorted(ticks_seen)[len(ticks_seen) // 2])
+            await p.js(f"window.__cnm3d.linkDirectionalParticleSpeed(l => {{"
+                       f" const b = window.__baseSpeed; return (typeof b === 'function' ? b(l) : b) * {k}; }})")
+        params: dict[str, Any] = {"format": "jpeg", "quality": 90, "captureBeyondViewport": False}
+        if crop:
+            params["clip"] = clip
+        shot = await p.send("Page.captureScreenshot", params)
+        p.rec.push(base64.b64decode(shot["data"]))
+    await p.js("window.__cnm3d.linkDirectionalParticleSpeed(window.__baseSpeed)")
+    p.rec.unlock(p.now_ts())
+    print(f"orbit: {frames} frames, median draw ticks per frame {sorted(ticks_seen)[len(ticks_seen) // 2]}")
 
 
 async def scene_end(p: Page) -> None:
     await p.caption(None)
     await p.outer("__band.card('Conservation Network Map: Maine', 'Al Hotimski')")
-    await wait(3.5)
+    await wait(2.5)
 
 
 SCENES: list[Callable[[Page], Awaitable[None]]] = [
-    scene_overview, scene_search, scene_ego, scene_years, scene_money,
-    scene_data_sharing, scene_table, scene_about, scene_end,
+    scene_overview, scene_search, scene_3d, scene_money, scene_end,
 ]
+# Not in the default cut; record with --only years or --only data_sharing.
+EXTRA_SCENES: list[Callable[[Page], Awaitable[None]]] = [scene_years, scene_data_sharing]
 
 
-async def run(ws_url: str, base: str, out: Path, test: bool) -> None:
+async def run(ws_url: str, base: str, out: Path, scenes: list[Callable[[Page], Awaitable[None]]]) -> None:
     rec = Recorder(out)
     async with websockets.connect(ws_url, max_size=64 * 2**20) as ws:
         page = Page(ws, rec)
@@ -450,11 +483,21 @@ async def run(ws_url: str, base: str, out: Path, test: bool) -> None:
         await page.js(OVERLAY_JS)
         await page.js(f"__demo.cursorStyle({json.dumps(CURSOR)})")
         await page.js("window.__cnm && window.__cnm.sigma.refresh()")
+        if scene_3d in scenes:
+            # Load and lay out the 3D view once off camera, so switching to it on camera is instant.
+            await page.js("document.querySelector('input[name=\"graph-dim\"][value=\"3d\"]').click()")
+            for _ in range(60):
+                if await page.js("document.body.dataset.graph3dReady || ''") == "1":
+                    break
+                await asyncio.sleep(0.25)
+            await asyncio.sleep(2.0)
+            await page.js("document.querySelector('input[name=\"graph-dim\"][value=\"2d\"]').click()")
         await asyncio.sleep(1.5)
         await page.send("Page.startScreencast", {"format": "jpeg", "quality": 88,
-                                                 "maxWidth": 1920, "maxHeight": 1080})
+                                                 "maxWidth": 1920, "maxHeight": 1080,
+                                                 "everyNthFrame": 2})  # 3D draws at 60 fps; the video is 30
         await asyncio.sleep(1.0)
-        for i, scene in enumerate(SCENES[:2] if test else SCENES):
+        for i, scene in enumerate(scenes):
             print(f"scene {i + 1}: {scene.__name__}")
             await scene(page)
         end = time.time() + (page.clock_offset or 0.0)
@@ -490,6 +533,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--test", action="store_true", help="record only the first two scenes")
+    ap.add_argument("--only", nargs="+", metavar="SCENE",
+                    help="record only these scenes, by name without the scene_ prefix (e.g. --only 3d)")
     ap.add_argument("--gl", default="metal", choices=["metal", "swiftshader"],
                     help="WebGL backend: metal uses the GPU (smooth); swiftshader is CPU-only (slow)")
     ap.add_argument("--pace", type=float, default=PACE,
@@ -519,7 +564,11 @@ def main() -> None:
                 time.sleep(0.2)
         if page_info is None:
             raise SystemExit("Chrome did not start")
-        asyncio.run(run(page_info["webSocketDebuggerUrl"], base, args.out, args.test))
+        scenes = SCENES[:2] if args.test else SCENES
+        if args.only:
+            by_name = {f.__name__.removeprefix("scene_"): f for f in [*SCENES, *EXTRA_SCENES]}
+            scenes = [by_name[n] for n in args.only]
+        asyncio.run(run(page_info["webSocketDebuggerUrl"], base, args.out, scenes))
     finally:
         chrome.terminate()
         httpd.shutdown()

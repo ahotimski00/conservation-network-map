@@ -46,5 +46,6 @@ Polish the web app's look: 3D network view first (done 2026-12-15), then visual 
 - Maine Conserved Lands reuse terms before making the repo public.
 - Review "owner review pending" aliases and `review/er_labels.csv`.
 - Verify `presenting/findings-to-verify.md`; set Google Form IDs in `web/public/config.json`.
-- 3D is not yet on the portfolio page or in the demo video.
-- Portfolio home card and demo video caption say 476 organizations and public bodies; now 473.
+- Demo video (`scripts/demo_video.py`, 2026-12-16): 22 s, five scenes (overview, 2D select, 3D orbit,
+  money tab focus then reset, end card). The 3D orbit is recorded frame by frame (`orbit`), because
+  real-time capture of the live 3D view only reaches about 6 frames per second. Output in `presenting/`.
