@@ -49,3 +49,23 @@ Polish the web app's look: 3D network view first (done 2026-12-15), then visual 
 - Demo video (`scripts/demo_video.py`, 2026-12-16): 22 s, five scenes (overview, 2D select, 3D orbit,
   money tab focus then reset, end card). The 3D orbit is recorded frame by frame (`orbit`), because
   real-time capture of the live 3D view only reaches about 6 frames per second. Output in `presenting/`.
+
+## Store, MCP server, evals, map overlay (2026-12-16, uncommitted)
+Phase 1 plan kept locally, not committed. Done:
+- `cnm rebuild`: whole pipeline offline from `data/raw/` (`CNM_OFFLINE=1`, cache miss stops the run), about
+  3 min, then `cnm db`. `scripts/compare_build_to_git.py` diffs a rebuild against HEAD. Fixed four sources of
+  nondeterminism (filing choice, name-only display names, band order, uncertain-match order).
+- DuckDB store `data/processed/cnm.duckdb` (`src/cnm/db.py`), spatial extension in `.duckdb_extensions/`.
+  `tests/test_db.py` pins counts (485 / 3,969 / 1,264 / 10,451) and checks README figures.
+- MCP server `src/cnm/agent/` (8 read-only tools, call log `logs/tool_calls.jsonl`), README section on
+  Claude Desktop and Claude Code. `tests/test_agent_tools.py`, `tests/test_agent_stdio.py`.
+- Evals `evals/`: 15 questions, `ground_truth.py`, oracle tests (14 pass), `run_agent_eval.py`
+  (`next` by hand, `headless` needs the `claude` CLI, `score`). **No agent round run yet.**
+- `cnm export-bq` + `sql/bigquery/`: not run against a live sandbox.
+- Map: `web/src/mapDeck.ts` deck.gl overlay (holder dots at land centroids, money arcs), "Money arcs" box in
+  the map legend, `arcs=1` in the URL. Node export adds `ax`/`ay`.
+- Docs: `customer_brief.md` (placeholders for consortium, date, targets), `architecture.md`,
+  `delivery_report.md` (template).
+- Data changes to review: Merryspring now uses its TY2025 990; README PAD-US-missing figure corrected to 13
+  holders, about 12,300 acres.
+Next: run one eval round, set Google Form IDs, decide how to host the live demo, commit.
