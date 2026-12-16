@@ -157,9 +157,8 @@ def suggestions_import(csv_path: str) -> None:
     typer.echo(f"{df.height} approved suggestions in {suggestions.APPROVED_PATH}")
 
 
-@app.command()
-def all() -> None:  # noqa: A001 - command name
-    """Run every step: fetch all sources, parse, resolve (twice), evaluate, build."""
+def _run_all() -> None:
+    from cnm import db
     from cnm.config import settings
     from cnm.er import evaluate as ev
     from cnm.er import pipeline
@@ -181,10 +180,47 @@ def all() -> None:  # noqa: A001 - command name
     pipeline.run()  # finds in-region EINs linked from other sources
     irs_pipeline.fetch()  # ...and fetches their filings
     irs_pipeline.parse_all()
-    resolver_df = pipeline.run()
+    pipeline.run()
     ev.report(pipeline.build_resolver().index)
     typer.echo(export.write(gb.build()))
-    _ = resolver_df
+    typer.echo(db.build())
+
+
+@app.command()
+def all() -> None:  # noqa: A001 - command name
+    """Run every step: fetch all sources, parse, resolve (twice), evaluate, build, then the DuckDB store."""
+    _run_all()
+
+
+@app.command()
+def rebuild() -> None:
+    """Rebuild everything from the cached raw downloads only; any cache miss is an error, never a download."""
+    import os
+    import time
+
+    from cnm.http import OFFLINE_ENV
+
+    os.environ[OFFLINE_ENV] = "1"
+    t0 = time.monotonic()
+    _run_all()
+    typer.echo(f"rebuilt offline in {time.monotonic() - t0:.0f} s")
+
+
+@app.command("db")
+def db_cmd() -> None:
+    """Load the processed Parquet, parcels and metadata into data/processed/cnm.duckdb."""
+    from cnm import db
+
+    typer.echo(db.build())
+
+
+@app.command("export-bq")
+def export_bq() -> None:
+    """Write the DuckDB tables as Parquet (geometry as WKT) for loading into the BigQuery sandbox; see sql/bigquery/."""
+    from cnm import db
+
+    counts = db.export_bq()
+    typer.echo(f"{counts}\nfiles in {db.BQ_DIR}; load them with sql/bigquery/README.md")
 
 
 @app.command("parse-irs")

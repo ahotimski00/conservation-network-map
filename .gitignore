@@ -24,3 +24,11 @@ presenting/
 
 # Full-resolution footprints (19 MB); rebuild with `cnm build`
 data/processed/footprints.parquet
+
+# DuckDB store (rebuild with `cnm rebuild` or `cnm db`) and its extensions
+data/processed/cnm.duckdb
+data/processed/cnm.duckdb.wal
+.duckdb_extensions/
+
+# MCP tool-call logs and local eval runs
+logs/

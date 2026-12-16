@@ -1,0 +1,26 @@
+# Known gaps in the data, in plain words. Read by `cnm db` (the `known_gaps` table),
+# the MCP server's about_data tool and the web app's About panel. Keep each line short.
+- key: unrecorded_partnerships
+  text: Most partnerships are never recorded in a filing or dataset. An organization with no link here has no public record of one, which is not the same as having no partners.
+- key: form_990n
+  text: Organizations that file the 990-N postcard (gross receipts normally $50,000 or less) report no finances, so their size is unknown.
+- key: form_990ez
+  text: 990-EZ filers do not itemize grants, so grants they make are missing.
+- key: schedule_i_threshold
+  text: Schedule I lists only grants over $5,000 made by full 990 filers.
+- key: irs_lag
+  text: The newest complete IRS tax year is 2024; tax year 2025 returns are still arriving.
+- key: padus_vintage
+  text: PAD-US 4.1 was published in March 2025 and carries a 2021 snapshot of Maine Conserved Lands; Maine Conserved Lands itself is current.
+- key: withheld_easements
+  text: Easements withheld as sensitive or never reported are not mapped; acreage means publicly mapped acreage.
+- key: subaward_reporting
+  text: Federal money passed through the state reaches nonprofits in this data only when a subaward was reported, and subaward reporting is incomplete.
+- key: municipal_holders
+  text: Towns are anonymized in the state parcel layer, so municipalities are not nodes.
+- key: out_of_scope
+  text: Universities and for-profit firms are out of scope.
+- key: no_people
+  text: The data holds organizations and public bodies only. It contains no board members, staff or other individuals, even where public filings list them.
+- key: no_functional_expenses
+  text: Budgets are total revenue, expenses and assets from the latest filing; spending by program (for example stewardship) is not parsed.
