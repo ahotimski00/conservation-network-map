@@ -85,7 +85,7 @@ def _name_only_names() -> dict[str, str]:
         pl.col("source").is_in(["mcl", "padus", "mltn", "ltac"]) & (pl.col("band") == "reject") & ~pl.col("person_like")
     )
     out: dict[str, str] = {}
-    for raw in m["raw"].unique().to_list():
+    for raw in sorted(m["raw"].unique().to_list()):  # sorted: the same spelling wins on every run
         out.setdefault("org:" + _slug(raw), raw)
     return out
 
@@ -388,7 +388,13 @@ def _nodes(e: pl.DataFrame, mcl: gpd.GeoDataFrame, b: pl.DataFrame, bodies: pl.D
     org_ids |= {c for c in core}
     all_ids = org_ids | non_org
 
-    filings = pl.read_parquet(irs_pipeline.FILINGS_PATH).sort("tax_year", descending=True, nulls_last=True)
+    # Latest filing per EIN: newest tax year; within it the earliest period end (a second return in the
+    # same tax year is usually a short period after a fiscal-year change), then the latest-processed return.
+    # Fully ordered so a rebuild always picks the same filing.
+    filings = pl.read_parquet(irs_pipeline.FILINGS_PATH).sort(
+        ["tax_year", "tax_period_end", "object_id"], descending=[True, False, True], nulls_last=True,
+        maintain_order=True,
+    )
     latest = {f"ein:{r['ein']}": r for r in filings.unique(subset="ein", keep="first").iter_rows(named=True)}
     ltac = pl.read_parquet(directories.LTAC_PATH)
     mm = _mention_map()

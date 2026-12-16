@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import threading
 import time
 from dataclasses import dataclass
@@ -23,6 +24,22 @@ from cnm.config import RAW
 
 USER_AGENT = "conservation-network-map/0.1 (public-data research)"
 _TIMEOUT = httpx.Timeout(120.0, connect=30.0)
+OFFLINE_ENV = "CNM_OFFLINE"
+
+
+class CacheMiss(RuntimeError):
+    """Raised in offline mode when a request is not in the cache."""
+
+
+def offline() -> bool:
+    """True when $CNM_OFFLINE is set: every request must come from data/raw/."""
+    return os.environ.get(OFFLINE_ENV, "") not in ("", "0", "false")
+
+
+def require_online(what: str) -> None:
+    """Raise CacheMiss naming `what` when running offline."""
+    if offline():
+        raise CacheMiss(f"offline mode ({OFFLINE_ENV}=1) and not cached: {what}")
 
 
 @dataclass(frozen=True)
@@ -82,9 +99,10 @@ class Fetcher:
         key = name or self._key(method, url, params, json_body)
         path = self.dir / f"{key}{suffix}"
         meta_path = path.with_suffix(path.suffix + ".json")
-        if path.exists() and meta_path.exists() and not refresh:
+        if path.exists() and meta_path.exists() and (not refresh or offline()):  # offline serves even refresh=True
             meta = json.loads(meta_path.read_text())
             return Cached(path.read_bytes(), path, meta["retrieved_at"], True)
+        require_online(f"{method} {url} -> {path}")
         last_exc: Exception | None = None
         for attempt in range(4):
             self.limiter.wait(url)

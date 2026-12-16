@@ -19,6 +19,8 @@ from pathlib import Path
 import httpx
 import polars as pl
 
+from cnm.http import require_online
+
 LOCAL_HEADER = struct.Struct("<IHHHHHIIIHH")
 LOCAL_SIG = 0x04034B50
 DEFLATE64 = 9  # some IRS archives are written with Deflate64 ("enhanced deflate")
@@ -100,6 +102,7 @@ def cached_directory(url: str, client: httpx.Client, cache_dir: Path) -> pl.Data
     path = cache_dir / (url.rstrip("/").split("/")[-1] + ".parquet")
     if path.exists():
         return pl.read_parquet(path)
+    require_online(f"zip central directory {url}")
     entries = read_directory(url, client)
     df = pl.DataFrame(
         {

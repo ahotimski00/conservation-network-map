@@ -19,7 +19,7 @@ import httpx
 import polars as pl
 
 from cnm.config import INTERIM, RAW
-from cnm.http import USER_AGENT, Fetcher
+from cnm.http import USER_AGENT, Fetcher, offline
 from cnm.sources.rangezip import Entry, cached_directory, read_member
 
 BASE = "https://apps.irs.gov/pub/epostcard/990/xml"
@@ -145,7 +145,9 @@ def fetch_filings(filings: pl.DataFrame, workers: int = 6) -> pl.DataFrame:
         ~pl.col("object_id").map_elements(lambda o: (XML_DIR / f"{o}.xml").exists(), return_dtype=pl.Boolean)
     )
     client = _client()
-    if todo.height:
+    if todo.height and offline():
+        print(f"offline: {todo.height} filings not in the cache were skipped")
+    elif todo.height:
         zips = zip_urls()
         located = _locate(todo, zips, client)
         missing = todo.height - located.height

@@ -195,7 +195,7 @@ def _write_uncertain(df: pl.DataFrame) -> None:
             pl.col("score").first(),
             pl.col("candidates").first(),
         )
-        .sort("mentions", descending=True)
+        .sort(["mentions", "raw"], descending=[True, False])  # stable order between runs
     )
     out = []
     for r in review.iter_rows(named=True):

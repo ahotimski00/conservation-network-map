@@ -97,7 +97,7 @@ def labeled_metrics() -> dict[str, Any] | None:
     )
     overall = lab.group_by("band").agg(n=pl.len(), correct=(pl.col("label") == "correct").sum()).with_columns(
         precision=(pl.col("correct") / pl.col("n")).round(3)
-    )
+    ).sort("band")
     return {"by_band_source": by.to_dicts(), "by_band": overall.to_dicts(), "n": lab.height}
 
 
