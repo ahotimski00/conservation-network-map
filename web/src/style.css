@@ -231,7 +231,7 @@ details.edge-group summary { cursor: pointer; padding: 3px 0; }
 .view-money .pane { height: 100%; min-height: 640px; }
 .sankey { flex: 1; min-height: 560px; position: relative; }
 .sankey svg { width: 100%; height: 100%; display: block; }
-.sankey text { fill: var(--ink); font-size: 11.5px; }
+.sankey text { fill: var(--ink); font-size: 11.5px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 .sankey .link { fill: none; stroke: var(--ink-2); stroke-opacity: 0.18; }
 .sankey .link:hover, .sankey .link.hi { stroke-opacity: 0.5; }
 .sankey .node rect { shape-rendering: crispEdges; }
@@ -267,6 +267,7 @@ dialog form[method="dialog"] { padding: 10px 22px 18px; text-align: right; }
 .maplibregl-ctrl-group button span { filter: var(--ctrl-filter, none); }
 .maplibregl-ctrl-group .map-home { color: var(--ink); display: grid; place-items: center; }
 :root[data-theme="dark"] { --ctrl-filter: invert(1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ctrl-filter: invert(1); } }
 .maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--surface) 80%, transparent) !important; color: var(--ink-2); font-size: 11px; }
 .maplibregl-ctrl-attrib a { color: var(--ink-2); }
 /* Map popups follow the theme. MapLibre's own sheet loads later and sets a white box, so these

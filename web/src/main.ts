@@ -4,7 +4,7 @@ import { initAbout, initSuggest } from "./dialogs";
 import { initDimToggle, initLabelToggle, initSearch, initSizeToggle, initTimebar, initViews } from "./controls";
 import { bindLegend, initGraph, legendHTML, resizeGraph, retheme as rethemeGraph } from "./graph";
 import { bindMapLegend, initMap, legendHTML as mapLegend, resizeMap, retheme as rethemeMap, setRelief } from "./map";
-import { initSankey } from "./sankey";
+import { initSankey, retheme as rethemeSankey } from "./sankey";
 import { initSidebar, partnersOf } from "./sidebar";
 import { readHash, state, subscribe, update } from "./state";
 import { initTable } from "./table";
@@ -32,10 +32,12 @@ function initTheme(): void {
     }
     rethemeGraph();
     rethemeMap();
+    rethemeSankey();
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     rethemeGraph();
     rethemeMap();
+    rethemeSankey();
   });
 }
 

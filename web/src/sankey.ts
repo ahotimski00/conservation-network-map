@@ -29,6 +29,11 @@ export async function initSankey(nodes: NodeRec[], edges: EdgeRec[]): Promise<vo
   if (state.view === "money") draw();
 }
 
+/** Redraw with the current theme's colors (node fills are read from CSS when drawn). */
+export function retheme(): void {
+  if (state.view === "money") draw();
+}
+
 function inWindow(y: number | null): boolean {
   const w = yearWindow();
   if (!w || y === null) return true;
@@ -250,8 +255,5 @@ function draw(): void {
     .attr("y", (d) => ((d.y0 ?? 0) + (d.y1 ?? 0)) / 2)
     .attr("dy", "0.35em")
     .attr("text-anchor", (d) => (d.col === 3 ? "end" : "start"))
-    .attr("paint-order", "stroke")
-    .attr("stroke", cssVar("--surface"))
-    .attr("stroke-width", 3)
     .text((d) => `${d.label.length > 42 ? d.label.slice(0, 40) + "…" : d.label}  ${money(d.value ?? 0)}`);
 }

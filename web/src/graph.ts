@@ -131,10 +131,11 @@ export function initGraph(container: HTMLElement, nodes: NodeRec[], edges: EdgeR
     styles: {
       // Layer on top of sigma's defaults (x, y, size, color, label bindings and hover states).
       nodes: [DEFAULT_STYLES.nodes, {
-        labelColor: palette.ink,
+        // Functions, so a theme switch (retheme reads a new palette, then refreshes) recolors them.
+        labelColor: () => palette.ink!,
         labelFont: "system-ui, -apple-system, Segoe UI, sans-serif",
         labelSize: 12,
-        backdropColor: palette.surface,
+        backdropColor: () => palette.surface!,
         backdropShadowColor: "rgba(0,0,0,0.25)",
         labelBackgroundColor: "rgba(0,0,0,0)",
       }],
