@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Conservation Network Map: Maine</title>
+    <meta name="description" content="Who Maine's conservation organizations are, where they work, and how they connect to each other and to public agencies, built only from public data." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='9' cy='10' r='5' fill='%232a78d6'/%3E%3Ccircle cx='23' cy='9' r='4' fill='%23eb6834'/%3E%3Ccircle cx='17' cy='23' r='6' fill='%231baf7a'/%3E%3Cpath d='M9 10L23 9M9 10l8 13M23 9l-6 14' stroke='%2352514e' stroke-width='1.5'/%3E%3C/svg%3E" />
+    <script type="module" crossorigin src="./assets/index-CZAYc6UP.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CQRXAMAq.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#table-view" data-view-link="table">Skip to the data table</a>
+    <header class="topbar">
+      <div class="brand">
+        <h1>Conservation Network <span class="brand-region">Maine</span></h1>
+        <p class="brand-sub" id="brand-sub">Loading public records…</p>
+      </div>
+      <div class="search" role="search">
+        <label for="search-input" class="visually-hidden">Find an organization</label>
+        <input id="search-input" type="search" placeholder="Find an organization  ( / )" autocomplete="off"
+          role="combobox" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list" />
+        <ul id="search-list" role="listbox" hidden></ul>
+      </div>
+      <nav class="views" aria-label="Views">
+        <button type="button" data-view="network" aria-pressed="true">Network + map</button>
+        <button type="button" data-view="money" aria-pressed="false">Federal money</button>
+        <button type="button" data-view="table" aria-pressed="false">Table</button>
+      </nav>
+      <div class="actions">
+        <button type="button" id="suggest-open" class="ghost">Suggest a connection</button>
+        <button type="button" id="about-open" class="ghost">About the data</button>
+        <button type="button" id="theme-toggle" class="icon" aria-label="Switch color theme" title="Switch color theme">◐</button>
+      </div>
+    </header>
+
+    <section class="timebar" aria-label="Year filter">
+      <label class="check"><input type="checkbox" id="all-years" checked /> All years</label>
+      <button type="button" id="year-play" class="icon" aria-label="Play years" title="Play years" disabled>▶</button>
+      <label for="year-range" class="visually-hidden">Through year</label>
+      <input type="range" id="year-range" min="1990" max="2026" step="1" value="2026" disabled />
+      <output id="year-label" for="year-range">All years</output>
+      <label class="check"><input type="checkbox" id="single-year" disabled /> Only this year</label>
+      <span class="timebar-note" id="timebar-note">Undated records (directory listings, dataset links, parcels without an acquisition year) always show.</span>
+    </section>
+
+    <main id="main">
+      <section id="network-view" class="view view-network" aria-label="Network and map">
+        <div class="pane pane-graph">
+          <div class="pane-head">
+            <h2>Network</h2>
+            <div class="seg" role="radiogroup" aria-label="Node size">
+              <span class="seg-label">Size</span>
+              <label><input type="radio" name="size-mode" value="budget" checked /> Budget</label>
+              <label><input type="radio" name="size-mode" value="network" /> $ in network</label>
+            </div>
+            <div class="seg" role="radiogroup" aria-label="Network view">
+              <label><input type="radio" name="graph-dim" value="2d" checked /> 2D</label>
+              <label><input type="radio" name="graph-dim" value="3d" /> 3D</label>
+            </div>
+            <label class="check small"><input type="checkbox" id="labels-toggle" /> Show names</label>
+          </div>
+          <div id="graph" class="graph" role="img" aria-label="Network graph of organizations and their recorded links. Use search or the table view for keyboard access."></div>
+          <div id="graph3d" class="graph graph3d" hidden role="img" aria-label="3D network graph. Drag to orbit, scroll to zoom, click an organization to fly to it. Use search or the table view for keyboard access."></div>
+          <div class="legend" id="graph-legend"></div>
+          <div class="graph-tools">
+            <button type="button" id="zoom-in" class="icon" aria-label="Zoom in">+</button>
+            <button type="button" id="zoom-out" class="icon" aria-label="Zoom out">−</button>
+            <button type="button" id="zoom-reset" class="icon" aria-label="Reset view">⤢</button>
+          </div>
+          <div id="graph-tip" class="tip" hidden></div>
+        </div>
+        <div class="pane pane-map">
+          <div class="pane-head">
+            <h2>Where they work</h2>
+            <label class="check small"><input type="checkbox" id="relief-toggle" checked /> Relief basemap</label>
+          </div>
+          <div id="map" class="map" role="region" aria-label="Map of conserved parcels held by organizations in the network"></div>
+          <div class="legend" id="map-legend"></div>
+        </div>
+      </section>
+
+      <section id="money-view" class="view view-money" aria-label="Federal money flows" hidden>
+        <div class="pane">
+          <div class="pane-head">
+            <h2>Federal money: agency → program → recipient → place of performance</h2>
+            <span class="sankey-focus" id="sankey-focus" hidden></span>
+            <label class="check small"><input type="checkbox" id="sankey-np" /> Nonprofits only</label>
+            <label class="check small"><input type="checkbox" id="sankey-other" checked /> Group small recipients</label>
+          </div>
+          <p class="pane-note" id="sankey-note"></p>
+          <div id="sankey" class="sankey"></div>
+          <div id="sankey-tip" class="tip" hidden></div>
+        </div>
+      </section>
+
+      <section id="table-view" class="view view-table" aria-label="Data tables" hidden tabindex="-1">
+        <div class="pane">
+          <div class="pane-head">
+            <h2>Organizations and connections</h2>
+            <div class="table-tools">
+              <label for="table-filter" class="visually-hidden">Filter rows</label>
+              <input id="table-filter" type="search" placeholder="Filter rows" />
+              <div class="seg" role="radiogroup" aria-label="Table">
+                <label><input type="radio" name="table-kind" value="nodes" checked /> Organizations</label>
+                <label><input type="radio" name="table-kind" value="edges" /> Connections</label>
+              </div>
+              <button type="button" id="table-csv" class="ghost">Download CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="table-wrap"></div>
+        </div>
+      </section>
+
+      <aside class="sidebar" id="sidebar" aria-label="Details">
+        <div id="details" hidden></div>
+        <div id="summary"></div>
+      </aside>
+    </main>
+
+    <div class="visually-hidden" aria-live="polite" id="announce"></div>
+
+    <dialog id="about-dialog" aria-labelledby="about-title">
+      <div class="dialog-body" id="about-body"></div>
+      <form method="dialog"><button class="primary">Close</button></form>
+    </dialog>
+
+    <dialog id="suggest-dialog" aria-labelledby="suggest-title">
+      <form id="suggest-form" class="dialog-body">
+        <h2 id="suggest-title">Suggest a missing connection</h2>
+        <p class="muted">Suggestions are reviewed by hand before anything appears on the map. Please name organizations only, not individual people.</p>
+        <label>First organization <input name="org_a" list="org-names" required maxlength="160" /></label>
+        <label>Second organization <input name="org_b" list="org-names" required maxlength="160" /></label>
+        <label>Kind of connection
+          <select name="kind" required>
+            <option value="">Choose one</option>
+            <option>Co-held or co-managed land</option>
+            <option>Grant or funding</option>
+            <option>Joint project or partnership</option>
+            <option>Shared data or mapping</option>
+            <option>Coalition or network membership</option>
+            <option>Merged or renamed organization</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label>Public source (link) <input name="source_url" type="url" placeholder="https://" maxlength="500" /></label>
+        <label>Note <textarea name="note" rows="3" maxlength="600" placeholder="What is the connection, and roughly when?"></textarea></label>
+        <datalist id="org-names"></datalist>
+        <div class="dialog-actions">
+          <button type="submit" class="primary">Send suggestion</button>
+          <button type="button" class="ghost" id="suggest-cancel">Cancel</button>
+        </div>
+        <div id="suggest-result" role="status"></div>
+      </form>
+    </dialog>
+
+  </body>
+</html>

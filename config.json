@@ -1,0 +1,12 @@
+{
+  "suggest": {
+    "formAction": "",
+    "fields": {
+      "org_a": "entry.0000000001",
+      "org_b": "entry.0000000002",
+      "kind": "entry.0000000003",
+      "source_url": "entry.0000000004",
+      "note": "entry.0000000005"
+    }
+  }
+}
