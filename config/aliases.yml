@@ -57,3 +57,11 @@ Friends of Seguin Island: ein:010420547
 None: drop
 Pending: drop
 Unknown: drop
+
+# Wrong state (2026-12-17, scripts/verify_flagged_matches.py): each grant went to a Maine recipient, but the
+# name matched an out-of-state IRS record and no Maine record fits. Dropped rather than guessed.
+RICHMOND HIGH SCHOOL: drop                          # grant to Richmond, ME; matched a booster group in Richmond, MI
+REGION 2: drop                                      # grant to Houlton, ME; matched an aeronautics institute region in FL
+Woodlawn: drop                                      # grant to Ellsworth, ME; matched a Ruritan club in Woodlawn, VA
+Eastern Maine Medical Center (dba Northern Light): drop  # grant to Bangor, ME; matched a Texas trust that benefits EMMC
+"ACCESS HEALTH INC DBA LEAVITT'S MILL FREE HEALTH CENTER": drop  # grant to Bar Mills, ME; matched Access Health in MI

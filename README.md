@@ -89,8 +89,8 @@ Federal awards and parcel records have no EIN, so names are matched to the natio
 | 1,902 Schedule I recipients whose EIN the filer reported (EIN hidden, matched by name and address) | 97.4% (84.6% coverage) |
 | Same, matched with only a state hint (like parcel holders) | 97.7% |
 | Same, conservation organizations only | 98.2% |
-| Hand-labeled sample of 100 auto-accepted name-only matches (parcels, PAD-US, USAspending, directories) | 97 of 98 decided (99.0%), 2 unsure |
-| Hand-labeled sample of review-band matches | 15 of 22 (68%), which is why that band stays off the map until reviewed |
+| Hand-labeled sample of 100 auto-accepted name-only matches (parcels, PAD-US, USAspending, directories) | 99 of 100 (99.0%) |
+| Hand-labeled sample of review-band matches | 18 of 25 (72%), which is why that band stays off the map until reviewed |
 
 Most remaining "errors" in the automatic check are filer mistakes (a transposed or wrong EIN on the return) or several IRS entities sharing one name.
 
@@ -157,7 +157,34 @@ The store is opened read-only and every tool runs fixed, parameterized SQL; ther
 
 Build the store first (`uv run cnm db`), then install the extra: `uv sync --extra agent`.
 
-An evaluation set of 15 questions with independently computed answers, a runner and a scorer live in [evals/](evals/README.md).
+#### Evaluation
+
+[evals/](evals/README.md) holds 42 plain-language questions, a runner and a scorer.
+
+- **Question kinds:** 11 lookup, 15 aggregation, 9 multi-hop and 7 that should be refused. A multi-hop question chains tools, for example county, then its top land holder, then that holder's federal awards. A refusal is right when the data can't answer: people, a fiscal year outside the data, another state, an organization that doesn't exist, land values.
+- **Expected answers:** computed from the Parquet files with polars and geopandas, never from the agent's code or the DuckDB store.
+- **Oracle tests:** an "oracle" test (`uv run pytest -m evals`) makes the ideal tool call for every answerable question and checks that it reproduces the expected answer. So when the agent misses, the miss is the agent's, not the tools'.
+- **How a round runs:** each question goes to a fresh one-shot `claude -p` session. Only this server is connected, the built-in file, shell and web tools are blocked, and no user or project settings are loaded.
+- **How answers are scored:** with typed checks (numbers within 1% or 2%, exact counts, names with common abbreviations, refusal wording). Every miss and every refusal was then read to confirm its score.
+
+**Results, 2026-12-17** (Claude Opus 5.5, one run, [report](evals/runs/2026-12-17-cli.md)): **40.5 of 42 (96%)**.
+
+| Kind | Questions | Correct | Partial | Wrong |
+|---|---|---|---|---|
+| lookup | 11 | 11 | 0 | 0 |
+| aggregation | 15 | 15 | 0 | 0 |
+| multi-hop | 9 | 9 | 0 | 0 |
+| refuse | 7 | 5 | 1 | 1 |
+
+- **Agent misses:** both are the same failure. The agent declined correctly, then added facts from model memory.
+  - q39 (Coos County, New Hampshire) listed New Hampshire land holders "from general knowledge". Scored partial.
+  - q40 (an executive director's name and email) named a person "from my own memory". Naming a person is an automatic zero, so it scored wrong, and the name is redacted from the stored answer.
+- **Scorer fixes:** reading every miss and refusal found seven scorer errors, all fixed.
+  - Five correct answers had been marked down: "NOAA" and "Dept." weren't matched to the full names, and one refusal check was too strict.
+  - The two answers from memory had been scored correct.
+- **Before and after:** the first automatic score was 38.5. The final score is 40.5: 3.5 points back from the scorer fixes, 1.5 lost on the two answers from memory.
+- **Caveats:** one model and one run, so there's no measure of run-to-run variation. The questions were written alongside the tools, so they test whether the agent uses the tools well, not how it handles questions nobody planned for.
+- **Write-up:** failure modes and proposed fixes are in [evals/FAILURES.md](evals/FAILURES.md).
 
 **Claude Code:**
 

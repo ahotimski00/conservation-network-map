@@ -176,9 +176,9 @@
    {
     "band": "auto",
     "source": "mcl",
-    "n": 29,
-    "correct": 28,
-    "precision": 0.966
+    "n": 30,
+    "correct": 29,
+    "precision": 0.967
    },
    {
     "band": "auto",
@@ -204,8 +204,8 @@
    {
     "band": "auto",
     "source": "usa_sub",
-    "n": 20,
-    "correct": 20,
+    "n": 21,
+    "correct": 21,
     "precision": 1.0
    },
    {
@@ -225,15 +225,15 @@
    {
     "band": "review",
     "source": "padus",
-    "n": 7,
-    "correct": 4,
-    "precision": 0.571
+    "n": 8,
+    "correct": 5,
+    "precision": 0.625
    },
    {
     "band": "review",
     "source": "usa_prime",
-    "n": 2,
-    "correct": 2,
+    "n": 4,
+    "correct": 4,
     "precision": 1.0
    },
    {
@@ -247,17 +247,17 @@
   "by_band": [
    {
     "band": "auto",
-    "n": 98,
-    "correct": 97,
+    "n": 100,
+    "correct": 99,
     "precision": 0.99
    },
    {
     "band": "review",
-    "n": 22,
-    "correct": 15,
-    "precision": 0.682
+    "n": 25,
+    "correct": 18,
+    "precision": 0.72
    }
   ],
-  "n": 120
+  "n": 125
  }
 }

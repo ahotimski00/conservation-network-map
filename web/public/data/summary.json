@@ -1361,7 +1361,7 @@
    "form_type": "990-N"
   }
  ],
- "generated": "2026-12-16T21:28:56+00:00",
+ "generated": "2026-12-18T00:32:04+00:00",
  "pipeline_version": "0.1.0",
  "region": {
   "state": "ME",
@@ -1369,26 +1369,26 @@
  },
  "counts": {
   "nodes_by_type": {
+   "tribal_nation": 4,
    "federal_agency": 9,
    "state_local_agency": 17,
    "funder": 47,
-   "tribal_nation": 4,
-   "dataset": 11,
+   "coalition": 1,
    "nonprofit": 396,
-   "coalition": 1
+   "dataset": 11
   },
   "evidence_by_type": {
    "federal_award": 839,
-   "grant": 1851,
    "co_held_easement": 986,
+   "grant": 1851,
+   "coalition_member": 84,
    "related_org": 79,
    "federal_subaward": 109,
-   "coalition_member": 84,
    "data_sharing": 21
   },
   "evidence_by_status": {
-   "auto_matched": 2005,
    "verified_record": 1954,
+   "auto_matched": 2005,
    "name_only": 10
   },
   "core_orgs": 287,
@@ -1640,9 +1640,9 @@
     {
      "band": "auto",
      "source": "mcl",
-     "n": 29,
-     "correct": 28,
-     "precision": 0.966
+     "n": 30,
+     "correct": 29,
+     "precision": 0.967
     },
     {
      "band": "auto",
@@ -1668,8 +1668,8 @@
     {
      "band": "auto",
      "source": "usa_sub",
-     "n": 20,
-     "correct": 20,
+     "n": 21,
+     "correct": 21,
      "precision": 1.0
     },
     {
@@ -1689,15 +1689,15 @@
     {
      "band": "review",
      "source": "padus",
-     "n": 7,
-     "correct": 4,
-     "precision": 0.571
+     "n": 8,
+     "correct": 5,
+     "precision": 0.625
     },
     {
      "band": "review",
      "source": "usa_prime",
-     "n": 2,
-     "correct": 2,
+     "n": 4,
+     "correct": 4,
      "precision": 1.0
     },
     {
@@ -1711,18 +1711,18 @@
    "by_band": [
     {
      "band": "auto",
-     "n": 98,
-     "correct": 97,
+     "n": 100,
+     "correct": 99,
      "precision": 0.99
     },
     {
      "band": "review",
-     "n": 22,
-     "correct": 15,
-     "precision": 0.682
+     "n": 25,
+     "correct": 18,
+     "precision": 0.72
     }
    ],
-   "n": 120
+   "n": 125
   }
  },
  "datasets": [
@@ -1740,6 +1740,27 @@
    "padus_records": 4404
   },
   {
+   "node_id": "dataset:tpl-parkserve",
+   "name": "TPL ParkServe",
+   "url": null,
+   "records": 0,
+   "padus_records": 336
+  },
+  {
+   "node_id": "dataset:tnc-lands",
+   "name": "TNC Lands",
+   "url": null,
+   "records": 0,
+   "padus_records": 258
+  },
+  {
+   "node_id": "dataset:usfws-cadastral",
+   "name": "USFWS Cadastral Data",
+   "url": null,
+   "records": 0,
+   "padus_records": 27
+  },
+  {
    "node_id": "dataset:usfs-lands",
    "name": "USFS Land Status",
    "url": null,
@@ -1754,20 +1775,6 @@
    "padus_records": 5
   },
   {
-   "node_id": "dataset:usfws-cadastral",
-   "name": "USFWS Cadastral Data",
-   "url": null,
-   "records": 0,
-   "padus_records": 27
-  },
-  {
-   "node_id": "dataset:tnc-secured-areas",
-   "name": "TNC Secured Areas (Northeast)",
-   "url": null,
-   "records": 0,
-   "padus_records": 4702
-  },
-  {
    "node_id": "dataset:tpl-conservation-almanac",
    "name": "TPL Conservation Almanac",
    "url": null,
@@ -1775,18 +1782,11 @@
    "padus_records": 57
   },
   {
-   "node_id": "dataset:tpl-parkserve",
-   "name": "TPL ParkServe",
+   "node_id": "dataset:tnc-secured-areas",
+   "name": "TNC Secured Areas (Northeast)",
    "url": null,
    "records": 0,
-   "padus_records": 336
-  },
-  {
-   "node_id": "dataset:tnc-lands",
-   "name": "TNC Lands",
-   "url": null,
-   "records": 0,
-   "padus_records": 258
+   "padus_records": 4702
   },
   {
    "node_id": "dataset:nrcs-easements",
@@ -1888,14 +1888,6 @@
    "parcels": 498,
    "acres": 174495,
    "by_type": {
-    "state_local_agency": {
-     "parcels": 74,
-     "acres": 34113
-    },
-    "nonprofit": {
-     "parcels": 422,
-     "acres": 140300
-    },
     "funder": {
      "parcels": 1,
      "acres": 32
@@ -1903,6 +1895,14 @@
     "tribal_nation": {
      "parcels": 1,
      "acres": 51
+    },
+    "nonprofit": {
+     "parcels": 422,
+     "acres": 140300
+    },
+    "state_local_agency": {
+     "parcels": 74,
+     "acres": 34113
     }
    },
    "top": [
@@ -1919,16 +1919,16 @@
      "acres": 7884
     },
     {
-     "node_id": "ein:237099105",
-     "name": "Maine Coast Heritage Trust",
-     "parcels": 48,
-     "acres": 3200
-    },
-    {
      "node_id": "gov:me-bpl",
      "name": "Maine Bureau of Parks and Lands",
      "parcels": 48,
      "acres": 24783
+    },
+    {
+     "node_id": "ein:237099105",
+     "name": "Maine Coast Heritage Trust",
+     "parcels": 48,
+     "acres": 3200
     },
     {
      "node_id": "ein:237303162",

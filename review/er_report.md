@@ -54,38 +54,38 @@ Accepted = score at or above the threshold and not a tie between two near-identi
 
 | Name in filing | Reported EIN | Matched EIN | Score |
 |---|---|---|---:|
-| Herring Gut Coastal Science Center | 920990272 | 920902723 | 103.5 |
 | Oceanside Conservation Trust | 455011505 | 010376587 | 103.5 |
-| Thompson Free Library | 016030840 | 016000806 | 103.5 |
-| Trout Unlimited | 521492051 | 521491987 | 103.5 |
-| MAINE FARMLAND TRUST | 134148824 | 010528014 | 103.5 |
+| Herring Gut Coastal Science Center | 920990272 | 920902723 | 103.5 |
 | MAINE COAST HERITAGE TRUST | 680256214 | 237099105 | 103.5 |
-| University of Southern Maine | 043350930 | 521538347 | 103.5 |
-| Trout Unlimited | 381612715 | 521491987 | 103.5 |
-| St Paul's Episcopal Church | 016000615 | 222528541 | 103.5 |
 | University of Maine at Farmington | 016000769 | 521538345 | 103.5 |
-| MAINE COAST HERITAGE TRUST | 237222333 | 237099105 | 103.5 |
-| Maine State Chamber of Commerce Education Foundation | 010021545 | 831165095 | 103.5 |
-| MaineHealth | 223305743 | 010238552 | 103.5 |
+| UNIVERSITY OF SOUTHERN MAINE | 016000769 | 521538347 | 103.5 |
+| Trout Unlimited | 521492051 | 521491987 | 103.5 |
+| Congolese Community of Maine | 844958154 | 454550791 | 103.5 |
+| St Paul's Episcopal Church | 016000615 | 222528541 | 103.5 |
 | University of Southern Maine | 016000769 | 521538347 | 103.5 |
+| Trout Unlimited | 381612715 | 521491987 | 103.5 |
+| University of Southern Maine | 043350930 | 521538347 | 103.5 |
+| Colby College | 010211497 | 521236524 | 103.5 |
+| Thompson Free Library | 016030840 | 016000806 | 103.5 |
 | Bates College | 042103544 | 010211781 | 103.5 |
+| MaineHealth | 223305743 | 010238552 | 103.5 |
 
 ## B. Hand-labeled check set
 
-120 labeled matches from name-only sources (`review/er_labels.csv`).
+125 labeled matches from name-only sources (`review/er_labels.csv`).
 
 | Band | Source | Labeled | Correct | Precision |
 |---|---|---:|---:|---:|
-| auto | mcl | 29 | 28 | 96.6% |
+| auto | mcl | 30 | 29 | 96.7% |
 | auto | mltn | 6 | 6 | 100.0% |
 | auto | padus | 11 | 11 | 100.0% |
 | auto | usa_prime | 32 | 32 | 100.0% |
-| auto | usa_sub | 20 | 20 | 100.0% |
+| auto | usa_sub | 21 | 21 | 100.0% |
 | review | mcl | 3 | 3 | 100.0% |
 | review | mltn | 1 | 1 | 100.0% |
-| review | padus | 7 | 4 | 57.1% |
-| review | usa_prime | 2 | 2 | 100.0% |
+| review | padus | 8 | 5 | 62.5% |
+| review | usa_prime | 4 | 4 | 100.0% |
 | review | usa_sub | 9 | 5 | 55.6% |
 
-- **auto** overall: 97/98 correct (99.0%)
-- **review** overall: 15/22 correct (68.2%)
+- **auto** overall: 99/100 correct (99.0%)
+- **review** overall: 18/25 correct (72.0%)

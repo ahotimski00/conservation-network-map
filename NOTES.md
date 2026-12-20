@@ -49,7 +49,29 @@ Polish the web app's look: 3D network view first (done 2026-12-15), then visual 
   Maine Conserved Lands reuse terms. The About panel carries the state's disclaimer; a question to the
   Maine GeoLibrary Board about republishing the parcel outlines is pending. If they object, drop
   `footprints.geojson` from the site.
-- Review "owner review pending" aliases and `review/er_labels.csv`.
+- Review "owner review pending" aliases and `review/er_labels.csv`. 2026-12-17: Al resolved the 5 "unsure"
+  labels as matches (labeled_by Al); auto band now 99 of 100, review band 18 of 25. The other 120 rows are still
+  first-pass labels. Rebuilt summary.json and the store (nodes/edges unchanged); the site needs a redeploy.
+- parcel-lineage scoring compared on the 125 labels (`scripts/compare_parcel_lineage_scoring.py`, run with
+  `uv run --with ../parcel-lineage`): better separation on chosen pairs (AUC 0.946 vs 0.903) but no rare-word
+  weighting ("Friends of Nature" vs "Nature Friends" scores 90.3), so not a replacement; candidate second-opinion
+  check on auto matches. Copied into `src/cnm/er/second_opinion.py` (no new dependency), tested, not wired into
+  banding. DCC is already caught by the acronym guard. Over all 1,456 named auto pairs
+  (`scripts/second_opinion_auto_matches.py`), 26 score below 50: about 9 look wrong (local group matched to a
+  national parent or unrelated org), about 17 are acronyms or dba names. List for Al:
+  `outputs/second_opinion_flags_to_review.csv`.
+- `scripts/verify_flagged_matches.py` checks those 26 against grant addresses and the BMF record (ZIP, city,
+  sort name, legal name before "dba"). Result: 20 correct (group-exemption units carry the parent's name in
+  NAME and the local unit in SORT_NAME, so "Boy Scouts of America" is Pine Tree Council's own EIN), 5 wrong,
+  all with the BMF record in another state (Richmond HS -> MI booster, REGION 2 -> FL aeronautics, Woodlawn
+  -> VA Ruritan, EMMC -> TX trust, Access Health -> MI), 1 unsure (MaineHealth dba Pen Bay Waldo Healthcare
+  Foundation). None of the 5 wrong ones is a map node. The 5 are now `drop` lines in `config/aliases.yml`.
+- State-agreement rule measured (`scripts/measure_state_rule.py`): of 6,741 auto fuzzy mentions with a source
+  address, 160 (83 pairs) disagree with the BMF state. All 13 pairs on map nodes are correct (national orgs
+  registered elsewhere: TNC VA, TPL CA, NFWF DC; and Brunswick-Topsham Land Trust, whose only BMF record has a
+  Des Moines, IA mailing address, so its panel shows Des Moines). Off-map pairs mix wrong (Watershed School ->
+  CO, Poland High School -> OH, Cumberland County Fair -> KY) and right. Not adopted as an automatic rule; kept
+  as a check. Grants to off-map recipients do not change the map.
 - Verify `presenting/findings-to-verify.md`; set Google Form IDs in `web/public/config.json`.
 - Demo video (`scripts/demo_video.py`, 2026-12-16): 22 s, five scenes (overview, 2D select, 3D orbit,
   money tab focus then reset, end card). The 3D orbit is recorded frame by frame (`orbit`), because
@@ -64,8 +86,14 @@ Phase 1 plan kept locally, not committed. Done:
   `tests/test_db.py` pins counts (485 / 3,969 / 1,264 / 10,451) and checks README figures.
 - MCP server `src/cnm/agent/` (8 read-only tools, call log `logs/tool_calls.jsonl`), README section on
   Claude Desktop and Claude Code. `tests/test_agent_tools.py`, `tests/test_agent_stdio.py`.
-- Evals `evals/`: 15 questions, `ground_truth.py`, oracle tests (14 pass), `run_agent_eval.py`
-  (`next` by hand, `headless` needs the `claude` CLI, `score`). **No agent round run yet.**
+- Evals `evals/`: 42 questions (11 lookup, 15 aggregation, 9 multi-hop, 7 refuse), typed `checks` from
+  `ground_truth.py`, oracle tests pass for every answerable question, `run_agent_eval.py` (`headless` takes
+  `CLAUDE_BIN`, `--jobs`, `--only`; runs from an empty folder with `--setting-sources local`).
+  **Round 2026-12-17 (Opus 5.5): 40.5 of 42.** Misses: q39 and q40 refused, then answered from model memory
+  (q40 named a person; redacted in the run file). Seven scorer errors found by reading misses, fixed.
+  Proposed fixes in `evals/FAILURES.md`: answer-only-from-tools instruction, federal window (100 pre-FY2015
+  awards, $79.8M, in the site total but outside the tool default), `get_partners` totals and paging.
+  Desktop app's CLI: `~/Library/Application Support/Claude/claude-code/<ver>/<hash>/claude.app/Contents/MacOS/claude`.
 - `cnm export-bq` + `sql/bigquery/`: not run against a live sandbox.
 - Map: `web/src/mapDeck.ts` deck.gl overlay (holder dots at land centroids, money arcs), "Money arcs" box in
   the map legend, `arcs=1` in the URL. Node export adds `ax`/`ay`.
@@ -73,4 +101,4 @@ Phase 1 plan kept locally, not committed. Done:
   `delivery_report.md` (template).
 - Data changes to review: Merryspring now uses its TY2025 990; README PAD-US-missing figure corrected to 13
   holders, about 12,300 acres.
-Next: run one eval round, set Google Form IDs, decide how to host the live demo, commit.
+Next: apply the three eval fixes and rerun (several runs for refusals), set Google Form IDs.

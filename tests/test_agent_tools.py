@@ -164,7 +164,7 @@ def test_explain_edge_by_link_and_record(s, t, err) -> None:  # type: ignore[no-
 def test_about_data(s, t) -> None:  # type: ignore[no-untyped-def]
     r = t.about_data(s)
     assert r["counts"]["graph"]["nodes"] == 473
-    assert r["matching_precision"]["hand_labeled_auto_band"]["correct"] == 97
+    assert r["matching_precision"]["hand_labeled_auto_band"]["correct"] == 99
     assert r["data_sharing"]["conserved_since_snapshot_likely_missing_from_padus"]["parcels"] == 498
     assert any(g["key"] == "no_people" for g in r["known_gaps"])
 
