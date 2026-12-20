@@ -96,8 +96,11 @@ Phase 1 plan kept locally, not committed. Done:
   Desktop app's CLI: `~/Library/Application Support/Claude/claude-code/<ver>/<hash>/claude.app/Contents/MacOS/claude`.
 - `cnm export-bq` + `sql/bigquery/`: 2026-12-20, four tables uploaded to a BigQuery sandbox (dataset named
   `my_parquet_dataset`, not `cnm`) and the four non-spatial queries matched DuckDB exactly
-  (`scripts/bq_expected_results.py --compare outputs/bq_actual`). Not yet run: `load.sql` (GEOGRAPHY) and the
-  polygon query.
+  (`scripts/bq_expected_results.py --compare outputs/bq_actual`). Same day: parcels and counties uploaded,
+  `load.sql` ran (10,451 parcels, 16 counties, no empty geometries), polygon query matched DuckDB's 16 holders,
+  total acres -0.2% (sphere vs EPSG:5070). The project is on Google Cloud's free trial (billing account with
+  trial credit), not the no-billing sandbox; nothing is charged unless Al upgrades. Run with
+  `--dataset my_parquet_dataset` to regenerate the pasteable SQL.
 - Map: `web/src/mapDeck.ts` deck.gl overlay (holder dots at land centroids, money arcs), "Money arcs" box in
   the map legend, `arcs=1` in the URL. Node export adds `ax`/`ay`.
 - Docs: `customer_brief.md` (placeholders for consortium, date, targets), `architecture.md`,
