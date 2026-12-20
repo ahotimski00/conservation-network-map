@@ -275,6 +275,8 @@ dialog form[method="dialog"] { padding: 10px 22px 18px; text-align: right; }
 .map .maplibregl-popup .maplibregl-popup-content { background: var(--surface); color: var(--ink); border-radius: 8px; box-shadow: var(--shadow); font-size: 12.5px; }
 .map .maplibregl-popup .maplibregl-popup-content a { color: var(--ink); }
 .map .maplibregl-popup .maplibregl-popup-close-button { color: var(--ink-2); }
+.map .maplibregl-popup button.link[aria-current="true"] { font-weight: 700; text-decoration: none; }
+.map .maplibregl-popup button.link[aria-current="true"]::after { content: " (selected)"; font-weight: 400; color: var(--ink-2); }
 .map .maplibregl-popup-anchor-top .maplibregl-popup-tip,
 .map .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
 .map .maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--surface); }

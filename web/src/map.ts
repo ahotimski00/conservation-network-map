@@ -198,18 +198,29 @@ export function initMap(
     if (!hits.length) return;
     const p = hits[0]!.properties as Record<string, unknown>;
     const holders = [p.h1, p.h2].filter(Boolean).map(String);
-    const items = holders
-      .map((h) => `<li><button type="button" class="link" data-node="${esc(h)}">${esc(nodeById.get(h)?.name ?? h)}</button>
-        <span class="num">${esc(h === p.h1 ? p.k1 ?? "" : p.k2 ?? "")}</span></li>`)
-      .join("");
-    const html = `<ul class="list">${items}</ul>
-      <div class="note">${acres(Number(p.ac))}${p.y ? ` · acquired ${p.y}` : ""}${p.lmf ? " · Land for Maine's Future" : ""}</div>`;
-    const popup = new Popup({ closeButton: true, maxWidth: "280px" }).setLngLat(ev.lngLat).setHTML(html).addTo(map);
+    // Clicking a parcel selects its holder in the network (the first holder, or the one already selected).
+    const known = holders.filter((h) => nodeById.has(h));
+    const pick = known.includes(state.selected ?? "") ? state.selected! : known[0];
+    if (pick) selectFromMap(pick);
+    const render = (): string => {
+      const items = holders
+        .map((h) => `<li><button type="button" class="link" data-node="${esc(h)}"${h === state.selected ? ' aria-current="true"' : ""}>${esc(nodeById.get(h)?.name ?? h)}</button>
+          <span class="num">${esc(h === p.h1 ? p.k1 ?? "" : p.k2 ?? "")}</span></li>`)
+        .join("");
+      const hint = known.length > 1 ? `<div class="note">Co-held: pick a holder to select it instead.</div>` : "";
+      return `<ul class="list">${items}</ul>${hint}
+        <div class="note">${acres(Number(p.ac))}${p.y ? ` · acquired ${p.y}` : ""}${p.lmf ? " · Land for Maine's Future" : ""}</div>`;
+    };
+    const popup = new Popup({ closeButton: true, maxWidth: "280px" }).setLngLat(ev.lngLat).setHTML(render()).addTo(map);
     popup.getElement().addEventListener("click", (e: MouseEvent) => {
       const b = (e.target as HTMLElement).closest("button[data-node]") as HTMLButtonElement | null;
-      if (b) {
-        update({ selected: b.dataset.node! });
-        popup.remove();
+      if (b && nodeById.has(b.dataset.node!)) {
+        selectFromMap(b.dataset.node!);
+        // Move the "selected" mark in place, so the popup (and its close button) stay as they are.
+        popup.getElement().querySelectorAll<HTMLButtonElement>("button[data-node]").forEach((btn) => {
+          if (btn.dataset.node === state.selected) btn.setAttribute("aria-current", "true");
+          else btn.removeAttribute("aria-current");
+        });
       }
     });
   });
@@ -225,7 +236,7 @@ export function initMap(
     if (changed.has("showArcs")) void syncDeck();
     else if (deckOn && (changed.has("selected") || changed.has("allYears") || changed.has("yearTo") ||
         changed.has("singleYear") || changed.has("edgeTypes") || changed.has("mapHolders"))) deck?.render();
-    if (changed.has("selected") && s.selected) fitTo(s.selected);
+    if (changed.has("selected") && s.selected && fitOnSelect) fitTo(s.selected);
     if (changed.has("view") && s.view === "network") setTimeout(() => map.resize(), 0);
   });
 }
@@ -272,6 +283,18 @@ function applyFilters(): void {
     map.setPaintProperty("fp-esmt", "fill-opacity", 0.85);
     map.setFilter("fp-sel", ["boolean", false]);
     map.setFilter("fp-partner", ["boolean", false]);
+  }
+}
+
+/** Select an organization from a map click: the map stays where the person clicked instead of zooming
+ * out to all of that organization's land. */
+let fitOnSelect = true;
+function selectFromMap(id: string): void {
+  fitOnSelect = false;
+  try {
+    update({ selected: id });
+  } finally {
+    fitOnSelect = true;
   }
 }
 
