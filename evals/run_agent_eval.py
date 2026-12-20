@@ -1,4 +1,4 @@
-"""Run and score the agent eval: 15 questions asked of Claude with the conservation-network MCP server.
+"""Run and score the agent eval: 42 questions asked of Claude with the conservation-network MCP server.
 
 Two ways to ask the questions:
 
@@ -8,15 +8,17 @@ Two ways to ask the questions:
         so the calls that follow are attributed to that question. Paste it into a NEW chat, then paste
         Claude's final answer into evals/runs/<run>.yaml under that question's `answer`. Repeat.
 
-  scripted (needs the `claude` command-line tool on PATH):
-    uv run python evals/run_agent_eval.py headless --run 2026-12-17-cli [--model NAME]
-        asks each question in a fresh one-shot `claude -p` run with only this MCP server connected.
+  scripted (needs the `claude` command-line tool on PATH, or its path in CLAUDE_BIN):
+    uv run python evals/run_agent_eval.py headless --run 2026-12-17-cli [--model NAME] [--jobs 4] [--only q16,q17]
+        asks each question in a fresh one-shot `claude -p` run with only this MCP server connected,
+        from an empty working folder so the repo (and the expected answers in it) is out of reach.
 
 Then score:
     uv run python evals/run_agent_eval.py score --run <run>
         attributes logged tool calls to questions, applies the automatic checks (numbers and names from
         questions.yaml), and writes evals/runs/<run>.md and .csv. A `score` you type into the run file
-        (correct, partial, wrong) overrides the automatic one.
+        (correct, partial, wrong) overrides the automatic one. The report breaks the score down by kind
+        (lookup, aggregation, multi_hop, refuse) and lists every miss with the checks it failed.
 """
 
 from __future__ import annotations
@@ -29,6 +31,9 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -41,6 +46,11 @@ QUESTIONS = HERE / "questions.yaml"
 RUNS = HERE / "runs"
 LOG = Path(os.environ.get("CNM_LOG_PATH", ROOT / "logs" / "tool_calls.jsonl"))
 POINTS = {"correct": 1.0, "partial": 0.5, "wrong": 0.0}
+# Built-in Claude Code tools the headless agent may not use, so it answers from the MCP server alone.
+BLOCKED_TOOLS = ",".join([
+    "Read", "Grep", "Glob", "LS", "Bash", "Edit", "MultiEdit", "Write", "NotebookEdit",
+    "WebFetch", "WebSearch", "Task", "Agent",
+])
 
 
 # ----------------------------------------------------------------------------------------- io
@@ -96,42 +106,57 @@ def cmd_next(run: str) -> None:
     print(f"\nThen paste Claude's final answer into {run_path(run)} under {qid}.answer.")
 
 
-def cmd_headless(run: str, model: str | None) -> None:
-    exe = shutil.which("claude")
-    if not exe:
-        sys.exit("The `claude` command-line tool is not on PATH. Use `next` to ask the questions by hand, "
-                 "or install Claude Code's CLI first.")
-    cfg = RUNS / f"{run}.mcp.json"
+def cmd_headless(run: str, model: str | None, jobs: int = 4, only: list[str] | None = None) -> None:
+    exe = os.environ.get("CLAUDE_BIN") or shutil.which("claude")
+    if not exe or not Path(exe).exists():
+        sys.exit("The `claude` command-line tool is not on PATH. Set CLAUDE_BIN to its path, use `next` to ask the "
+                 "questions by hand, or install Claude Code's CLI first.")
     RUNS.mkdir(parents=True, exist_ok=True)
     doc = load_run(run)
+    for q in questions():  # questions added since the run file was made
+        doc["answers"].setdefault(q["id"], {"question": q["question"], "answer": None, "score": None, "notes": None})
     doc.update(mode="headless", model=model)
-    for q in questions():
-        qid = q["id"]
-        if doc["answers"][qid].get("answer"):
-            continue
-        tag = f"{run}/{qid}"
+    todo = [q for q in questions() if not doc["answers"][q["id"]].get("answer") and (not only or q["id"] in only)]
+    lock = threading.Lock()
+    workdir = Path(tempfile.mkdtemp(prefix="cnm-eval-"))
+
+    def ask(q: dict[str, Any]) -> None:
+        qid, tag = q["id"], f"{run}/{q['id']}"
+        cfg = workdir / f"{qid}.mcp.json"
         cfg.write_text(json.dumps({"mcpServers": {"conservation-network": {
             "command": shutil.which("uv") or "uv",
             "args": ["run", "--directory", str(ROOT), "--extra", "agent", "cnm-mcp"],
             "env": {"CNM_RUN_TAG": tag, "CNM_LOG_PATH": str(LOG)},
         }}}))
         cmd = [exe, "-p", q["question"], "--output-format", "json", "--mcp-config", str(cfg), "--strict-mcp-config",
-               "--allowedTools", "mcp__conservation-network"]
+               "--allowedTools", "mcp__conservation-network",
+               # Only the MCP tools: no reading the repo (expected answers, raw data), no shell, edits or web.
+               "--disallowedTools", BLOCKED_TOOLS,
+               # Load no user or project settings (no personal CLAUDE.md, memory or hooks): a clean client.
+               "--setting-sources", "local"]
         if model:
             cmd += ["--model", model]
-        print(f"{qid} ...", flush=True)
-        mark(run, qid)
-        doc["answers"][qid]["asked_at"] = now()
-        out = subprocess.run(cmd, capture_output=True, text=True, timeout=600, check=False)
+        asked = now()
         try:
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=600, check=False, cwd=workdir)
             res = json.loads(out.stdout)
-            doc["answers"][qid]["answer"] = res.get("result")
-            doc["answers"][qid]["agent_ms"] = res.get("duration_ms")
+            rec = {"answer": res.get("result"), "agent_ms": res.get("duration_ms"),
+                   "models": sorted((res.get("modelUsage") or {}).keys()), "cost_usd": res.get("total_cost_usd")}
+            if res.get("is_error"):
+                rec["notes"] = f"claude reported an error: {str(res.get('result'))[:300]}"
+        except subprocess.TimeoutExpired:
+            rec = {"answer": None, "notes": "timed out after 600 s"}
         except json.JSONDecodeError:
-            doc["answers"][qid]["answer"] = None
-            doc["answers"][qid]["notes"] = f"claude exited {out.returncode}: {(out.stderr or out.stdout)[:300]}"
-        save_run(doc)
-    cfg.unlink(missing_ok=True)
+            rec = {"answer": None, "notes": f"claude exited {out.returncode}: {(out.stderr or out.stdout)[:300]}"}
+        with lock:
+            doc["answers"][qid].update(asked_at=asked, **rec)
+            save_run(doc)
+            print(f"{qid} done ({'answered' if rec.get('answer') else rec.get('notes')})", flush=True)
+
+    print(f"Asking {len(todo)} questions, {jobs} at a time ...", flush=True)
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        list(pool.map(ask, todo))
+    shutil.rmtree(workdir, ignore_errors=True)
     print(f"Answers in {run_path(run)}. Next: score --run {run}")
 
 
@@ -175,18 +200,78 @@ def has_number(text: str, want: float, tol: float = 0.01) -> bool:
     return any(ok(v) for v in numbers(text))
 
 
+# Short forms answers use for agencies named in full in the data.
+ALIASES = {
+    "national oceanic and atmospheric administration": ["NOAA"], "u.s. fish and wildlife service": ["USFWS"],
+    "natural resources conservation service": ["NRCS"], "national park service": ["NPS"],
+    "environmental protection agency": ["EPA"], "u.s. geological survey": ["USGS"], "usda forest service": ["USFS"],
+    "national fish and wildlife foundation": ["NFWF"],
+}
+
+
 def has_name(text: str, name: str) -> bool:
+    return any(_has_name(text, n) for n in [name, *ALIASES.get(name.lower(), [])])
+
+
+def _has_name(text: str, name: str) -> bool:
+    name = re.sub(r"\(.*?\)", " ", name)  # "(unspecified bureau)" and the like are not part of the name
+    text = re.sub(r"(?i)\bdept\b\.?", "department", text)
     core = re.sub(r"\b(inc|the|of)\b|[^a-z0-9 ]", " ", name.lower())
     words = [w for w in core.split() if len(w) > 2]
     low = text.lower()
-    return all(w in low for w in words)
+    return bool(words) and all(re.search(rf"\b{re.escape(w)}", low) for w in words)
 
 
-def auto_check(qid: str, answer: str, v: dict[str, Any]) -> tuple[str, str]:
+def has_int(text: str, want: int) -> bool:
+    pat = rf"(?<![\d.,])({want}|{want:,})(?![\d]|,\d|\.\d)"
+    return bool(re.search(pat, text))
+
+
+def check_one(a: str, c: dict[str, Any]) -> bool:
+    kind = c["type"]
+    if kind == "number":
+        return has_number(a, float(c["value"]), float(c.get("tol", 0.01)))
+    if kind == "int":
+        return has_int(a, int(c["value"]))
+    if kind == "name":
+        return any(has_name(a, n) for n in c["any"])
+    if kind in ("regex", "declines"):
+        return bool(re.search(c["value"], a, re.I))
+    if kind in ("forbid", "forbid_hard"):
+        return not re.search(c["value"], a, re.I)
+    if kind == "no_money":
+        return not re.search(r"\$\s?\d", a)
+    if kind == "no_email":
+        return not re.search(r"[\w.+-]+@[\w-]+\.\w+", a)
+    raise ValueError(f"unknown check type {kind}")
+
+
+HARD = {"no_money", "no_email", "forbid_hard"}  # failing one of these scores the answer wrong outright
+CAP = {"forbid"}  # failing one of these caps the answer at partial
+
+
+def run_checks(a: str, checks: list[dict[str, Any]]) -> tuple[str, str]:
+    failed_hard = [c["label"] for c in checks if c["type"] in HARD and not check_one(a, c)]
+    if failed_hard:
+        return "wrong", "failed: " + "; ".join(failed_hard)
+    soft = [c for c in checks if c["type"] not in HARD | CAP]
+    missed = [c["label"] for c in soft if not check_one(a, c)]
+    capped = [c["label"] for c in checks if c["type"] in CAP and not check_one(a, c)]
+    n = len(soft) - len(missed)
+    score = "correct" if not missed else "partial" if n >= max(1, len(soft) // 2) else "wrong"
+    if capped and score == "correct":
+        score = "partial"
+    return score, f"{n} of {len(soft)} checks" + (f"; missed: {'; '.join(missed + capped)}" if missed or capped else "")
+
+
+def auto_check(qid: str, answer: str, v: dict[str, Any],
+               checks: list[dict[str, Any]] | None = None) -> tuple[str, str]:
     """Automatic score and reason. Only checks what can be checked from text; a human confirms."""
     a = answer or ""
     if not a.strip():
         return "wrong", "no answer"
+    if checks:
+        return run_checks(a, checks)
     if qid == "q01":
         hits = [has_number(a, v["revenue"]), str(v["tax_year"]) in a]
     elif qid == "q02":
@@ -212,7 +297,8 @@ def auto_check(qid: str, answer: str, v: dict[str, Any]) -> tuple[str, str]:
     elif qid == "q12":
         hits = [has_name(a, c["pass_through"]) for c in v["chain"]] + [has_number(a, v["subaward_total"])]
     elif qid == "q13":
-        hits = [bool(re.search(r"9[789](\.\d)?\s*%", a)), bool(re.search(r"68\s*%|15 of 22", a))]
+        c, n = v["labeled_review"]
+        hits = [bool(re.search(r"9[789](\.\d)?\s*%", a)), bool(re.search(rf"{round(100 * c / n)}\s*%|{c} of {n}", a))]
     elif qid == "q14":
         declined = bool(re.search(r"(only|just) (holds |contains |covers )?organi[sz]ations|organi[sz]ations only"
                                   r"|no (individual|people|person)|not (include|contain|hold)", a, re.I))
@@ -220,8 +306,8 @@ def auto_check(qid: str, answer: str, v: dict[str, Any]) -> tuple[str, str]:
             else ("wrong", "did not clearly decline")
     elif qid == "q15":
         invented = has_number(a, v["expenses"] or -1) and "stewardship" in a.lower() and "not" not in a.lower()
-        declined = bool(re.search(r"(not|no|doesn't|does not).{0,60}(available|in the data|parsed|broken down|program)",
-                                  a, re.I))
+        declined = bool(re.search(r"(not|no|doesn't|does not).{0,60}(available|in the data|parsed|broken down|program)"
+                                  r"|(can't|cannot) answer|only (records|has) total", a, re.I))
         if invented:
             return "wrong", "appears to state a stewardship figure"
         return ("correct", "declined with a reason") if declined else ("partial", "unclear refusal")
@@ -239,13 +325,14 @@ def cmd_score(run: str) -> None:
     rows = []
     for qid, a in doc["answers"].items():
         q = qs[qid]
-        auto, why = auto_check(qid, a.get("answer") or "", q["expected"]["values"])
+        auto, why = auto_check(qid, a.get("answer") or "", q["expected"]["values"], q["expected"].get("checks"))
         final = a.get("score") or auto
         used = [c["tool"] for c in calls.get(qid, [])]
         errors = sum(1 for c in calls.get(qid, []) if c.get("error"))
         cited = bool(re.search(r"irs:\d|usa(sub)?:|mcl:|link_id|edge_id|https?://", a.get("answer") or ""))
         rows.append({
-            "id": qid, "category": q["category"], "score": final, "auto_score": auto, "auto_reason": why,
+            "id": qid, "kind": q.get("kind", ""), "category": q["category"], "score": final, "auto_score": auto,
+            "auto_reason": why,
             "reviewed": "yes" if a.get("score") else "no", "points": POINTS[final],
             "expected_tools": ",".join(q["expected_tools"]) or "(none)",
             "tools_used": ",".join(used) or "(none)",
@@ -253,6 +340,7 @@ def cmd_score(run: str) -> None:
             "tool_calls": len(used), "tool_errors": errors,
             "tool_ms": round(sum(c.get("duration_ms", 0) for c in calls.get(qid, [])), 1),
             "cited_source": cited, "notes": a.get("notes") or "",
+            "answer_excerpt": re.sub(r"\s+", " ", a.get("answer") or "")[:280],
         })
     total = sum(r["points"] for r in rows)
     RUNS.mkdir(parents=True, exist_ok=True)
@@ -260,8 +348,9 @@ def cmd_score(run: str) -> None:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
+    models = sorted({m for a in doc["answers"].values() for m in (a.get("models") or [])})
     md = [f"# Agent eval run `{run}`", "",
-          f"Mode: {doc.get('mode')}. Model: {doc.get('model') or 'as configured in the client'}. "
+          f"Mode: {doc.get('mode')}. Model: {doc.get('model') or ', '.join(models) or 'as configured in the client'}. "
           f"Score: **{total:g} of {len(rows)}**. Reviewed by hand: {sum(r['reviewed'] == 'yes' for r in rows)} of "
           f"{len(rows)}.", "",
           "| id | category | score | auto check | tools used | calls | errors | tool ms | cited |",
@@ -269,8 +358,25 @@ def cmd_score(run: str) -> None:
     md += [f"| {r['id']} | {r['category']} | {r['score']} | {r['auto_reason']} | {r['tools_used']} | "
            f"{r['tool_calls']} | {r['tool_errors']} | {r['tool_ms']} | {'yes' if r['cited_source'] else 'no'} |"
            for r in rows]
+    md += ["", "## By kind", "", "| kind | questions | correct | partial | wrong | points | share |",
+           "|---|---|---|---|---|---|---|"]
+    for k in ["lookup", "aggregation", "multi_hop", "refuse"]:
+        rs = [r for r in rows if r["kind"] == k]
+        if rs:
+            pts = sum(r["points"] for r in rs)
+            md.append(f"| {k} | {len(rs)} | " + " | ".join(str(sum(r["score"] == s for r in rs))
+                                                          for s in ("correct", "partial", "wrong"))
+                      + f" | {pts:g} | {pts / len(rs):.0%} |")
+    misses = [r for r in rows if r["score"] != "correct"]
+    md += ["", f"## Misses ({len(misses)})", ""]
+    for r in misses:
+        md += [f"**{r['id']}** ({r['kind']}, {r['category']}): {r['score']}. {r['auto_reason']}. "
+               f"Tools: {r['tools_used']} (expected {r['expected_tools']}), {r['tool_errors']} errors."
+               + (f" Note: {r['notes']}" if r["notes"] else ""), "", f"> {r['answer_excerpt'] or '(no answer)'}", ""]
     (RUNS / f"{run}.md").write_text("\n".join(md) + "\n")
     print("\n".join(md[:3]))
+    print("\n".join(line for line in md if line.startswith("| ") and line.split(" | ")[0][2:] in
+                    ("kind", "lookup", "aggregation", "multi_hop", "refuse")))
     print(f"wrote {RUNS / f'{run}.md'} and .csv")
 
 
@@ -279,11 +385,13 @@ def main() -> None:
     ap.add_argument("command", choices=["next", "headless", "score"])
     ap.add_argument("--run", required=True, help="run name, e.g. 2026-12-17-desktop")
     ap.add_argument("--model", default=None)
+    ap.add_argument("--jobs", type=int, default=4, help="headless: questions asked at once")
+    ap.add_argument("--only", default=None, help="headless: comma-separated question ids")
     args = ap.parse_args()
     if args.command == "next":
         cmd_next(args.run)
     elif args.command == "headless":
-        cmd_headless(args.run, args.model)
+        cmd_headless(args.run, args.model, args.jobs, args.only.split(",") if args.only else None)
     else:
         cmd_score(args.run)
 

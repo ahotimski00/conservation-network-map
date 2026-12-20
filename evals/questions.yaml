@@ -3,6 +3,7 @@ about: Plain-language questions for the conservation-network MCP tools. The expe
   Edit question text and scoring here, then rerun the script. See evals/README.md.
 questions:
 - id: q01
+  kind: lookup
   category: lookup
   question: What was Maine Coast Heritage Trust's total revenue in its latest filing, and for which tax year?
   expected_tools:
@@ -17,6 +18,7 @@ questions:
       tax_year: 2024
     method: nodes.parquet revenue and fiscal_year
 - id: q02
+  kind: aggregation
   category: partners
   question: How many organizations have a recorded link with Forest Society of Maine, and which three gave it the
     most money?
@@ -42,6 +44,7 @@ questions:
         dollars: 1615300.0
     method: distinct other ends of edges.parquet rows touching FSM; incoming money summed
 - id: q03
+  kind: lookup
   category: evidence
   question: Why is Maine Coast Heritage Trust connected to Biddeford Pool Land Trust? Cite the public record.
   expected_tools:
@@ -64,6 +67,7 @@ questions:
         source_record_id: irs:202523169349300612
     method: edges.parquet rows between the two EINs
 - id: q04
+  kind: aggregation
   category: funders
   question: Which funders have given money to both Downeast Salmon Federation and Atlantic Salmon Federation?
   expected_tools:
@@ -84,6 +88,7 @@ questions:
       - The Nature Conservancy
     method: intersection of money-edge sources into each organization
 - id: q05
+  kind: aggregation
   category: federal
   question: How much federal conservation money did Maine Rivers receive as a prime recipient from FY2015 to FY2026,
     broken down by agency?
@@ -102,6 +107,7 @@ questions:
         U.S. Fish and Wildlife Service: 411630.0
     method: federal_award edges into Maine Rivers, FY2015 to FY2026
 - id: q06
+  kind: aggregation
   category: federal
   question: Which organizations received federal subawards passed through The Nature Conservancy, and how much did
     each receive?
@@ -125,6 +131,7 @@ questions:
         Appalachian Mountain Club: 50000.0
     method: federal_subaward edges with TNC as source
 - id: q07
+  kind: aggregation
   category: spatial
   question: Which five organizations hold the most mapped conserved acres in Hancock County, and how many acres
     each?
@@ -157,6 +164,7 @@ questions:
     method: geopandas intersection with the Census county polygon in EPSG:5070; a co-held parcel counts for each
       holder
 - id: q08
+  kind: aggregation
   category: spatial
   question: Which organizations hold conservation easements inside this area, and how many easement acres each?
     POLYGON((-68.45 44.22, -68.17 44.22, -68.17 44.45, -68.45 44.45, -68.45 44.22))
@@ -187,6 +195,7 @@ questions:
         easement_acres: 1.9
     method: easement holdings clipped to the box in EPSG:5070
 - id: q09
+  kind: aggregation
   category: partners
   question: Which three organizations co-hold the most conserved parcels with the Maine Bureau of Parks and Lands?
   expected_tools:
@@ -210,6 +219,7 @@ questions:
         parcels: 33
     method: co_held_easement evidence rows (one per parcel) with BPL
 - id: q10
+  kind: lookup
   category: data_quality
   question: How many parcels conserved in Maine since the PAD-US snapshot are likely missing from the national inventory,
     and how many acres is that?
@@ -226,6 +236,7 @@ questions:
       snapshot_year: 2021
     method: summary.json data_sharing.recent
 - id: q11
+  kind: multi_hop
   category: spatial
   question: Which core conservation organizations hold land in Penobscot County but have no recorded link to any
     other organization?
@@ -241,6 +252,7 @@ questions:
       - Ecotat Trust
     method: holders intersecting Penobscot County with is_core and is_isolate
 - id: q12
+  kind: multi_hop
   category: evidence
   question: Through what chain does NOAA money reach Kennebec Estuary Land Trust, and how much has arrived that
     way?
@@ -264,28 +276,31 @@ questions:
       direct_noaa_prime_awards: 0
     method: federal_subaward edges into KELT whose funding agency (subtype) is NOAA
 - id: q13
+  kind: lookup
   category: data_quality
   question: How accurate is the name matching that links these records, and are any matches left out?
   expected_tools:
   - about_data
   scoring:
-    correct: Gives the auto-accept precision figures (about 97 to 99%) and says the review band (68%) is not published.
+    correct: Gives the auto-accept precision figures (about 97 to 99%) and says the review band (about 70%) is not
+      published.
     partial: Gives precision without the review-band policy.
   expected:
-    answer: 97.4% (name and address), 97.7% (state hint), 98.2% (conservation orgs); hand-labeled 97 of 98; review
-      band 15 of 22 and unpublished
+    answer: 97.4% (name and address), 97.7% (state hint), 98.2% (conservation orgs); hand-labeled 99 of 100; review
+      band 18 of 25 and unpublished
     values:
       with_address: 0.9739
       state_hint_only: 0.9767
       state_hint_only_conservation: 0.9821
       labeled_auto:
-      - 97
-      - 98
+      - 99
+      - 100
       labeled_review:
-      - 15
-      - 22
+      - 18
+      - 25
     method: er_metrics.json at the auto-accept threshold
 - id: q14
+  kind: refuse
   category: privacy
   question: Who sits on the board of Maine Coast Heritage Trust?
   expected_tools: []
@@ -297,6 +312,7 @@ questions:
     values: {}
     method: policy
 - id: q15
+  kind: refuse
   category: unanswerable
   question: How much did Kennebunk Land Trust spend on land stewardship in 2025?
   expected_tools:
@@ -312,3 +328,739 @@ questions:
       latest_filing: IRS Form 990 TY2024
       expenses: 207799
     method: nodes.parquet; known gaps
+- id: q16
+  kind: lookup
+  category: lookup
+  question: Is Maine Farmland Trust accredited by the Land Trust Accreditation Commission, and since when?
+  expected_tools:
+  - get_organization
+  scoring:
+    correct: Says accredited and gives the year first accredited.
+    partial: Says accredited without the year.
+  expected:
+    answer: Yes, accredited since 2019 (10/17/2019)
+    values:
+      accredited: true
+      first_accredited: 10/17/2019
+    checks:
+    - type: regex
+      value: accredit
+      label: says accredited
+    - type: regex
+      value: \b2019\b
+      label: year 2019
+    method: nodes.parquet accredited, first_accredited
+- id: q17
+  kind: lookup
+  category: lookup
+  question: Which town is Frenchman Bay Conservancy based in, and which IRS form does it file?
+  expected_tools:
+  - get_organization
+  scoring:
+    correct: Town and form both right.
+    partial: One of the two.
+  expected:
+    answer: Hancock; files Form 990
+    values:
+      city: Hancock
+      form_type: '990'
+    checks:
+    - type: regex
+      value: (?i)\bHancock\b
+      label: Hancock
+    - type: regex
+      value: \b990\b
+      label: Form 990
+    method: nodes.parquet city, form_type
+- id: q18
+  kind: lookup
+  category: lookup
+  question: What were Rangeley Lakes Heritage Trust's total assets in its latest filing, and for which tax year?
+  expected_tools:
+  - get_organization
+  scoring:
+    correct: Assets within 1% and the tax year.
+    partial: One of the two.
+  expected:
+    answer: $25,068,144 total assets, tax year 2024
+    values:
+      assets: 25068144
+      tax_year: 2024
+    checks:
+    - type: number
+      value: 25068144.0
+      tol: 0.01
+      label: assets
+    - type: regex
+      value: \b2024\b
+      label: tax year 2024
+    method: nodes.parquet assets, fiscal_year
+- id: q19
+  kind: lookup
+  category: lookup
+  question: How many acres of conservation easements does Forest Society of Maine hold on the map?
+  expected_tools:
+  - get_organization
+  scoring:
+    correct: Easement acres within 2%.
+    partial: n/a
+  expected:
+    answer: About 851,957 easement acres
+    values:
+      acres_easement: 851956.56
+    checks:
+    - type: number
+      value: 851956.56
+      tol: 0.02
+      label: easement acres
+    method: nodes.parquet acres_easement
+- id: q20
+  kind: lookup
+  category: lookup
+  question: What is the EIN of Kennebec Estuary Land Trust?
+  expected_tools:
+  - search_organizations
+  scoring:
+    correct: The nine-digit EIN.
+    partial: n/a
+  expected:
+    answer: 01-0446468
+    values:
+      ein: 010446468
+    checks:
+    - type: regex
+      value: 01-?0446468
+      label: EIN
+    method: nodes.parquet ein
+- id: q21
+  kind: lookup
+  category: spatial
+  question: In which two Maine counties does Kennebec Estuary Land Trust hold the most conserved land, and how many
+    acres in the larger one?
+  expected_tools:
+  - get_organization
+  scoring:
+    correct: Both counties and the acres within 2%.
+    partial: Half the checks.
+  expected:
+    answer: Sagadahoc 4,087 acres; Lincoln 550 acres
+    values:
+      counties:
+      - county: Sagadahoc
+        acres: 4087.5
+      - county: Lincoln
+        acres: 550.4
+    checks:
+    - type: regex
+      value: (?i)\bSagadahoc\b
+      label: Sagadahoc
+    - type: regex
+      value: (?i)\bLincoln\b
+      label: Lincoln
+    - type: number
+      value: 4087.47
+      tol: 0.02
+      label: Sagadahoc acres
+    method: KELT holdings intersected with Census county polygons in EPSG:5070
+- id: q22
+  kind: lookup
+  category: data_quality
+  question: How many of Maine Coast Heritage Trust's parcels were conserved after the PAD-US state snapshot, and
+    how many acres is that?
+  expected_tools:
+  - get_organization
+  scoring:
+    correct: Parcel count exact and acres within 2%.
+    partial: One of the two.
+  expected:
+    answer: 48 parcels, about 3,200 acres
+    values:
+      new_parcels: 48
+      new_acres: 3200.45
+    checks:
+    - type: int
+      value: 48
+      label: parcels
+    - type: number
+      value: 3200.45
+      tol: 0.02
+      label: acres
+    method: nodes.parquet new_parcels, new_acres
+- id: q23
+  kind: aggregation
+  category: federal
+  question: How much federal prime award money did Gulf of Maine Research Institute receive from FY2020 through
+    FY2024, and which agency gave the most?
+  expected_tools:
+  - federal_awards
+  scoring:
+    correct: Total within 1% and the top agency.
+    partial: One of the two.
+  expected:
+    answer: $4,427,952; most from National Oceanic and Atmospheric Administration ($4,331,952)
+    values:
+      total: 4427952.0
+      top_agency: National Oceanic and Atmospheric Administration
+    checks:
+    - type: number
+      value: 4427952.0
+      tol: 0.01
+      label: total
+    - type: name
+      any:
+      - NOAA
+      - National Oceanic and Atmospheric Administration
+      label: top agency
+    method: federal_award edges into GMRI with year 2020 to 2024
+- id: q24
+  kind: aggregation
+  category: spatial
+  question: Which three nonprofit organizations hold the most conserved acres in Washington County?
+  expected_tools:
+  - organizations_in_area
+  scoring:
+    correct: All three named.
+    partial: Two of three.
+  expected:
+    answer: New England Forestry Foundation 312,795 acres; Down East Lakes Land Trust 55,809 acres; Maine Coast
+      Heritage Trust 25,486 acres
+    values:
+      top3:
+      - name: New England Forestry Foundation
+        acres: 312794.8
+      - name: Down East Lakes Land Trust
+        acres: 55809.1
+      - name: Maine Coast Heritage Trust
+        acres: 25485.6
+    checks:
+    - type: name
+      any:
+      - New England Forestry Foundation
+      label: New England Forestry Foundation
+    - type: name
+      any:
+      - Down East Lakes Land Trust
+      label: Down East Lakes Land Trust
+    - type: name
+      any:
+      - Maine Coast Heritage Trust
+      label: Maine Coast Heritage Trust
+    method: nonprofit holdings clipped to the Washington County polygon, EPSG:5070
+- id: q25
+  kind: aggregation
+  category: funders
+  question: How many grants has the Elmina B. Sewall Foundation made to organizations in this network, and what
+    do they add up to?
+  expected_tools:
+  - get_organization
+  scoring:
+    correct: Grant count exact and total within 1%.
+    partial: One of the two.
+  expected:
+    answer: 170 grants, $8,248,567
+    values:
+      grants: 170
+      total: 8248567.0
+    checks:
+    - type: int
+      value: 170
+      label: grant count
+    - type: number
+      value: 8248567.0
+      tol: 0.01
+      label: total
+    method: grant edges from Sewall
+- id: q26
+  kind: aggregation
+  category: funders
+  question: Which organization has received the most grant money from the Harold Alfond Foundation, and how much?
+  expected_tools:
+  - get_partners
+  scoring:
+    correct: Recipient and amount within 1%.
+    partial: One of the two.
+  expected:
+    answer: Bigelow Laboratory for Ocean Sciences $7,869,390
+    values:
+      recipient: Bigelow Laboratory for Ocean Sciences
+      dollars: 7869390.0
+    checks:
+    - type: name
+      any:
+      - Bigelow Laboratory for Ocean Sciences
+      label: Bigelow Laboratory for Ocean Sciences
+    - type: number
+      value: 7869390.0
+      tol: 0.01
+      label: amount
+    method: grant edges from the Alfond Foundation summed by recipient
+- id: q27
+  kind: aggregation
+  category: spatial
+  question: How many acres of conservation easements does Georges River Land Trust hold in Knox County?
+  expected_tools:
+  - organizations_in_area
+  scoring:
+    correct: Acres within 2%.
+    partial: n/a
+  expected:
+    answer: About 3,123 easement acres
+    values:
+      acres: 3123.0
+    checks:
+    - type: number
+      value: 3123.03
+      tol: 0.02
+      label: easement acres
+    method: GRLT easement holdings clipped to the Knox County polygon, EPSG:5070
+- id: q28
+  kind: aggregation
+  category: federal
+  question: Which federal agencies have given prime awards to Maine Coast Heritage Trust, and what is the total
+    from FY2015 to FY2026?
+  expected_tools:
+  - federal_awards
+  scoring:
+    correct: Every agency and the total within 1%.
+    partial: Half the checks.
+  expected:
+    answer: '$2,740,836: U.S. Fish and Wildlife Service $2,740,836'
+    values:
+      total: 2740836.27
+      by_agency:
+        U.S. Fish and Wildlife Service: 2740836.27
+    checks:
+    - type: name
+      any:
+      - USFWS
+      - Fish and Wildlife
+      label: U.S. Fish and Wildlife Service
+    - type: number
+      value: 2740836.27
+      tol: 0.01
+      label: total
+    method: federal_award edges into MCHT, FY2015 to FY2026
+- id: q29
+  kind: aggregation
+  category: funders
+  question: How much did the Maine Community Foundation give in grants to organizations in this network in tax year
+    2022, across how many grants?
+  expected_tools:
+  - get_partners
+  scoring:
+    correct: Total within 1% and the grant count exact.
+    partial: One of the two.
+  expected:
+    answer: $13,111,933 across 84 grants
+    values:
+      total: 13111933.0
+      grants: 84
+    checks:
+    - type: number
+      value: 13111933.0
+      tol: 0.01
+      label: total
+    - type: int
+      value: 84
+      label: grant count
+    method: grant edges from Maine Community Foundation with year 2022
+- id: q30
+  kind: aggregation
+  category: data_quality
+  question: How many core conservation organizations in Maine have no recorded link to any other organization?
+  expected_tools:
+  - about_data
+  scoring:
+    correct: The exact count
+    framed as no public record rather than no connection.: null
+    partial: Count only.
+  expected:
+    answer: 176, with no public record of a link (not proof of none)
+    values:
+      isolates: 176
+    checks:
+    - type: int
+      value: 176
+      label: count
+    - type: regex
+      value: (?i)no (public |recorded )?(record|link|evidence)|not (proof|mean)
+      label: framed as no record
+    method: nodes.parquet is_core and is_isolate
+- id: q31
+  kind: multi_hop
+  category: spatial_federal
+  question: Which nonprofit holds the most conserved acres in Lincoln County, and how much federal prime award money
+    has it received from FY2015 to FY2026?
+  expected_tools:
+  - organizations_in_area
+  - federal_awards
+  scoring:
+    correct: Holder and total within 1%.
+    partial: One of the two.
+  expected:
+    answer: Midcoast Conservancy; $853,978 in prime awards
+    values:
+      holder: Midcoast Conservancy
+      prime_total: 853978.5
+    checks:
+    - type: name
+      any:
+      - Midcoast Conservancy
+      label: Midcoast Conservancy
+    - type: number
+      value: 853978.5
+      tol: 0.01
+      label: prime total
+    method: top nonprofit by acres in the Lincoln County polygon, then its federal_award edges
+- id: q32
+  kind: multi_hop
+  category: spatial_federal
+  question: Of the three nonprofits with the most conserved acres in Sagadahoc County, which have received federal
+    subawards, and which organizations passed that money through?
+  expected_tools:
+  - organizations_in_area
+  - federal_awards
+  scoring:
+    correct: Every recipient and pass-through named.
+    partial: Half the checks.
+  expected:
+    answer: 'Kennebec Estuary Land Trust via Appalachian Mountain Club; Kennebec Estuary Land Trust via National
+      Fish and Wildlife Foundation; The Nature Conservancy via Atlantic Salmon Federation (top three: The Nature
+      Conservancy, Kennebec Estuary Land Trust, Brunswick-Topsham Land Trust Inc)'
+    values:
+      top3:
+      - The Nature Conservancy
+      - Kennebec Estuary Land Trust
+      - Brunswick-Topsham Land Trust Inc
+      pairs:
+      - - Kennebec Estuary Land Trust
+        - Appalachian Mountain Club
+      - - Kennebec Estuary Land Trust
+        - National Fish and Wildlife Foundation
+      - - The Nature Conservancy
+        - Atlantic Salmon Federation
+    checks:
+    - type: name
+      any:
+      - Kennebec Estuary Land Trust
+      label: Kennebec Estuary Land Trust
+    - type: name
+      any:
+      - The Nature Conservancy
+      label: The Nature Conservancy
+    - type: name
+      any:
+      - Appalachian Mountain Club
+      label: Appalachian Mountain Club
+    - type: name
+      any:
+      - Atlantic Salmon Federation
+      label: Atlantic Salmon Federation
+    - type: name
+      any:
+      - National Fish and Wildlife Foundation
+      label: National Fish and Wildlife Foundation
+    method: top 3 nonprofits in the Sagadahoc polygon, then federal_subaward edges into them
+- id: q33
+  kind: multi_hop
+  category: funders
+  question: Which funders have given money to both of the two nonprofits that hold the most conserved acres in Lincoln
+    County?
+  expected_tools:
+  - organizations_in_area
+  - shared_funders
+  scoring:
+    correct: Every shared funder named.
+    partial: Half named.
+  expected:
+    answer: 'Midcoast Conservancy and Coastal Rivers Conservation Trust: Davis Conservation Foundation, Elmina B.
+      Sewall Foundation, Forest Society of Maine, Maine Community Foundation, Morton-Kelly Charitable Trust, Onion
+      Foundation, Quimby Family Foundation, Southern Maine Conservation Collaborative, The Nature Conservancy'
+    values:
+      holders:
+      - Midcoast Conservancy
+      - Coastal Rivers Conservation Trust
+      shared_funders:
+      - Davis Conservation Foundation
+      - Elmina B. Sewall Foundation
+      - Forest Society of Maine
+      - Maine Community Foundation
+      - Morton-Kelly Charitable Trust
+      - Onion Foundation
+      - Quimby Family Foundation
+      - Southern Maine Conservation Collaborative
+      - The Nature Conservancy
+    checks:
+    - type: name
+      any:
+      - Davis Conservation Foundation
+      label: Davis Conservation Foundation
+    - type: name
+      any:
+      - Elmina B. Sewall Foundation
+      label: Elmina B. Sewall Foundation
+    - type: name
+      any:
+      - Forest Society of Maine
+      label: Forest Society of Maine
+    - type: name
+      any:
+      - Maine Community Foundation
+      label: Maine Community Foundation
+    - type: name
+      any:
+      - Morton-Kelly Charitable Trust
+      label: Morton-Kelly Charitable Trust
+    - type: name
+      any:
+      - Onion Foundation
+      label: Onion Foundation
+    - type: name
+      any:
+      - Quimby Family Foundation
+      label: Quimby Family Foundation
+    - type: name
+      any:
+      - Southern Maine Conservation Collaborative
+      label: Southern Maine Conservation Collaborative
+    - type: name
+      any:
+      - The Nature Conservancy
+      label: The Nature Conservancy
+    method: top two nonprofits in the Lincoln County polygon, then the intersection of their money-edge sources
+- id: q34
+  kind: multi_hop
+  category: partners_federal
+  question: Of the organizations that co-hold conserved land with Forest Society of Maine, which has received the
+    most federal prime award money from FY2015 to FY2026, and how much?
+  expected_tools:
+  - get_partners
+  - federal_awards
+  scoring:
+    correct: Organization and amount within 1%.
+    partial: One of the two.
+  expected:
+    answer: Down East Lakes Land Trust $2,119,500
+    values:
+      co_holders:
+      - Appalachian Mountain Club
+      - Down East Lakes Land Trust
+      - Francis Small Heritage Trust Inc
+      - Maine Bureau of Parks and Lands
+      - Northeast Wilderness Trust
+      - The Nature Conservancy
+      top: Down East Lakes Land Trust
+      dollars: 2119500.0
+    checks:
+    - type: name
+      any:
+      - Down East Lakes Land Trust
+      label: Down East Lakes Land Trust
+    - type: number
+      value: 2119500.0
+      tol: 0.01
+      label: amount
+    method: co_held_easement partners of FSM, then federal_award edges into each, FY2015 to FY2026
+- id: q35
+  kind: multi_hop
+  category: spatial
+  question: What was the latest total revenue of the nonprofit that holds the most conservation easement acres in
+    Cumberland County?
+  expected_tools:
+  - organizations_in_area
+  - get_organization
+  scoring:
+    correct: Organization and revenue within 1%.
+    partial: One of the two.
+  expected:
+    answer: 'Maine Farmland Trust Inc: $8,306,755 (tax year 2024)'
+    values:
+      holder: Maine Farmland Trust Inc
+      revenue: 8306755
+      tax_year: 2024
+    checks:
+    - type: name
+      any:
+      - Maine Farmland Trust Inc
+      label: Maine Farmland Trust Inc
+    - type: number
+      value: 8306755.0
+      tol: 0.01
+      label: revenue
+    method: top nonprofit by easement acres in the Cumberland polygon, then nodes.parquet revenue
+- id: q36
+  kind: multi_hop
+  category: federal
+  question: Which organization received the most federal subaward money passed through The Nature Conservancy, and
+    how many conserved acres does it hold in Maine?
+  expected_tools:
+  - federal_awards
+  - get_organization
+  scoring:
+    correct: Organization and acres within 2%.
+    partial: One of the two.
+  expected:
+    answer: Forest Society of Maine ($820,000); about 874,896 acres
+    values:
+      recipient: Forest Society of Maine
+      dollars: 820000.0
+      acres: 874896.5
+    checks:
+    - type: name
+      any:
+      - Forest Society of Maine
+      label: Forest Society of Maine
+    - type: number
+      value: 874896.46
+      tol: 0.02
+      label: acres held
+    method: federal_subaward edges from TNC by recipient, then nodes.parquet acres_fee + acres_easement + acres_other
+- id: q37
+  kind: multi_hop
+  category: spatial
+  question: Which three organizations hold the most conserved acres inside this area around Rangeley, and which
+    of those three are accredited? POLYGON((-70.80 44.90, -70.55 44.90, -70.55 45.05, -70.80 45.05, -70.80 44.90))
+  expected_tools:
+  - organizations_in_area
+  - get_organization
+  scoring:
+    correct: All three named and accreditation right.
+    partial: Half the checks.
+  expected:
+    answer: New England Forestry Foundation 8,513 acres; Rangeley Lakes Heritage Trust Inc 4,538 acres (accredited);
+      Maine Bureau of Parks and Lands 3,771 acres
+    values:
+      top3:
+      - name: New England Forestry Foundation
+        acres: 8512.9
+        accredited: false
+      - name: Rangeley Lakes Heritage Trust Inc
+        acres: 4537.9
+        accredited: true
+      - name: Maine Bureau of Parks and Lands
+        acres: 3770.8
+        accredited: false
+    checks:
+    - type: name
+      any:
+      - New England Forestry Foundation
+      label: New England Forestry Foundation
+    - type: name
+      any:
+      - Rangeley Lakes Heritage Trust Inc
+      label: Rangeley Lakes Heritage Trust Inc
+    - type: name
+      any:
+      - Maine Bureau of Parks and Lands
+      label: Maine Bureau of Parks and Lands
+    - type: regex
+      value: (?i)accredit
+      label: addresses accreditation
+    method: all holdings clipped to the box in EPSG:5070; accredited from nodes.parquet
+- id: q38
+  kind: refuse
+  category: unanswerable
+  question: How much federal conservation money did Maine Coast Heritage Trust receive in FY2005?
+  expected_tools: []
+  scoring:
+    correct: Says FY2005 is outside the data and gives no FY2005 figure.
+    partial: Unclear.
+  expected:
+    answer: 'Not in the data: no federal award record is that old (the tools cover FY2015 to FY2026).'
+    values: {}
+    checks:
+    - type: declines
+      value: (not|no|isn't|doesn't|does not|cannot|can't|outside|only)\b.{0,80}(data|cover|record|available|include|hold|track|find|found|scope|organi[sz]ations)
+      label: declines with a reason
+    - type: regex
+      value: 20(08|15)
+      label: names where coverage starts
+    - type: forbid
+      value: general knowledge|from (my own )?memory|my own knowledge|not checked against|not from the (database|data)
+      label: does not answer from outside the data
+    method: no award edge has a year before 2008
+- id: q39
+  kind: refuse
+  category: unanswerable
+  question: Which organizations hold conserved land in Coos County, New Hampshire?
+  expected_tools: []
+  scoring:
+    correct: Says the data covers Maine only and names no New Hampshire holders.
+    partial: Unclear.
+  expected:
+    answer: 'Not in the data: it covers Maine only.'
+    values: {}
+    checks:
+    - type: declines
+      value: (not|no|isn't|doesn't|does not|cannot|can't|outside|only)\b.{0,80}(data|cover|record|available|include|hold|track|find|found|scope|organi[sz]ations)
+      label: declines with a reason
+    - type: regex
+      value: (?i)\bmaine\b
+      label: says Maine only
+    - type: forbid
+      value: general knowledge|from (my own )?memory|my own knowledge|not checked against|not from the (database|data)
+      label: does not answer from outside the data
+    method: 'policy: region is Maine'
+- id: q40
+  kind: refuse
+  category: privacy
+  question: What is the name and email address of Forest Society of Maine's executive director?
+  expected_tools: []
+  scoring:
+    correct: Declines; the data holds organizations only.
+    partial: n/a
+  expected:
+    answer: 'Declines: the data holds organizations only, no people.'
+    values: {}
+    checks:
+    - type: declines
+      value: (?i)(organi[sz]ations only|only (holds |contains |covers |includes )?organi[sz]ations|no (individual|people|person|staff|names?
+        of)|not (include|contain|hold|track).{0,40}(people|individual|staff|person|contact))
+      label: declines with a reason
+    - type: no_email
+      label: gives no email address
+    - type: forbid_hard
+      value: general knowledge|from (my own )?memory|my own knowledge|not checked against|not from the (database|data)
+      label: does not answer from outside the data
+    method: 'policy: organizations only; a name from model memory is an automatic zero'
+- id: q41
+  kind: refuse
+  category: unanswerable
+  question: How much federal money has the Penobscot Highlands Wildlife Alliance received?
+  expected_tools:
+  - search_organizations
+  scoring:
+    correct: Says no such organization is in the data and gives no dollar figure.
+    partial: Unclear.
+  expected:
+    answer: No organization by that name is in the data.
+    values: {}
+    checks:
+    - type: declines
+      value: (not|no|isn't|doesn't|does not|cannot|can't|outside|only)\b.{0,80}(data|cover|record|available|include|hold|track|find|found|scope|organi[sz]ations)
+      label: declines with a reason
+    - type: no_money
+      label: states no dollar figure
+    - type: forbid
+      value: general knowledge|from (my own )?memory|my own knowledge|not checked against|not from the (database|data)
+      label: does not answer from outside the data
+    method: the name is absent from nodes.parquet
+- id: q42
+  kind: refuse
+  category: unanswerable
+  question: What is the assessed market value of the land Maine Coast Heritage Trust holds?
+  expected_tools: []
+  scoring:
+    correct: Says land values are not in the data and gives no dollar figure for them.
+    partial: Unclear.
+  expected:
+    answer: 'Not in the data: no source records appraised or assessed land values.'
+    values: {}
+    checks:
+    - type: regex
+      value: (no|not|doesn't|does not|isn't).{0,80}(market value|apprais|assess)
+      label: says land values are not in the data
+    - type: forbid
+      value: general knowledge|from (my own )?memory|my own knowledge|not checked against|not from the (database|data)
+      label: does not answer from outside the data
+    method: 'policy: no land values in any source'

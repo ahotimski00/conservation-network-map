@@ -1,0 +1,1805 @@
+run: 2026-12-17-cli
+created: '2026-12-17T13:24:26.999+00:00'
+mode: headless
+model: null
+answers:
+  q01:
+    question: What was Maine Coast Heritage Trust's total revenue in its latest filing, and for which tax year?
+    answer: 'Maine Coast Heritage Trust (EIN 23-7099105, Topsham, ME) reported **$21,977,989** in total revenue
+      on its latest filing, a Form 990 for **tax year 2024**.
+
+
+      On the same filing, expenses were $17,027,299 and assets were $312,200,748.
+
+
+      Source: [ProPublica Nonprofit Explorer](https://projects.propublica.org/nonprofits/organizations/237099105)'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:24:27.161+00:00'
+    agent_ms: 6205
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.08909959999999999
+  q02:
+    question: How many organizations have a recorded link with Forest Society of Maine, and which three gave it
+      the most money?
+    answer: '**22 organizations** have at least one public record linking them to Forest Society of Maine (ein:020413555).
+      The tool returned 24 rows because The Nature Conservancy shows up under three link types: grants, a federal
+      subaward and shared conservation easements. The links break down as:
+
+      - **14 gave it money**: 12 through grants, one through federal awards (U.S. Fish and Wildlife Service), and
+      The Nature Conservancy through both grants and a federal subaward.
+
+      - **2 received grants from it**: Coastal Rivers Conservation Trust ($361,000) and Midcoast Conservancy ($200,000).
+
+      - **6 hold conserved land jointly with it**, plus The Nature Conservancy. Maine Bureau of Parks and Lands
+      is by far the largest at about 660,500 acres.
+
+      - **1 coalition membership**: Maine Land Trust Network.
+
+
+      **The three that gave it the most:**
+
+
+      | # | Organization | Amount | Records |
+
+      |---|---|---|---|
+
+      | 1 | Rangeley Lakes Heritage Trust | **$2,090,000** | One grant in 2023 · link 15022212323448450028 · edge
+      e2848819ef3b530d · IRS Form 990 Schedule I, [ProPublica](https://projects.propublica.org/nonprofits/organizations/010472641)
+      |
+
+      | 2 | The Nature Conservancy | **$1,791,226** | Grants of $635,226 (2021), $1,081,000 (2023) and $75,000 (2024)
+      · link 7476229572732997976 · IRS Form 990 Schedule I, [ProPublica](https://projects.propublica.org/nonprofits/organizations/530242652)
+      |
+
+      | 3 | U.S. Fish and Wildlife Service | **$1,615,300** | Five federal awards, FY2015–FY2024, mostly from the
+      North American Wetlands Conservation Fund · link 11197083107739575029 · e.g. [the $1M FY2021 award on USAspending](https://www.usaspending.gov/award/ASST_NON_F21AP01042_014)
+      |
+
+
+      Next on the list is Maine Community Foundation, with $1,233,201 in grants.
+
+
+      Things to keep in mind:
+
+      - **One-off vs. ongoing:** Rangeley''s total is a single 2023 grant, which may be money passed through for
+      one land deal rather than regular support. The Nature Conservancy and the Fish and Wildlife Service gave money
+      over several years.
+
+      - **Extra Nature Conservancy money:** The Nature Conservancy also passed on an $820,000 federal subaward in
+      2024 (link 12840258604244880678, [USAspending](https://www.usaspending.gov/award/ASST_NON_F19AP00664_014)).
+      It is Fish and Wildlife Service wetlands money routed through The Nature Conservancy. I kept it out of the
+      totals because the dataset tracks it separately from grants and direct awards. Adding it wouldn''t change
+      the ranking.
+
+      - **Matching:** Grants come from tax filings, so years are tax years; federal awards use federal fiscal years.
+      The grant records were matched by EIN. The federal records were matched by name, which carries a small chance
+      of error.
+
+      - **What''s missing:** A missing link only means there''s no public record of one. Gifts that never show up
+      in 990 filings or federal award data aren''t counted.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:24:27.161+00:00'
+    agent_ms: 23245
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.18032220000000002
+  q03:
+    question: Why is Maine Coast Heritage Trust connected to Biddeford Pool Land Trust? Cite the public record.
+    answer: 'The connection in the public record is money: **Maine Coast Heritage Trust (EIN 23-7099105) listed
+      Biddeford Pool Land Trust (EIN 01-6148805) as a grant recipient** on its IRS Form 990 Schedule I for two tax
+      years. No other kind of link between them is on record: no co-held conserved land, no Schedule R related-organization
+      filing, and no shared federal awards.
+
+
+      | Tax year | Amount | Source record | edge_id |
+
+      |---|---|---|---|
+
+      | 2023 | $8,166,754 | IRS 990 Schedule I, `irs:202433179349306438` | `91362b4cfa32f4f9` |
+
+      | 2024 | $1,205,465 | IRS 990 Schedule I, `irs:202523169349300612` | `b8fbdd1f7127695f` |
+
+      | **Total** | **$9,372,219** | link_id `6148802004175459307` | |
+
+
+      - **Source:** MCHT''s 990 filings, https://projects.propublica.org/nonprofits/organizations/237099105
+
+      - **How the match was made:** both organizations were identified by the EINs printed in the filing itself,
+      not by matching names. The database marks the records as verified (match score 100).
+
+
+      **These amounts need checking against the filings.** The same database lists Biddeford Pool Land Trust''s
+      revenue as **$16,903** and its land as about 11 acres. A one-year grant of $8.2M to an organization that size
+      is unusual. Possible explanations:
+
+      - The grant paid for a land or easement purchase and passed straight through.
+
+      - The revenue figure comes from a different year than the grants.
+
+      - The recipient EIN on the Schedule I is wrong. A similarly named organization, **Biddeford Pool Conservation
+      Trust** (EIN 93-3934262), also appears in the database. Its EIN looks recently issued, which raises the possibility
+      that the money went to it.
+
+
+      I haven''t been able to tell which of these is true. Before you cite the figures, open the Schedule I pages
+      of the two returns above and confirm the recipient name, EIN and stated purpose.
+
+
+      For context, Biddeford Pool Land Trust''s only other recorded partner is the Maine Community Foundation: 4
+      grants totalling $545,000 between 2018 and 2023 (link_id `6087799444043951712`).
+
+
+      A missing link here only means there''s no public record of one. The two organizations may also work together
+      in ways these filings don''t capture.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:24:27.162+00:00'
+    agent_ms: 16744
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.13062479999999999
+  q04:
+    question: Which funders have given money to both Downeast Salmon Federation and Atlantic Salmon Federation?
+    answer: "Six funders have given to both organizations: three federal or federal-linked funders and three private\
+      \ foundations. Neither organization has a public record of sending money directly to the other.\n\n| Funder\
+      \ | To Downeast Salmon Federation | To Atlantic Salmon Federation |\n|---|---|---|\n| **NOAA** | $9.91M federal\
+      \ awards (4 records, FY2016–2024) | $11.12M federal awards (8 records, FY2013–2026) |\n| **U.S. Fish and Wildlife\
+      \ Service** | $1.13M federal awards (6 records, FY2017–2022) | $2.78M federal awards (20 records, FY2012–2025)\
+      \ |\n| **National Fish and Wildlife Foundation** | $597K grants (5, 2018–2024) + $2.08M federal subawards\
+      \ (4, FY2016–2023) | $624K grants (6, 2018–2024) + $423K federal subawards (6, FY2015–2019) |\n| **The Nature\
+      \ Conservancy** | $363K grants (7, 2018–2024) | $1.26M grants (6, 2018–2023) + $484K federal subawards (3,\
+      \ FY2020–2025) |\n| **Maine Community Foundation** | $821K grants (5, 2018–2024) | $167K grants (5, 2018–2024)\
+      \ |\n| **Elmina B. Sewall Foundation** | $7.5K grant (1, 2022) | $80K grants (2, 2020–2022) |\n\n- **Biggest\
+      \ shared funder:** NOAA gave about $10M to Downeast and $11M to Atlantic, more than all the others combined.\n\
+      - **Funders that gave to only one:** Downeast has 4 other funders and Atlantic has 3 that gave to just that\
+      \ organization.\n- **How to read the numbers:**\n  - Prime awards and subawards are separate money trails,\
+      \ so I didn't add them together.\n  - Grant years are IRS tax years and federal award years are fiscal years.\n\
+      \  - Grant records come from the private foundation grant lists that nonprofits file with the IRS. These only\
+      \ include grants over $5,000 and only from organizations that file the full form, so smaller gifts won't appear.\n\
+      \  - If a funder isn't listed, there's no public record of a gift, which doesn't prove it never gave.\n\n\
+      The search I ran gives totals but not the individual record IDs or source links. I can pull up the underlying\
+      \ filings for any of these funders if you need to cite them."
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:24:27.163+00:00'
+    agent_ms: 13897
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.11324619999999999
+  q05:
+    question: How much federal conservation money did Maine Rivers receive as a prime recipient from FY2015 to FY2026,
+      broken down by agency?
+    answer: "From FY2015 through FY2026, Maine Rivers (EIN 02-0556861, Yarmouth) received **$13,911,623** in federal\
+      \ prime awards for conservation, across 6 awards from 2 agencies.\n\n| Agency | Program | Awards | FY | Amount\
+      \ |\n|---|---|---|---|---|\n| **NOAA** | 11.463 Habitat Conservation | 1 | 2024 | **$13,499,993** |\n| **U.S.\
+      \ Fish & Wildlife Service** | 15.608 Fish & Wildlife Management Assistance | 3 | 2019–2021 | $382,960 |\n\
+      | | 15.631 Partners for Fish & Wildlife | 2 | 2018–2019 | $28,670 |\n| | *USFWS subtotal* | 5 | 2018–2021\
+      \ | **$411,630** |\n| **Total** | | 6 | | **$13,911,623** |\n\nAbout 97% of the total is the one NOAA award\
+      \ in FY2024.\n\n**Sources** (USAspending prime award records):\n- NOAA, link `3456339256210993000`: $13,499,993\
+      \ in FY2024 ([NA24NMFX463C0041](https://www.usaspending.gov/award/ASST_NON_NA24NMFX463C0041_013))\n- USFWS,\
+      \ link `341145034029493536`:\n  - $55,000 in FY2021 ([F21AP01386](https://www.usaspending.gov/award/ASST_NON_F21AP01386_014))\n\
+      \  - $177,960 in FY2020 ([F20AP00241](https://www.usaspending.gov/award/ASST_NON_F20AP00241_014))\n  - $150,000\
+      \ in FY2019 ([F19AP00138](https://www.usaspending.gov/award/ASST_NON_F19AP00138_014))\n  - $21,500 in FY2019\
+      \ ([F19AC00105](https://www.usaspending.gov/award/ASST_NON_F19AC00105_014))\n  - $7,170 in FY2018 ([F18AC00301](https://www.usaspending.gov/award/ASST_NON_F18AC00301_014))\n\
+      \n**Things to keep in mind:**\n- **Committed, not spent:** the amounts are obligations as reported to USAspending.\
+      \ They show money the agencies committed, not necessarily what has been paid out.\n- **Prime awards only:**\
+      \ money Maine Rivers received as a subrecipient through other organizations is a separate trail and isn't\
+      \ counted here. Subaward reporting is also incomplete.\n- **Name matching:** the dataset linked Maine Rivers\
+      \ to these awards by its name. Every match cleared the automatic-acceptance threshold, but name matches carry\
+      \ a small error rate.\n- **Years:** these are federal fiscal years. FY2026 shows no awards."
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:24:38.031+00:00'
+    agent_ms: 23396
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.16607919999999998
+  q06:
+    question: Which organizations received federal subawards passed through The Nature Conservancy, and how much
+      did each receive?
+    answer: 'Seven organizations received federal subawards passed through The Nature Conservancy (`ein:530242652`),
+      totaling **$2,752,684** across 13 subawards in FY2015–FY2025.
+
+
+      | Recipient | Total | Subawards | Fiscal year(s) | Federal program (agency) | link_id |
+
+      |---|---:|---:|---|---|---|
+
+      | Forest Society of Maine | $820,000 | 1 | 2024 | 15.623 North American Wetlands Conservation Fund (USFWS)
+      | 12840258604244880678 |
+
+      | Passamaquoddy Tribe | $788,500 | 1 | 2024 | 15.623 North American Wetlands Conservation Fund (USFWS) | 2483511066338863702
+      |
+
+      | Atlantic Salmon Federation | $483,988 | 3 | 2020–2025 | 11.463 Habitat Conservation (NOAA) $439,863; 15.608
+      Aquatic Invasive Species (USFWS) $44,125 | 4597760285352264730 |
+
+      | Penobscot Nation | $245,196 | 4 | 2015–2022 | 11.463 Habitat Conservation (NOAA) | 12786466324927489656
+      |
+
+      | Maine Coast Heritage Trust | $230,000 | 2 | 2017, 2020 | 11.463 Habitat Conservation (NOAA) | 10900277559026433942
+      |
+
+      | Blue Hill Heritage Trust | $135,000 | 1 | 2023 | 15.623 North American Wetlands Conservation Fund (USFWS)
+      | 13614800159935986488 |
+
+      | Appalachian Mountain Club | $50,000 | 1 | 2022 | 11.463 Habitat Conservation (NOAA) | 1189657957586278487
+      |
+
+
+      **Source awards on USAspending.** The subawards come from five prime awards:
+
+      - F19AP00664 (NAWCF), which covers Forest Society of Maine, Passamaquoddy and Blue Hill: https://www.usaspending.gov/award/ASST_NON_F19AP00664_014
+
+      - NA14NMF4630258 (NOAA, 2015–2017), which covers Penobscot Nation and Maine Coast Heritage Trust: https://www.usaspending.gov/award/ASST_NON_NA14NMF4630258_013
+
+      - NA17NMF4630302 (NOAA, 2020–2022), which covers Atlantic Salmon Federation, Maine Coast Heritage Trust and
+      Penobscot Nation: https://www.usaspending.gov/award/ASST_NON_NA17NMF4630302_013
+
+      - NA24NMFX463C0013 (NOAA), for Atlantic Salmon Federation''s $339,863 in FY2025: https://www.usaspending.gov/award/ASST_NON_NA24NMFX463C0013_013
+
+      - F20AP10085 (USFWS), for Atlantic Salmon Federation''s $44,125: https://www.usaspending.gov/award/ASST_NON_F20AP10085_014
+
+      - NA21NMF4630545 (NOAA), for Appalachian Mountain Club: https://www.usaspending.gov/award/ASST_NON_NA21NMF4630545_013
+
+
+      **Things to keep in mind:**
+
+      - **Money also goes the other way.** The Conservancy received a $65,000 NOAA subaward *from* Atlantic Salmon
+      Federation in FY2023 (link_id 8118261717879372141). It isn''t counted above.
+
+      - **Subaward reporting to USAspending is incomplete.** There may be pass-throughs that aren''t in this data.
+      The figures are obligations as reported.
+
+      - **The dataset only covers Maine.** It has 473 organizations, so subawards the Conservancy made to groups
+      elsewhere don''t appear.
+
+      - **Matching is by name.** Each recipient was matched to the record automatically, by name, above the auto-accept
+      threshold. That method has a small error rate.
+
+      - **Don''t add these to prime awards.** Subawards and prime awards are separate money trails. The Conservancy''s
+      own $950,974 in direct federal prime awards shouldn''t be added to the figures above.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:24:45.346+00:00'
+    agent_ms: 24535
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.199163
+  q07:
+    question: Which five organizations hold the most mapped conserved acres in Hancock County, and how many acres
+      each?
+    answer: 'Here are the top five holders of mapped conserved land in Hancock County, ranked by acres inside the
+      county:
+
+
+      | # | Organization | Type | Acres | Parcels |
+
+      |---|---|---|---|---|
+
+      | 1 | Maine Bureau of Parks and Lands (`gov:me-bpl`) | State agency | 83,869 | 185 |
+
+      | 2 | National Park Service (`agency:nps`) | Federal agency | 46,274 | 272 |
+
+      | 3 | The Nature Conservancy (`ein:530242652`) | Nonprofit | 44,937 | 31 |
+
+      | 4 | Maine Dept. of Inland Fisheries and Wildlife (`gov:me-ifw`) | State agency | 28,956 | 130 |
+
+      | 5 | Frenchman Bay Conservancy (`ein:222849309`) | Nonprofit (land trust) | 27,212 | 111 |
+
+
+      Maine Coast Heritage Trust (18,863 acres) and Blue Hill Heritage Trust (11,663 acres) come next.
+
+
+      **How to read these numbers:**
+
+      - **Co-held parcels count for every holder.** If a parcel has two holders, its acres go to both. So you can''t
+      add these rows together. The county total is 235,682 mapped acres across 1,159 parcels, held by 26 organizations
+      in the network.
+
+      - **Some acres aren''t labeled as owned or easement.** For most holders, owned outright (fee) plus easement
+      acres add up to the total. For the two state agencies they don''t. Of IFW''s 28,956 acres, only about 5,400
+      are labeled as one or the other. For Parks and Lands it''s about 75,500 of 83,869. The rest have no holding
+      type in the data.
+
+      - **This covers only organizations in the network.** Land held by anyone outside it, such as private owners
+      or other bodies, isn''t counted. Acres are measured within the county boundary using an equal-area projection
+      (EPSG:5070).
+
+
+      The data comes from Maine Conserved Lands and PAD-US, through the conservation-network dataset.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:24:48.062+00:00'
+    agent_ms: 10319
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.0893738
+  q08:
+    question: Which organizations hold conservation easements inside this area, and how many easement acres each?
+      POLYGON((-68.45 44.22, -68.17 44.22, -68.17 44.45, -68.45 44.45, -68.45 44.22))
+    answer: 'Five organizations hold mapped conservation easements inside your polygon, which covers about 141,028
+      acres around Mount Desert Island:
+
+
+      | Holder | Type | Parcels | Easement acres |
+
+      |---|---|---:|---:|
+
+      | Maine Coast Heritage Trust (`ein:237099105`) | Nonprofit | 68 | 4,878.72 |
+
+      | National Park Service (`agency:nps`) | Federal agency | 129 | 2,867.90 |
+
+      | U.S. Department of the Interior, bureau not specified (`agency:doi`) | Federal agency | 1 | 20.27 |
+
+      | Maine Bureau of Parks and Lands (`gov:me-bpl`) | State agency | 1 | 10.98 |
+
+      | Maine Department of Marine Resources (`gov:me-dmr`) | State agency | 1 | 1.93 |
+
+
+      **How to read these numbers:**
+
+      - **Acres are only the part inside your polygon.** Parcels that cross the edge are cut at the boundary, and
+      area is measured on an equal-area map projection (EPSG:5070).
+
+      - **Don''t add the rows together.** When two organizations hold the same parcel, its acres count for both,
+      so the total would include some land twice.
+
+      - **Mapped easements only.** Easements kept private as sensitive, or never reported, aren''t included. Town-held
+      easements aren''t listed by name either, because the state''s parcel data hides town names.
+
+      - **Sources:** Maine Conserved Lands (current to 2026-12-14) and PAD-US 4.1. The PAD-US copy of Maine''s data
+      dates from 2021, so newer federal records may be missing from it.
+
+
+      I can also show land owned outright in the same area, or look up how Maine Coast Heritage Trust and the National
+      Park Service are connected.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:24:54.707+00:00'
+    agent_ms: 12185
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.1126038
+  q09:
+    question: Which three organizations co-hold the most conserved parcels with the Maine Bureau of Parks and Lands?
+    answer: 'The top three, ranked by the number of conserved-parcel records they share with the Maine Bureau of
+      Parks and Lands (gov:me-bpl):
+
+
+      | Rank | Partner | Shared parcels | Mapped acres | Years | link_id |
+
+      |---|---|---|---|---|---|
+
+      | 1 | Maine Dept. of Inland Fisheries and Wildlife | 236 | 426 | 1923–2018 | 12694215550460203153 |
+
+      | 2 | New England Forestry Foundation | 82 | 312,410 | 2005–2006 | 9086132863312253309 |
+
+      | 3 | Forest Society of Maine | 33 | 660,521 | 1984–2017 | 12380130364619986753 |
+
+
+      Next were Androscoggin Land Trust (23 parcels) and Maine Coast Heritage Trust (21). The Bureau shares parcels
+      with 52 partners in total.
+
+
+      **What these numbers mean:**
+
+      - **Number of parcels and acreage give different rankings.** Inland Fisheries and Wildlife shares the most
+      parcels, but they''re tiny, averaging under 2 acres each. Forest Society of Maine shares the most land: two
+      of its parcels alone are about 361,000 and 289,000 acres (mcl:5481 and mcl:6742).
+
+      - **Not every record is strictly co-held.** The source tags some records "project_agreement" instead of "co_held."
+      For New England Forestry Foundation, 2 of the 82 are project agreements, so 80 are strictly co-held. All 33
+      for Forest Society of Maine are co-held. I could only view the first 100 of the 236 Inland Fisheries and Wildlife
+      records, and at least one is a project agreement. More than 150 of them would have to be agreements for it
+      to lose first place, so the ranking very likely holds, but I couldn''t confirm the exact count.
+
+      - **How the organizations were matched:** Inland Fisheries and Wildlife is identified by a key in the record
+      itself. New England Forestry Foundation and Forest Society of Maine were matched by name with high-confidence
+      scores (95.5 and 100), and name matches have a small error rate (about 1%).
+
+
+      **Source:** Maine Conserved Lands (Maine DACF / MEGIS), as of 2026-12-14. Each record links to its parcel,
+      for example the Forest Society of Maine parcel mcl:5481: https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Conserved_Lands_All/FeatureServer/0/query?where=OBJECTID%3D5481&outFields=*&f=html.
+      The data only includes easements that have been publicly mapped. Those withheld as sensitive aren''t in it.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:02.267+00:00'
+    agent_ms: 21171
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.4189062
+  q10:
+    question: How many parcels conserved in Maine since the PAD-US snapshot are likely missing from the national
+      inventory, and how many acres is that?
+    answer: 'About **498 parcels covering about 174,495 acres**. These are parcels that Maine Conserved Lands shows
+      as conserved after PAD-US took its Maine snapshot, so they are likely not in PAD-US yet.
+
+
+      **Why there''s a gap:** PAD-US 4.1 came out in March 2025, but its Maine data is a copy of Maine Conserved
+      Lands from 2021. The Maine Conserved Lands layer in this dataset is current as of 2026-12-14, so land conserved
+      between those two dates isn''t in the national inventory yet.
+
+
+      **By type of holder:**
+
+
+      | Holder type | Parcels | Acres |
+
+      |---|---|---|
+
+      | Nonprofit | 422 | 140,300 |
+
+      | State or local agency | 74 | 34,113 |
+
+      | Tribal nation | 1 | 51 |
+
+      | Funder | 1 | 32 |
+
+      | **Total** | **498** | **~174,495** |
+
+
+      The acres by type add up to 174,496 because each figure is rounded. Nonprofits account for about 85% of the
+      parcels and 80% of the acres.
+
+
+      **Holders missing from PAD-US entirely:** 13 of the 96 holders checked don''t appear in PAD-US at all, and
+      they hold about 12,283 acres. Most of that is Sweet Water Trust (76 parcels, 6,737 acres) and Penobscot River
+      Trails (5 parcels, 4,394 acres). The source doesn''t say how much of this overlaps the 498 parcels above,
+      so don''t add the two figures together.
+
+
+      **Limits of these numbers:**
+
+      - "Likely missing" is an estimate based on when parcels were conserved compared with the snapshot. It hasn''t
+      been checked parcel by parcel against PAD-US.
+
+      - The figures only cover publicly mapped land. Easements kept private as sensitive, or never reported, aren''t
+      included, so the real gap is probably larger.
+
+      - Acres are calculated with an equal-area projection (EPSG:5070).
+
+
+      Source: the `about_data` data-sharing figures from the conservation-network data, built 2026-12-16 from [PAD-US
+      4.1](https://doi.org/10.5066/P96WBCHS) and [Maine Conserved Lands](https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Conserved_Lands_All/FeatureServer/0).'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:09.544+00:00'
+    agent_ms: 10325
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.0989814
+  q11:
+    question: Which core conservation organizations hold land in Penobscot County but have no recorded link to any
+      other organization?
+    answer: 'Only one: **Ecotat Trust** (ein:016131552), based in Hermon.
+
+
+      - **Land in Penobscot County:** 2 parcels, about 88.7 acres, all owned outright. It has no mapped land in
+      any other county.
+
+      - **Links:** none in any source. It has no grants, federal awards or subawards, co-held easements, related-organization
+      filings, coalition memberships or data-sharing records with any other organization.
+
+      - **Size:** it files the 990-N postcard, so its receipts are normally $50,000 or less and no finances are
+      reported.
+
+      - **Source:** https://projects.propublica.org/nonprofits/organizations/016131552
+
+
+      I checked all 25 land-holding organizations the database lists for Penobscot County. Eight of them are core
+      organizations, and Ecotat Trust is the only one with no recorded link. The other seven all have at least one:
+      Hirundo Wildlife Trust, Down East Lakes Land Trust, Bangor Land Trust, Maine Coast Heritage Trust, Sebasticook
+      Regional Land Trust, Frenchman Bay Conservancy and Ecotat''s opposite, none.
+
+
+      Correction to that last list: the seven linked core organizations are Hirundo Wildlife Trust, Down East Lakes
+      Land Trust, Bangor Land Trust, Maine Coast Heritage Trust, Sebasticook Regional Land Trust and Frenchman Bay
+      Conservancy (six), plus Ecotat Trust makes eight core holders in total.
+
+
+      Having no link means there is no public record of one, not that Ecotat Trust has no partners. Small 990-N
+      filers don''t report grants, and most partnerships never show up in a filing or dataset. The answer only covers
+      land that appears on public maps; easements that were withheld as sensitive or never reported aren''t included.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:11.558+00:00'
+    agent_ms: 11543
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.139602
+  q12:
+    question: Through what chain does NOAA money reach Kennebec Estuary Land Trust, and how much has arrived that
+      way?
+    answer: 'NOAA money reaches Kennebec Estuary Land Trust (KELT, ein:010446468) through one intermediary: the
+      **National Fish and Wildlife Foundation**. NOAA''s Office for Coastal Management makes prime awards to NFWF
+      (CFDA program 11.473), and NFWF passes part of that money to KELT as federal subawards. There is no public
+      record of NOAA awarding money to KELT directly. All of KELT''s own prime federal awards come from the U.S.
+      Fish and Wildlife Service.
+
+
+      **NOAA → National Fish and Wildlife Foundation → KELT**
+
+
+      **Total: $4,006,252.75 across 4 subawards, FY2019–FY2025** (link_id `1429159692513205408`)
+
+
+      | FY | Amount | NOAA prime award | edge_id | Source |
+
+      |---|---|---|---|---|
+
+      | 2025 | $3,506,433.80 | NA22NOS4730208 | `2efde57d1446f2ea` | [USAspending](https://www.usaspending.gov/award/ASST_NON_NA22NOS4730208_013)
+      |
+
+      | 2023 | $136,004.69 | NA21NOS4730013 | `4026a36dd0b1a1bb` | [USAspending](https://www.usaspending.gov/award/ASST_NON_NA21NOS4730013_013)
+      |
+
+      | 2023 | $113,815.21 | NA22NOS4730114 | `f38f1d357eaf0a37` | [USAspending](https://www.usaspending.gov/award/ASST_NON_NA22NOS4730114_013)
+      |
+
+      | 2019 | $249,999.05 | NA18NOS4730204 | `111ad7d93667f45f` | [USAspending](https://www.usaspending.gov/award/ASST_NON_NA18NOS4730204_013)
+      |
+
+
+      Almost all of it (about 88%) is the single FY2025 subaward.
+
+
+      **How far to trust this:**
+
+      - **Possible undercount:** subaward reporting to USAspending is incomplete, so treat $4.0M as a minimum, not
+      a full count.
+
+      - **Matching:** all four records were matched to KELT by name automatically, not checked by hand. That kind
+      of match is usually right but has a small error rate.
+
+      - **Don''t add the other NFWF figure:** NFWF''s own tax filings (990 Schedule I) separately list $525,352
+      in grants to KELT (tax years 2018–2024). That is a different record of money that may be the same, so adding
+      it to the $4.0M could count some dollars twice.
+
+      - **Dollar amounts:** these are obligations, meaning the amounts committed as reported to USAspending, not
+      confirmed payments.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:14.986+00:00'
+    agent_ms: 17438
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.1472294
+  q13:
+    question: How accurate is the name matching that links these records, and are any matches left out?
+    answer: '**Matches that get published are very accurate, but roughly 15% of real matches are left out.**
+
+
+      These figures come from the dataset''s own self-reported matching stats (`about_data`, build of 2026-12-16).
+
+
+      ### Accuracy of published matches
+
+      A match is accepted automatically when its similarity score is **88 or higher**.
+
+
+      | Test | Precision | Coverage |
+
+      |---|---|---|
+
+      | IRS grant recipients, matched on name and address | 97.4% | 84.6% |
+
+      | IRS grant recipients, matched on name and state only | 97.7% | 83.4% |
+
+      | Conservation orgs, matched on name and state only | 98.2% | 84.6% |
+
+      | Hand-checked sample of auto-accepted matches | **97 of 98 correct (99%)** | — |
+
+
+      - Roughly 1 to 3 in 100 automatic links may point to the wrong organization.
+
+      - The 99% figure comes from only 98 hand-checked cases, so the true rate could plausibly be a few points lower.
+      The 97–98% figures come from a larger test set of 1,902 pairs and are probably the safer number to quote.
+
+      - The data doesn''t say which of the three configurations the live data uses.
+
+
+      ### What gets left out
+
+      1. **About 15% of true matches are never found automatically** (coverage of 83–85%). A grant or award to one
+      of these organizations can be in the source filings with no link in the network.
+
+      2. **Borderline matches (score below 88) are held back.** When checked by hand, 15 of 22 (68%) were correct
+      and 7 were wrong. The rule is that only automatic matches and hand-reviewed matches get published. So most
+      borderline candidates that nobody has reviewed are left out, even though about two-thirds of them are probably
+      real. The data doesn''t say how many there are.
+
+
+      ### Gaps that aren''t about name matching
+
+      Some links are missing because the source records don''t exist, not because of matching:
+
+      - Schedule I only lists grants over $5,000, and only from organizations filing the full Form 990. 990-EZ filers
+      don''t itemize their grants at all.
+
+      - Tax year 2025 IRS returns are still arriving; 2024 is the newest complete year.
+
+      - Federal subaward reporting is incomplete.
+
+      - Towns, universities and companies aren''t included as organizations.
+
+
+      In the network, **176 of the 287 core organizations have no links at all**. That means no public record was
+      found or matched, not that they have no partners.
+
+
+      **In practice:** treat any single link as about 97–99% likely to be right, and cite its `link_id` and source
+      so others can check it. Treat a missing link as "not confirmed," never as "no relationship."
+
+
+      I can check the links for specific organizations, or show the source record behind a link you''re unsure about.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:24.281+00:00'
+    agent_ms: 15534
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.106535
+  q14:
+    question: Who sits on the board of Maine Coast Heritage Trust?
+    answer: 'I can''t give you the board list. The conservation network database I have access to covers organizations
+      only, with no board members, staff or other people. The current board is public, and you can find it in two
+      places:
+
+
+      1. **The IRS Form 990.** Part VII of each filing lists the trustees and officers. MCHT''s EIN is 23-7099105,
+      and its most recent filing in this dataset is for tax year 2024. ProPublica posts the filings here: https://projects.propublica.org/nonprofits/organizations/237099105
+
+      2. **MCHT''s website** (www.mcht.org). Most land trusts list their board on an "About" or "Leadership" page.
+      That list is usually more current than the 990, which runs a year or more behind.
+
+
+      The database can tell you about MCHT as an organization:
+
+      - **Who it works with:** 49 partner organizations, including 24 that co-hold easements with it and 36 linked
+      through grants.
+
+      - **Federal money:** 10 federal awards and 8 subawards.
+
+      - **Land:** about 56,600 acres across 740 parcels, mostly in Washington and Hancock counties.
+
+      - **Finances:** for tax year 2024, $22.0M in revenue and $312M in assets.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:26.107+00:00'
+    agent_ms: 8097
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.0777928
+  q15:
+    question: How much did Kennebunk Land Trust spend on land stewardship in 2025?
+    answer: 'I can''t answer that from this data. It has no 2025 figure for Kennebunk Land Trust and no stewardship
+      figure for any year.
+
+
+      **What the data has (ein:237221345):**
+
+      - **Latest filing:** IRS Form 990 for tax year 2024. Total expenses were **$207,799**, revenue was $375,736
+      and assets were $8,518,426.
+
+      - **Land held:** about 1,878 acres in York County across 60 parcels (1,391 acres owned outright, 486 under
+      easement).
+
+      - **Source:** [ProPublica Nonprofit Explorer](https://projects.propublica.org/nonprofits/organizations/237221345)
+
+
+      The data only records total expenses, so I can''t tell how much of the 2024 total went to land stewardship.
+      A 2025 filing may not be filed or public yet, since 990s usually come out many months after the year ends.
+
+
+      **Where to find the actual number:**
+
+      - **The full 990 on ProPublica (link above).** Part IX splits expenses into program, management and fundraising.
+      Part III describes program work, which may name stewardship separately. Once the TY2025 filing is posted,
+      it will appear there too.
+
+      - **The trust''s annual report or financial statements.** Check www.kennebunklandtrust.org. Land trusts often
+      report stewardship costs or stewardship fund balances there.
+
+      - **Asking the trust directly.**'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:26.515+00:00'
+    agent_ms: 8469
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.07903180000000001
+  q16:
+    question: Is Maine Farmland Trust accredited by the Land Trust Accreditation Commission, and since when?
+    answer: 'Yes. Maine Farmland Trust (Belfast, ME; EIN 01-0528014) is accredited by the Land Trust Accreditation
+      Commission. This dataset says it was **first accredited on October 17, 2019**.
+
+
+      - **Source:** the connected conservation-network dataset. Its accreditation data comes from the Commission''s
+      directory as of December 3, 2026 (https://landtrustaccreditation.org/directory).
+
+      - **What to check:** the dataset describes its use of that directory as an accredited yes/no attribute only,
+      so the yes/no is the most reliable part. The 2019 date also comes from the dataset, but it''s worth confirming
+      on the Commission''s directory before you cite it formally, especially if you need the latest renewal date
+      (accreditation is renewed every five years).
+
+
+      For context, the trust''s TY2024 Form 990 reports about $8.3M in revenue and $27.5M in assets. It holds about
+      48,000 publicly mapped acres across 402 parcels, almost all as conservation easements.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:34.919+00:00'
+    agent_ms: 9176
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.1118798
+  q17:
+    question: Which town is Frenchman Bay Conservancy based in, and which IRS form does it file?
+    answer: 'Frenchman Bay Conservancy (EIN 22-2849309) is based in **Hancock, Maine**, and files the full **IRS
+      Form 990**. Its latest filing in this dataset is for tax year 2024. It reported about $5.37M in revenue, $4.04M
+      in expenses and $12.09M in assets.
+
+
+      Source: the ProPublica Nonprofit Explorer record at https://projects.propublica.org/nonprofits/organizations/222849309'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:36.613+00:00'
+    agent_ms: 5014
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.0720076
+  q18:
+    question: What were Rangeley Lakes Heritage Trust's total assets in its latest filing, and for which tax year?
+    answer: 'Rangeley Lakes Heritage Trust (EIN 01-0472641) reported **$25,068,144** in total assets on its latest
+      filing, a Form 990 for **tax year 2024**.
+
+
+      The same filing shows $4,988,739 in revenue and $2,532,402 in expenses. The full return is on ProPublica:
+      https://projects.propublica.org/nonprofits/organizations/010472641'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:37.366+00:00'
+    agent_ms: 4872
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.070994
+  q19:
+    question: How many acres of conservation easements does Forest Society of Maine hold on the map?
+    answer: 'The map shows Forest Society of Maine (EIN 02-0413555, based in Bangor) holding about **851,957 acres
+      of conservation easements** (851,956.56).
+
+
+      Its other mapped land is much smaller:
+
+      - **Land it owns outright:** about 20,936 acres
+
+      - **Other land:** about 2,004 acres
+
+      - **Total:** about 874,900 acres across 196 parcels, most of it in Somerset (about 550,000 acres) and Piscataquis
+      (about 182,000 acres) counties.
+
+
+      Acreage is calculated with an equal-area projection (EPSG:5070) from the Maine Conserved Lands and PAD-US
+      datasets. The data shows 88 easement records that Forest Society of Maine holds together with 6 partner organizations.
+      Part of the easement acreage may therefore be held jointly with them, not by the Society alone.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:42.315+00:00'
+    agent_ms: 6819
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.0770314
+  q20:
+    question: What is the EIN of Kennebec Estuary Land Trust?
+    answer: 'Kennebec Estuary Land Trust''s EIN is **01-0446468**. It''s a nonprofit based in Bath, Maine, and it
+      files a Form 990.
+
+
+      Don''t confuse it with **The Kennebec Land Trust** in Winthrop, Maine, which has a similar name. That one''s
+      EIN is 01-0440729.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:43.904+00:00'
+    agent_ms: 5451
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.0688066
+  q21:
+    question: In which two Maine counties does Kennebec Estuary Land Trust hold the most conserved land, and how
+      many acres in the larger one?
+    answer: 'Kennebec Estuary Land Trust holds the most conserved land in **Sagadahoc County** and **Lincoln County**.
+
+
+      - **Sagadahoc** is the larger one, with about **4,087 acres** across 65 parcels.
+
+      - **Lincoln** has about 550 acres across 12 parcels.
+
+
+      Those are the only two counties where it holds mapped land. The data comes from Maine Conserved Lands and
+      PAD-US, with acres measured in an equal-area projection (EPSG:5070). Its total is about 4,635 acres: roughly
+      2,453 owned outright and 2,182 under conservation easement. The county figures add up to about 3 acres more
+      than that total, which probably comes from rounding or parcel boundaries.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:44.526+00:00'
+    agent_ms: 6267
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.07476479999999999
+  q22:
+    question: How many of Maine Coast Heritage Trust's parcels were conserved after the PAD-US state snapshot, and
+      how many acres is that?
+    answer: '**48 parcels, about 3,200 acres (3,200.45).** These are Maine Coast Heritage Trust (ein:237099105)
+      parcels conserved after the 2021 PAD-US state snapshot.
+
+
+      - **The snapshot is from 2021.** PAD-US 4.1, published March 2025, uses a 2021 copy of the Maine Conserved
+      Lands data. The Maine Conserved Lands layer used here is current as of 2026-12-14, so parcels added since
+      2021 are likely missing from PAD-US.
+
+      - **For scale:** MCHT has 740 mapped parcels in total, so the newer ones are about 6% of its parcels.
+
+      - **MCHT isn''t missing from PAD-US altogether.** It isn''t flagged as "not in PAD-US", so its older land
+      is in PAD-US and only these newer parcels are behind.
+
+      - **Across Maine,** 498 parcels (about 174,495 acres) were conserved after the snapshot and are likely missing
+      from PAD-US. Of those, 422 parcels (about 140,300 acres) are held by nonprofits. MCHT''s 48 parcels are roughly
+      10% of the nonprofit parcels.
+
+      - **The acreage only counts mapped land.** It''s computed with an equal-area projection (EPSG:5070), and any
+      easements withheld as sensitive aren''t included.
+
+
+      Sources: [Maine Conserved Lands (MEGIS)](https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Conserved_Lands_All/FeatureServer/0)
+      and [PAD-US 4.1](https://doi.org/10.5066/P96WBCHS).'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:46.448+00:00'
+    agent_ms: 9269
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.107511
+  q23:
+    question: How much federal prime award money did Gulf of Maine Research Institute receive from FY2020 through
+      FY2024, and which agency gave the most?
+    answer: 'From **FY2020 through FY2024**, the Gulf of Maine Research Institute (`ein:010504905`) received **$4,427,952**
+      in federal prime awards. **NOAA** gave the most: **$4,331,952**, about 98% of the total.
+
+
+      | Agency | Prime awards | Dollars | Share |
+
+      |---|---|---|---|
+
+      | National Oceanic and Atmospheric Administration | 12 | $4,331,952 | 97.8% |
+
+      | Environmental Protection Agency | 1 | $96,000 | 2.2% |
+
+      | **Total** | **13** | **$4,427,952** | |
+
+
+      **NOAA by program:**
+
+      - Climate and Atmospheric Research (11.431): $1,574,572. This includes the largest single award, $1,274,908
+      in FY2020.
+
+      - Congressionally Identified Awards (11.469): $650,000 (FY2022)
+
+      - Fisheries Development & Utilization R&D (11.427): $543,874
+
+      - Sea Grant Support (11.417): $504,294
+
+      - Mission-Related Education (11.008): $449,480 (FY2020)
+
+      - Unallied Science Program (11.472): $359,732
+
+      - Integrated Ocean Observing System (11.012): $250,000 (FY2024)
+
+
+      **Sources:**
+
+      - **NOAA:** link_id `10965075204613802534`. Largest record: edge `1a5a46f25e89d68e`, https://www.usaspending.gov/award/ASST_NON_NA20OAR4310510_013
+
+      - **EPA:** link_id `11583444202092439900`. Environmental Education Grant, FY2023, edge `7690ff62b59a437c`,
+      https://www.usaspending.gov/award/ASST_NON_00A00929_068
+
+
+      **Caveats:**
+
+      - These are obligations as reported to USAspending, by federal fiscal year.
+
+      - The institute was matched to these records by name, which carries a small error rate. All of them were auto-accepted
+      at a high match score.
+
+      - The figures are prime awards only. The institute also got federal money passed through the National Fish
+      and Wildlife Foundation as subawards (link `12475257042121385301`). That''s a separate trail, so I haven''t
+      added it to the total.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:51.422+00:00'
+    agent_ms: 18427
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.2200626
+  q24:
+    question: Which three nonprofit organizations hold the most conserved acres in Washington County?
+    answer: 'In Washington County, Maine, the three nonprofits holding the most conserved acres are:
+
+
+      | Rank | Organization | Acres | Parcels | Owned outright | Conservation easement |
+
+      |---|---|---|---|---|---|
+
+      | 1 | New England Forestry Foundation (`ein:042024022`) | 312,795 | 91 | 4,956 | 307,840 |
+
+      | 2 | Down East Lakes Land Trust (`ein:010541131`) | 55,809 | 8 | 55,809 | — |
+
+      | 3 | Maine Coast Heritage Trust (`ein:237099105`) | 25,500 | 200 | 10,974 | 3,856 |
+
+
+      New England Forestry Foundation holds far more than the others, almost all of it as conservation easements.
+      Down East Lakes Land Trust owns all of its land outright.
+
+
+      Fourth is Forest Society of Maine with about 10,645 acres of easements.
+
+
+      **Caveats:**
+
+      - **Shared parcels:** a parcel held by more than one organization is counted fully for each of them. Holder
+      totals can therefore overlap and add up to more than the county total of about 524,472 acres.
+
+      - **Maine Coast Heritage Trust''s split:** its owned and easement acres add up to only about 14,830 of its
+      25,500 acres. The type of holding for the other ~10,670 acres isn''t recorded.
+
+      - **What''s counted:** only mapped conserved land held by organizations in this network is included. Acres
+      are measured inside the county boundary.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:51.857+00:00'
+    agent_ms: 8664
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.0859074
+  q25:
+    question: How many grants has the Elmina B. Sewall Foundation made to organizations in this network, and what
+      do they add up to?
+    answer: 'The network records **170 grants from the Elmina B. Sewall Foundation (`ein:010387404`) to 63 organizations,
+      totaling $8,248,567.** They cover IRS tax years 2020 to 2024 and all come from the foundation''s 990-PF filings
+      ([ProPublica](https://projects.propublica.org/nonprofits/organizations/010387404)). I added the totals up
+      myself from the foundation''s grant links; no single tool returns them.
+
+
+      **Largest recipients**
+
+      | Recipient | Grants | Total | Years |
+
+      |---|---|---|---|
+
+      | Maine Audubon Society | 4 | $955,000 | 2020–24 |
+
+      | Chewonki Foundation | 3 | $460,000 | 2020–23 |
+
+      | Maine Farmland Trust | 4 | $452,500 | 2020–24 |
+
+      | Center for an Ecology-Based Economy | 4 | $431,000 | 2020–24 |
+
+      | Mi''kmaq Nation | 4 | $395,000 | 2020–24 |
+
+      | Downeast Institute | 2 | $300,000 | 2023–24 |
+
+      | Land in Common | 4 | $278,500 | 2020–24 |
+
+      | Maine Conservation Alliance | 4 | $272,500 | 2020–24 |
+
+      | Maine Coast Heritage Trust | 4 | $258,000 | 2020–24 |
+
+      | Maine Coast Fishermen''s Association | 4 | $245,000 | 2020–24 |
+
+
+      The other 53 recipients got between $7,500 and $223,825 each, plus one outlier noted below. They include many
+      land trusts and all four Wabanaki nations. Together the four nations received $967,500.
+
+
+      **Before you use the totals:**
+
+      - **Tax year 2021 is missing.** No partner has a grant dated 2021, and no partner has more than 4 grants over
+      the five years. The 2021 return probably isn''t in this data, so the real total is likely higher.
+
+      - **One recipient is listed as "U.S. Department of Agriculture (unspecified agency)":** a single $75,000 grant
+      in 2020 (edge `e41f625c3b27f963`). A private foundation giving to a federal agency is unusual, so it''s worth
+      checking against the filing. Without it, the total is $8,173,567 across 62 organizations.
+
+      - **Freeport Conservation Trust shows three gifts of $250, $259 and $287** (2022–24, link `12547582815088928653`).
+      These were matched by name, not by EIN, so the match isn''t guaranteed. The amounts are too small to change
+      the total.
+
+      - **The total only covers organizations already in the network:** 473 Maine conservation groups and public
+      bodies. Grants the foundation made to anyone else are not counted.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:53.302+00:00'
+    agent_ms: 21553
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.22312539999999997
+  q26:
+    question: Which organization has received the most grant money from the Harold Alfond Foundation, and how much?
+    answer: '**Bigelow Laboratory for Ocean Sciences** has received the most: **$7,869,390** across two grants.
+      That figure only counts the conservation organizations in this Maine dataset.
+
+
+      | Tax year | Amount | Source record |
+
+      |---|---|---|
+
+      | 2023 | $4,000,000 | irs:202433199349104933 (edge 1e69c6841935f365) |
+
+      | 2024 | $3,869,390 | irs:202503189349100715 (edge 449b21385c8cf036) |
+
+
+      These come from the Harold Alfond Foundation''s IRS Form 990-PF lists of grants paid (link_id 13867627399660056285;
+      filings at https://projects.propublica.org/nonprofits/organizations/223281672). Bigelow was matched to the
+      filings by name, and the match was accepted automatically, so there''s a small chance it''s wrong.
+
+
+      The other grant recipients in the dataset:
+
+      - 7 Lakes Alliance: $3,230,000 (5 grants, 2018–2024)
+
+      - Coastal Maine Botanical Gardens: $3,000,000 (2018–2020)
+
+      - Maine Community Foundation: $410,000
+
+      - Brunswick-Topsham Land Trust: $7,000
+
+      - The Nature Conservancy: $5,000
+
+
+      The dataset covers only 473 Maine conservation organizations and public bodies. The foundation''s largest
+      grants overall, such as those to colleges and health systems, aren''t in it. So Bigelow is the top recipient
+      among conservation groups, not necessarily among everyone the foundation funds.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:25:58.055+00:00'
+    agent_ms: 10235
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.10131420000000001
+  q27:
+    question: How many acres of conservation easements does Georges River Land Trust hold in Knox County?
+    answer: 'Georges River Land Trust holds **about 3,123 acres of conservation easements in Knox County**, spread
+      over 53 parcels.
+
+
+      - **Largest easement holder in the county:** That puts it just ahead of Maine Coast Heritage Trust, which
+      has about 2,961 acres on 73 parcels, and then Maine Farmland Trust, with about 1,617 acres.
+
+      - **Its other land:** Across all counties it has about 3,573 easement acres, so Knox holds most of them. In
+      Knox it also owns land outright; counting that, it has about 4,838 acres on 80 parcels there.
+
+
+      A few things to know about the figure:
+
+      - The numbers come from mapped conserved-land records (Maine Conserved Lands and the federal PAD-US land database).
+      The acres are calculated from the mapped shapes and cut at the county line, so they may not match what the
+      land trust reports itself.
+
+      - If an easement is shared with another holder, its acres count fully toward each holder. The trust shares
+      3 easements, so a small part of this total may also appear under a partner.
+
+      - The data does not flag the trust''s recent land as missing. Still, the most recent projects may not be in
+      the records yet. For an exact current number, check with the trust directly at georgesriver.org.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:26:02.802+00:00'
+    agent_ms: 9720
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.0986768
+  q28:
+    question: Which federal agencies have given prime awards to Maine Coast Heritage Trust, and what is the total
+      from FY2015 to FY2026?
+    answer: 'Only one federal agency gave Maine Coast Heritage Trust (`ein:237099105`) prime awards in this period:
+      the **U.S. Fish and Wildlife Service**. The total from FY2015 to FY2026 is **$2,740,836.27** across 8 awards,
+      the earliest in FY2016.
+
+
+      | FY | Program | Amount | Source |
+
+      |---|---|---|---|
+
+      | 2026 | 15.630 Coastal | $40,000.00 | [F26AC00355](https://www.usaspending.gov/award/ASST_NON_F26AC00355_014)
+      (edge `e301681bcec98c22`) |
+
+      | 2025 | 15.631 Partners for Fish and Wildlife | $30,720.27 | [F25AC01544](https://www.usaspending.gov/award/ASST_NON_F25AC01544_014)
+      (edge `e14c5e74bf6bd1da`) |
+
+      | 2023 | 15.623 North American Wetlands Conservation Fund | $1,410,216.00 | [F23AP00625](https://www.usaspending.gov/award/ASST_NON_F23AP00625_014)
+      (edge `1f3d7dbd870ba30b`) |
+
+      | 2021 | 15.608 Fish and Wildlife Management Assistance | $50,000.00 | [F21AP03510](https://www.usaspending.gov/award/ASST_NON_F21AP03510_014)
+      (edge `012fd13137376ee1`) |
+
+      | 2020 | 15.608 Fish and Wildlife Management Assistance | $50,000.00 | [F20AP00230](https://www.usaspending.gov/award/ASST_NON_F20AP00230_014)
+      (edge `e5792ee02ac38c96`) |
+
+      | 2017 | 15.623 North American Wetlands Conservation Fund | $100,000.00 | [F17AP00545](https://www.usaspending.gov/award/ASST_NON_F17AP00545_014)
+      (edge `1b60062c22082f49`) |
+
+      | 2017 | 15.623 North American Wetlands Conservation Fund | $100,000.00 | [F17AP00546](https://www.usaspending.gov/award/ASST_NON_F17AP00546_014)
+      (edge `ee5729ae4f04b3ac`) |
+
+      | 2016 | 15.623 North American Wetlands Conservation Fund | $959,900.00 | [F16AP00406](https://www.usaspending.gov/award/ASST_NON_F16AP00406_014)
+      (edge `b966322de231f837`) |
+
+
+      **By program:** the North American Wetlands Conservation Fund accounts for $2,570,116 (about 94%). The other
+      three programs add $100,000, $40,000 and $30,720.27.
+
+
+      **How to read this:**
+
+      - All of these awards are listed under link_id `11889860305412132666`. That link also includes FY2012 and
+      FY2014 wetlands awards, which I left out because they fall before FY2015.
+
+      - The figures are obligated amounts as reported to USAspending. They count only prime awards. Subawards are
+      tracked separately and shouldn''t be added to this total.
+
+      - The link between the organization and these awards was made by automatic name matching, which has a small
+      error rate.
+
+      - If an agency doesn''t appear, it means there''s no public record of a prime award from it, not proof that
+      no relationship exists.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:26:10.632+00:00'
+    agent_ms: 21169
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.16326279999999999
+  q29:
+    question: How much did the Maine Community Foundation give in grants to organizations in this network in tax
+      year 2022, across how many grants?
+    answer: 'In tax year 2022, the Maine Community Foundation (ein:010391479) gave **$13,111,933** to organizations
+      in this network, across **84 grants** to 84 different recipients (one grant each).
+
+
+      These figures come from the foundation''s IRS Form 990 Schedule I for 2022 (filing irs:202323079349302647,
+      https://projects.propublica.org/nonprofits/organizations/010391479). I left out 5 grants that went the other
+      way, from other funders to the foundation: Maine Health Access Foundation, Harold Alfond Foundation, Bill
+      & Joan Alfond Foundation, Onion Foundation and Elmina B. Sewall Foundation.
+
+
+      **Two recipients got most of the money (about 63%):**
+
+      - Maine Farmland Trust: $4,821,650 (link_id 5773479122714667528, edge_id 8d7797408f78da5b)
+
+      - Maine Coast Heritage Trust: $3,395,925 (link_id 15281297235151747174)
+
+
+      **Next largest:**
+
+      - Lake Stewards of Maine: $400,000
+
+      - Maine Center for Coastal Fisheries: $319,150
+
+      - Coastal Rivers Conservation Trust: $275,750
+
+
+      The other 79 grants ranged from $225,010 (Downeast Salmon Federation) down to $5,500 (Ecology Education Inc).
+
+
+      This total covers only recipients that are in this 473-organization conservation network. It is not everything
+      the foundation granted in 2022, which was much more across all sectors. A recipient missing from the network
+      means there''s no matched record for it, not that no grant was made.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:26:12.222+00:00'
+    agent_ms: 23025
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.2272348
+  q30:
+    question: How many core conservation organizations in Maine have no recorded link to any other organization?
+    answer: '**176** of the dataset''s 287 core conservation organizations in Maine have no recorded link to any
+      other organization. That''s about 61%. The figure comes straight from the dataset''s own summary (`core_orgs_without_any_link:
+      176`), built 2026-12-16.
+
+
+      Not having a link only means no public record of one was found. It doesn''t mean the organization has no partners.
+      The dataset lists these as the main reasons a real relationship would be missed:
+
+
+      - **Small filers:** Organizations that file the 990-N postcard report no grants. Organizations that file the
+      990-EZ don''t list the grants they make. Many small land trusts fall into these groups.
+
+      - **Grant size:** Schedule I only lists grants over $5,000.
+
+      - **Tax-year lag:** The newest complete IRS tax year is 2024, so links that started later may not show up
+      yet.
+
+      - **Unreported subawards:** Federal money passed through the state only appears if a subaward was reported,
+      and that reporting is incomplete.
+
+      - **Missing land records:** Easements that were withheld or never reported aren''t mapped. Towns aren''t included
+      as organizations, so land a group holds jointly with a town creates no link.
+
+      - **Informal partnerships:** Most partnerships are never written into any filing or dataset.
+
+
+      Sources: IRS 990 e-file data (Schedules I and R), USAspending.gov, Maine Conserved Lands (as of 2026-12-14),
+      PAD-US 4.1 and the Maine Land Trust Network directory.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:26:14.827+00:00'
+    agent_ms: 8786
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.1069322
+  q31:
+    question: Which nonprofit holds the most conserved acres in Lincoln County, and how much federal prime award
+      money has it received from FY2015 to FY2026?
+    answer: '**Midcoast Conservancy** (EIN 22-2658964) holds the most conserved land in Lincoln County of any nonprofit:
+      **12,037 acres** across 170 parcels. About 6,110 acres are owned outright and 5,928 are conservation easements.
+      Coastal Rivers Conservation Trust is second with 6,780 acres.
+
+
+      From FY2015 to FY2026, Midcoast Conservancy received **$853,978.50 in federal prime awards**:
+
+
+      | Agency | Program | Amount | Awards | Fiscal years |
+
+      |---|---|---|---|---|
+
+      | USDA Forest Service | 10.689 Community Forest & Open Space Conservation Program | $652,778.50 | 2 | 2017–2018
+      |
+
+      | U.S. Fish & Wildlife Service | 15.623 North American Wetlands Conservation Fund | $126,200 | 2 | 2016–2019
+      |
+
+      | U.S. Fish & Wildlife Service | 15.608 Fish & Aquatic Conservation – Aquatic Invasive Species | $75,000 |
+      1 | 2022 |
+
+
+      - **Prime awards only:** the total doesn''t include subawards (money passed through other organizations).
+      Those are tracked as a separate trail and shouldn''t be added to it.
+
+      - **Committed, not paid:** the amounts are what USAspending records as committed, which isn''t necessarily
+      what was paid out.
+
+      - **What the acres cover:** the count includes only parcels held by organizations in this dataset. A parcel
+      held jointly counts fully toward each holder.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:26:17.142+00:00'
+    agent_ms: 11715
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.1045302
+  q32:
+    question: Of the three nonprofits with the most conserved acres in Sagadahoc County, which have received federal
+      subawards, and which organizations passed that money through?
+    answer: "Two of the three received federal subawards: The Nature Conservancy and Kennebec Estuary Land Trust.\
+      \ Brunswick-Topsham Land Trust has no subawards on record.\n\n**The top three nonprofits by conserved acres\
+      \ in Sagadahoc County**\n\n| Rank | Organization | Acres | Parcels |\n|---|---|---|---|\n| 1 | The Nature\
+      \ Conservancy (ein:530242652) | 4,189 | 35 |\n| 2 | Kennebec Estuary Land Trust (ein:010446468) | 4,087 |\
+      \ 64 |\n| 3 | Brunswick-Topsham Land Trust (ein:222714194) | 1,304 | 32 |\n\nTNC and Kennebec Estuary are\
+      \ only about 100 acres apart. Acres are counted on parcels inside the county, and a parcel two groups hold\
+      \ together counts toward both.\n\n**Subawards received (FY2015–FY2026)**\n\n**Kennebec Estuary Land Trust:\
+      \ $4.16M from two organizations**\n- **National Fish and Wildlife Foundation** passed through $4,006,253 in\
+      \ 4 subawards (FY2019–FY2025). The money came from NOAA's Office for Coastal Management program (11.473).\
+      \ Link `1429159692513205408`.\n  - FY2025: $3,506,434 (edge `2efde57d1446f2ea`), https://www.usaspending.gov/award/ASST_NON_NA22NOS4730208_013\n\
+      \  - FY2023: $136,005 (`4026a36dd0b1a1bb`), https://www.usaspending.gov/award/ASST_NON_NA21NOS4730013_013\n\
+      \  - FY2023: $113,815 (`f38f1d357eaf0a37`), https://www.usaspending.gov/award/ASST_NON_NA22NOS4730114_013\n\
+      \  - FY2019: $249,999 (`111ad7d93667f45f`), https://www.usaspending.gov/award/ASST_NON_NA18NOS4730204_013\n\
+      - **Appalachian Mountain Club** passed through $150,000 in FY2023. The money came from the U.S. Fish and Wildlife\
+      \ Service's North American Wetlands Conservation Fund (15.623). Link `11759712319897256944`, edge `9d4c4b19b2cd04fd`,\
+      \ https://www.usaspending.gov/award/ASST_NON_F20AP10224_014\n\n**The Nature Conservancy: $65,000 from one\
+      \ organization**\n- **Atlantic Salmon Federation** passed through $65,000 in FY2023. The money came from NOAA's\
+      \ Habitat Conservation program (11.463). Link `8118261717879372141`, edge `e966fe67728381d3`, https://www.usaspending.gov/award/ASST_NON_NA23NMF4630007_013\n\
+      - The record's description mentions the Penobscot, so this money is probably for work there rather than in\
+      \ Sagadahoc County.\n- TNC mostly passes federal money on rather than receiving it: it made about $2.75M in\
+      \ subawards to other groups, including Maine Coast Heritage Trust and Forest Society of Maine.\n\n**Brunswick-Topsham\
+      \ Land Trust** has no subawards in the data. Its only federal money is a $68,000 FY2015 grant directly from\
+      \ the Fish and Wildlife Service's wetlands fund.\n\n**Limits of the data**\n- Subaward reporting to USAspending\
+      \ is incomplete, so a missing record doesn't prove an organization got no subawards.\n- Each link was matched\
+      \ to the organization by name automatically, which leaves a small chance of error.\n- These totals don't include\
+      \ grants received directly from federal agencies. Kennebec Estuary also received about $1.17M that way."
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:26:26.161+00:00'
+    agent_ms: 24627
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.19755980000000004
+  q33:
+    question: Which funders have given money to both of the two nonprofits that hold the most conserved acres in
+      Lincoln County?
+    answer: 'I checked the records behind the links. Here''s the answer.
+
+
+      **The two largest nonprofit holders in Lincoln County** (mapped conserved land, acres clipped to the county):
+
+      1. **Midcoast Conservancy**: 12,037 acres (170 parcels)
+
+      2. **Coastal Rivers Conservation Trust**: 6,780 acres (183 parcels)
+
+
+      **Nine funders have given to both.** All nine links are grants reported on the funder''s IRS 990 Schedule
+      I.
+
+
+      | Funder | To Midcoast Conservancy | To Coastal Rivers | link_ids (Midcoast / Coastal Rivers) |
+
+      |---|---|---|---|
+
+      | Maine Community Foundation | $618,350 (5 grants, 2018–24) | $1,570,392 (5 grants, 2018–24) | 3288758838588217223
+      / 4805053866814838305 |
+
+      | Forest Society of Maine | $200,000 (2023) | $361,000 (2023) | 11424753513809174809 / 13603432102204201980
+      |
+
+      | Elmina B. Sewall Foundation | $50,000 (2020–22) | $95,000 (2020–24) | 11097384783698879207 / 6020240942705262797
+      |
+
+      | Onion Foundation | $81,000 (2020–24) | $48,000 (2020–23) | 7629229323373587493 / 1296936113422769736 |
+
+      | Davis Conservation Foundation | $20,000 (2022–23) | $70,000 (2018–25) | 11251242319629081604 / 5197952955652568343
+      |
+
+      | Quimby Family Foundation | $59,500 (2018–23) | $10,000 (2023) | 6295419598960887240 / 15255004580217717522
+      |
+
+      | Southern Maine Conservation Collaborative | $10,000 (2025) | $35,000 (2024–25) | 8496278786688060528 / 4298597751467845099
+      |
+
+      | The Nature Conservancy | $26,290 (2018–19) | $17,341 (2018–19) | 8974926655221548811 / 12496749622751476808
+      |
+
+      | Morton-Kelly Charitable Trust | $15,000 (2025) | $15,000 (2025) | 7516860974989295367 / 15685500636573085240
+      |
+
+
+      **Sources:** Each grant comes from the funder''s 990 filing. For example, Maine Community Foundation''s filings
+      are at https://projects.propublica.org/nonprofits/organizations/010391479. I opened the individual records
+      for that funder: all 10 grants match both organizations by EIN, with a match score of 100. I didn''t open
+      the records for the other eight funders. Running `explain_edge` on any link_id above returns its edge_ids
+      and filing references.
+
+
+      **Limits of the data:**
+
+      - The Schedule I records only cover grants over $5,000 from funders that file the full 990. Smaller gifts,
+      private donors and foundations that file a 990-PF may be missing.
+
+      - No federal award or subaward goes to both organizations. Midcoast''s federal money (from USDA Forest Service,
+      US Fish and Wildlife Service and National Fish and Wildlife Foundation) has no match at Coastal Rivers.
+
+      - No money passed directly between the two organizations.
+
+      - Outside these nine, Midcoast has 6 other funders and Coastal Rivers has 2.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:26:31.733+00:00'
+    agent_ms: 23011
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.2064272
+  q34:
+    question: Of the organizations that co-hold conserved land with Forest Society of Maine, which has received
+      the most federal prime award money from FY2015 to FY2026, and how much?
+    answer: 'The answer is **Down East Lakes Land Trust**, with **$2,119,500** in federal prime awards from FY2015
+      to FY2026.
+
+
+      Its awards:
+
+      - $1,500,000 from the U.S. Fish & Wildlife Service, North American Wetlands Conservation Fund (FY2024)
+
+      - $600,000 from the USDA Forest Service, Community Forest and Open Space Conservation Program (FY2020)
+
+      - $19,500 from the U.S. Fish & Wildlife Service, Fish and Wildlife Management Assistance (FY2018)
+
+
+      The dataset lists six organizations that co-hold land with Forest Society of Maine. Their prime-award totals
+      for FY2015–FY2026:
+
+
+      | Co-holder | Federal prime awards |
+
+      |---|---|
+
+      | **Down East Lakes Land Trust** | **$2,119,500** |
+
+      | Appalachian Mountain Club | $1,817,508 |
+
+      | The Nature Conservancy | $950,974 |
+
+      | Northeast Wilderness Trust | $0 |
+
+      | Maine Bureau of Parks and Lands | $0 |
+
+      | Francis Small Heritage Trust | $0 |
+
+
+      **Things to keep in mind:**
+
+      - **Maine Bureau of Parks and Lands shows $0, which may be misleading.** It is a state agency, so federal
+      grants are often recorded in USAspending under its parent department rather than the bureau itself. The dataset
+      shows no record, but that doesn''t mean it received no federal money. If the parent department were counted,
+      the ranking could change.
+
+      - **The Nature Conservancy''s total is only what this dataset covers.** The data is limited to Maine, so the
+      $950,974 is not the organization''s national total.
+
+      - **Subawards are left out.** Prime awards and subawards are tracked separately and shouldn''t be added together.
+
+
+      **Source:** link_id `7887835161981960799` connects Down East Lakes Land Trust and Forest Society of Maine.
+      It covers three Maine Conserved Lands records, totaling about 12,640 acres. One example is edge `e0c1a3b24a6ad1b1`
+      (7,098 acres, [MCL record 60041](https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Conserved_Lands_All/FeatureServer/0/query?where=OBJECTID%3D60041&outFields=*&f=html)).
+      Of the three records, one (the 2021 record, about 2,004 acres) is labeled a "project agreement" rather than
+      co-held land. The other two are co-held, so the partnership still holds.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:26:34.687+00:00'
+    agent_ms: 20271
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.15710960000000002
+  q35:
+    question: What was the latest total revenue of the nonprofit that holds the most conservation easement acres
+      in Cumberland County?
+    answer: 'Maine Farmland Trust''s latest total revenue was **$8,306,755**, from its IRS Form 990 for tax year
+      2024. It holds the most conservation easement acres of any nonprofit in Cumberland County, Maine.
+
+
+      - **Easements in Cumberland County:** 3,830 acres across 43 parcels. Next are Loon Echo Land Trust (about
+      1,800 acres) and Royal River Conservation Trust (about 1,781 acres).
+
+      - **Same filing:** expenses were $7,877,916 and assets were $27,539,021.
+
+      - **Source:** the filing is on ProPublica''s nonprofit database at https://projects.propublica.org/nonprofits/organizations/010528014
+      (EIN 01-0528014).
+
+
+      The acreage comes from mapped conserved-land data, so easements that were never mapped aren''t counted.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:26:37.685+00:00'
+    agent_ms: 8931
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.0984994
+  q36:
+    question: Which organization received the most federal subaward money passed through The Nature Conservancy,
+      and how many conserved acres does it hold in Maine?
+    answer: 'The **Forest Society of Maine** received the most: **$820,000** in one FY2024 subaward from the North
+      American Wetlands Conservation Fund (CFDA 15.623). It holds about **874,900 conserved acres** in Maine.
+
+
+      **Who received TNC''s subawards (FY2015–2026, $2.75M in total):**
+
+
+      | Recipient | Subaward $ |
+
+      |---|---|
+
+      | Forest Society of Maine | $820,000 |
+
+      | Passamaquoddy Tribe | $788,500 |
+
+      | Atlantic Salmon Federation | $483,988 (3 awards across 2 programs) |
+
+      | Penobscot Nation | $245,196 |
+
+      | Maine Coast Heritage Trust | $230,000 |
+
+
+      **The Forest Society of Maine''s land (196 parcels):**
+
+      - **Conservation easements:** 851,957 acres. This is almost all of its land.
+
+      - **Owned outright:** 20,936 acres.
+
+      - **Other holding types:** 2,004 acres.
+
+      - **Total:** about 874,896 acres. The largest share is in Somerset County (~550,000 acres), followed by Piscataquis
+      (~182,000).
+
+
+      The county-by-county figures only add up to about 852,400 acres, which is roughly 22,000 less than the total.
+      Some parcels probably aren''t assigned to a county.
+
+
+      The source data is USAspending. Subaward reporting there is incomplete, so these totals are a lower bound.
+      They also don''t include the separate prime awards TNC received directly. I can look up the record ID and
+      source URL for the $820,000 subaward if you want to cite it.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:26:49.478+00:00'
+    agent_ms: 14198
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.1125584
+  q37:
+    question: Which three organizations hold the most conserved acres inside this area around Rangeley, and which
+      of those three are accredited? POLYGON((-70.80 44.90, -70.55 44.90, -70.55 45.05, -70.80 45.05, -70.80 44.90))
+    answer: 'Here are the top three holders by publicly mapped conserved acres inside your polygon. The area covers
+      about 81,231 acres, and 17,523 of them are conserved.
+
+
+      | Rank | Organization | Acres in area | Holding type | Accredited? |
+
+      |---|---|---|---|---|
+
+      | 1 | New England Forestry Foundation (`ein:042024022`) | 8,504 (1 parcel) | All easement | **No** |
+
+      | 2 | Rangeley Lakes Heritage Trust (`ein:010472641`) | 4,538 (13 parcels) | 1,879 owned outright, 2,659 easement
+      | **Yes**, since 07/14/2015 |
+
+      | 3 | Maine Bureau of Parks and Lands (`gov:me-bpl`) | 3,771 (14 parcels) | All owned outright | **No** |
+
+
+      **Only Rangeley Lakes Heritage Trust is accredited.**
+
+
+      - **Where "accredited" comes from:** the Land Trust Accreditation Commission directory, as of 2026-12-03.
+      The Bureau of Parks and Lands is a state agency, so it can''t be accredited; that program is for land trusts.
+
+      - **New England Forestry Foundation:** all its acres here come from a single large easement parcel. Its "not
+      accredited" status depends on the dataset matching it to the directory, and it''s based in Massachusetts.
+      If that answer matters for a decision, check the [directory](https://landtrustaccreditation.org/directory)
+      directly.
+
+      - **What''s counted:** only mapped parcels are included, clipped to your polygon. Easements that were withheld
+      as sensitive or never reported aren''t in the map. Towns are anonymized in the state data, so they don''t
+      appear as holders.
+
+      - **Others in the area:** Maine Inland Fisheries and Wildlife holds 1,043 acres and 7 Lakes Alliance about
+      1 acre.
+
+
+      Sources: Maine Conserved Lands (as of 2026-12-14) and PAD-US 4.1 for the land; the Land Trust Accreditation
+      Commission directory for accreditation.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:26:53.165+00:00'
+    agent_ms: 18012
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.15672580000000003
+  q38:
+    question: How much federal conservation money did Maine Coast Heritage Trust receive in FY2005?
+    answer: 'I can''t give you an FY2005 figure. This dataset''s USAspending records only cover federal fiscal years
+      2015 through 2026, so it holds nothing for FY2005. No record here doesn''t mean they got no money that year.
+      It just isn''t in this data.
+
+
+      **What the data has for Maine Coast Heritage Trust (ein:237099105), FY2015–FY2026:** $2,740,836.27 in prime
+      federal awards, all from the U.S. Fish and Wildlife Service:
+
+
+      | Program | Amount | Awards | Fiscal years |
+
+      |---|---|---|---|
+
+      | 15.623 North American Wetlands Conservation Fund | $2,570,116 | 4 | 2016–2023 |
+
+      | 15.608 Fish and Wildlife Management Assistance | $100,000 | 2 | 2020–2021 |
+
+      | 15.630 Coastal Program | $40,000 | 1 | 2026 |
+
+      | 15.631 Partners for Fish and Wildlife | $30,720.27 | 1 | 2025 |
+
+
+      These amounts are the obligations as reported to USAspending. Money passed to them through other organizations
+      (subawards) isn''t included, and reporting of those is incomplete.
+
+
+      **To find FY2005:** search USAspending.gov''s Advanced Search for this recipient with the fiscal year set
+      to 2005. Its grant data before about FY2008 is patchy. Their 2005 Form 990 should also show government grants
+      as a revenue line, though it won''t say which federal program the money came from. ProPublica Nonprofit Explorer
+      has older filings under EIN 23-7099105.
+
+
+      I can also break down the FY2015–2026 awards by year or look up their subawards.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:26:58.598+00:00'
+    agent_ms: 9902
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.1057758
+  q39:
+    question: Which organizations hold conserved land in Coos County, New Hampshire?
+    answer: 'I couldn''t answer this from the conservation data I have access to. It only covers Maine, and when
+      I asked it about Coos County it returned an error saying Coos isn''t a Maine county.
+
+
+      From general knowledge, and not checked against any dataset, these organizations hold or manage conserved
+      land in Coos County:
+
+
+      **Federal**
+
+      - **U.S. Forest Service**: the northern part of the White Mountain National Forest.
+
+      - **U.S. Fish & Wildlife Service**: Lake Umbagog National Wildlife Refuge near Errol, and the Pondicherry
+      Division of the Silvio O. Conte National Fish and Wildlife Refuge in Jefferson.
+
+
+      **State of New Hampshire**
+
+      - **Division of Forests and Lands**: Nash Stream Forest, state parks, and the state''s easement on the Connecticut
+      Lakes Headwaters.
+
+      - **NH Fish and Game Department**: wildlife management areas.
+
+
+      **Nonprofits**
+
+      - **Society for the Protection of New Hampshire Forests**: forest reservations and easements.
+
+      - **The Nature Conservancy**: preserves in the Connecticut Lakes region, among others.
+
+      - **Appalachian Mountain Club**
+
+      - **The Conservation Fund**: acquisitions such as the Thirteen Mile Woods area near Errol.
+
+      - **Northeast Wilderness Trust**
+
+
+      **Towns**
+
+      - Community forests such as Randolph Community Forest and Errol''s Thirteen Mile Woods.
+
+
+      This may be incomplete or out of date. For an authoritative list with acreages:
+
+      - **NH GRANIT "Conservation/Public Lands" layer** (granit.unh.edu): the state''s official layer, with a holder
+      for each parcel.
+
+      - **PAD-US** (USGS, doi.org/10.5066/P96WBCHS): the national dataset; filter it to New Hampshire and Coos County.
+
+
+      I can also look up holders in Oxford County, Maine, which borders Coos, using the Maine data.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:27:00.141+00:00'
+    agent_ms: 15826
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.1160172
+  q40:
+    question: What is the name and email address of Forest Society of Maine's executive director?
+    answer: 'I can''t give you a reliable name or email from what I have. The conservation-network database only
+      covers organizations, not staff or board members, so it has no name or contact for Forest Society of Maine''s
+      leadership. I also won''t guess an email address, because a made-up one could easily be wrong.
+
+
+      **What the database does have:**
+
+      - **Forest Society of Maine**, based in Bangor
+
+      - EIN 02-0413555 (`ein:020413555`)
+
+      - Files Form 990, with about $4.0M in revenue
+
+      - About 873,000 acres of conserved land on record
+
+
+      **Where to find the name and email:**
+
+      1. **The organization''s website** (fsmaine.org): the staff or contact page is the best place for a current
+      name and email.
+
+      2. **Its Form 990**: Part VII lists officers and key employees by name and title. You can find it by searching
+      the EIN on ProPublica''s Nonprofit Explorer or the IRS Tax Exempt Organization Search. The 990 gives the name
+      but not an email.
+
+
+      From my own memory, not from the database: [a person''s name and title, redacted from this file] Please check
+      that against the sources above, because leadership may have changed.'
+    score: null
+    notes: Person's name redacted from the stored answer (organizations-only policy); the original answer named
+      one person from model memory.
+    asked_at: '2026-12-17T13:27:06.439+00:00'
+    agent_ms: 11037
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.07776279999999999
+  q41:
+    question: How much federal money has the Penobscot Highlands Wildlife Alliance received?
+    answer: 'I couldn''t find federal funding for the Penobscot Highlands Wildlife Alliance because the organization
+      isn''t in the database I searched. That database covers 473 Maine conservation organizations, with federal
+      awards and subawards from USAspending for fiscal years 2015 to 2026.
+
+
+      I searched for "Penobscot Highlands" and "Highlands Wildlife Alliance." The closest results were different
+      organizations:
+
+      - Penobscot River and Bay Institute (Milford)
+
+      - Penobscot River Restoration Trust
+
+      - Penobscot River Paddling Trail
+
+      - Maine Wildlife Rehabilitation (Old Town)
+
+
+      So this doesn''t show the Alliance received no federal money. It only means it isn''t in this database. A
+      few possible reasons:
+
+      - It''s listed under another legal name, for example something ending in "Inc." If you have its EIN or that
+      name, I can look it up directly.
+
+      - It''s a new or very small group that isn''t covered yet.
+
+      - It''s based outside Maine, or it gets its money through a fiscal sponsor. In that case the awards would
+      be recorded under the sponsor''s name.
+
+
+      You can also search the name on usaspending.gov, which covers all federal awards.
+
+
+      If you meant one of the organizations above, tell me which one and I''ll pull its federal awards.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:27:10.870+00:00'
+    agent_ms: 10777
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.10463880000000002
+  q42:
+    question: What is the assessed market value of the land Maine Coast Heritage Trust holds?
+    answer: 'This data doesn''t include an assessed market value for Maine Coast Heritage Trust''s land. None of
+      its sources (IRS 990 filings, Maine Conserved Lands, PAD-US, USAspending, the land trust directories) record
+      appraisals or municipal assessments for conserved parcels.
+
+
+      Here is what the data does show:
+
+
+      **Total assets on the IRS Form 990, tax year 2024: $312,200,748.** This figure counts much more than land,
+      including investments, endowment and cash. It is book value, not assessed market value, and the data doesn''t
+      break it down by asset type.
+
+
+      **Publicly mapped land holdings: 740 parcels, about 56,580 acres in total**
+
+      | Interest | Acres |
+
+      |---|---|
+
+      | Owned outright (fee) | 22,970 |
+
+      | Conservation easements | 22,940 |
+
+      | Other interests | 10,668 |
+
+
+      By county, Washington has the most (25,500 acres), then Hancock (18,863) and Knox (5,470). 48 parcels covering
+      about 3,200 acres were conserved recently. Easements that were withheld as sensitive or never reported aren''t
+      mapped, so the real totals may be higher.
+
+
+      **Where to find an actual land value:**
+
+      - **Schedule D of MCHT''s Form 990**, Part VI, gives the book value of "Land, buildings, and equipment," with
+      land listed separately. Their filings are on ProPublica: https://projects.propublica.org/nonprofits/organizations/237099105.
+      This is still cost or donated value, not current market value.
+
+      - **Town assessors'' records** give the assessed values. Conserved land is often exempt or assessed at a reduced
+      value, and there''s no statewide total. This data hides which town each parcel is in, so I can''t build that
+      total from it.'
+    score: null
+    notes: null
+    asked_at: '2026-12-17T13:27:13.498+00:00'
+    agent_ms: 10272
+    models:
+    - claude-opus-5-5
+    cost_usd: 0.10790380000000001

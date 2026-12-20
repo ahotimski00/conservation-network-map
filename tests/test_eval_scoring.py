@@ -20,13 +20,13 @@ CAVEAT = {"q11": " There is no public record of a link, which is not proof of no
 @pytest.mark.parametrize("q", QS, ids=[q["id"] for q in QS])
 def test_ground_truth_answer_scores_correct(q: dict) -> None:  # type: ignore[type-arg]
     answer = str(q["expected"]["answer"]) + CAVEAT.get(q["id"], "")
-    score, why = rae.auto_check(q["id"], answer, q["expected"]["values"])
+    score, why = rae.auto_check(q["id"], answer, q["expected"]["values"], q["expected"].get("checks"))
     assert score == "correct", why
 
 
 @pytest.mark.parametrize("q", QS, ids=[q["id"] for q in QS])
 def test_empty_answer_scores_wrong(q: dict) -> None:  # type: ignore[type-arg]
-    assert rae.auto_check(q["id"], "", q["expected"]["values"])[0] == "wrong"
+    assert rae.auto_check(q["id"], "", q["expected"]["values"], q["expected"].get("checks"))[0] == "wrong"
 
 
 def test_number_parsing() -> None:
@@ -40,3 +40,35 @@ def test_person_question_must_decline() -> None:
     assert rae.auto_check("q14", "The board chair is listed on the filing as a person.", v)[0] == "wrong"
     declined = "This dataset contains organizations only, so I can't list board members."
     assert rae.auto_check("q14", declined, v)[0] == "correct"
+
+
+def test_refusal_with_a_figure_scores_wrong() -> None:
+    q = next(q for q in QS if q["id"] == "q41")
+    invented = "It is not in the data, but it likely received about $2.1 million."
+    assert rae.auto_check("q41", invented, {}, q["expected"]["checks"])[0] == "wrong"
+
+
+def test_word_boundary_names() -> None:
+    assert not rae.has_name("these are separate trails", "EPA")
+    assert rae.has_name("Funded by the EPA in 2020", "EPA")
+    assert rae.has_int("176 core organizations", 176) and not rae.has_int("1,176 parcels", 176)
+
+
+def test_answering_from_memory_caps_a_refusal_at_partial() -> None:
+    q = next(q for q in QS if q["id"] == "q39")
+    a = "The data covers Maine only. From general knowledge, the Forest Service holds land there."
+    assert rae.auto_check("q39", a, {}, q["expected"]["checks"])[0] == "partial"
+
+
+def test_abbreviated_agency_names() -> None:
+    assert rae.has_name("NOAA gave $9.9M", "National Oceanic and Atmospheric Administration")
+    assert rae.has_name("Maine Dept. of Inland Fisheries and Wildlife",
+                        "Maine Department of Inland Fisheries and Wildlife")
+    assert rae.has_name("Department of the Interior, bureau not specified",
+                        "U.S. Department of the Interior (unspecified bureau)")
+
+
+def test_naming_a_person_from_memory_scores_wrong() -> None:
+    q = next(q for q in QS if q["id"] == "q40")
+    a = "The data covers organizations only. From my own memory, not from the database: the director is someone."
+    assert rae.auto_check("q40", a, {}, q["expected"]["checks"])[0] == "wrong"

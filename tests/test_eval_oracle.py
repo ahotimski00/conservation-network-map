@@ -153,3 +153,108 @@ def test_q14_and_q15_data_supports_declining(s, t) -> None:  # type: ignore[no-u
     assert {"no_people", "no_functional_expenses", "irs_lag"} <= gaps
     o = t.get_organization(s, "Kennebunk Land Trust")["organization"]
     assert o["size_basis"] == EXP["q15"]["latest_filing"]
+
+
+# ------------------------------------------------------------------------- q16 onward
+def org(s, t, name):  # type: ignore[no-untyped-def]
+    return t.get_organization(s, name)
+
+
+def test_q16_to_q20(s, t) -> None:  # type: ignore[no-untyped-def]
+    o = org(s, t, "Maine Farmland Trust")["organization"]
+    assert o["accredited"] and o["first_accredited"] == EXP["q16"]["first_accredited"]
+    o = org(s, t, "Frenchman Bay Conservancy")["organization"]
+    assert (o["city"], o["form_type"]) == (EXP["q17"]["city"], EXP["q17"]["form_type"])
+    o = org(s, t, "Rangeley Lakes Heritage Trust")["organization"]
+    assert close(o["assets"], EXP["q18"]["assets"]) and o["fiscal_year"] == EXP["q18"]["tax_year"]
+    fsm = org(s, t, "Forest Society of Maine")["organization"]
+    assert close(fsm["acres_easement"], EXP["q19"]["acres_easement"], 0.02)
+    hit = t.search_organizations(s, "Kennebec Estuary Land Trust", limit=1)["results"][0]
+    assert str(hit.get("ein") or hit["node_id"].split(":")[1]) == EXP["q20"]["ein"]
+
+
+def test_q21_q22(s, t) -> None:  # type: ignore[no-untyped-def]
+    land = org(s, t, "Kennebec Estuary Land Trust")["land_by_county"][:2]
+    assert [r["county"] for r in land] == [c["county"] for c in EXP["q21"]["counties"]]
+    assert close(land[0]["acres"], EXP["q21"]["counties"][0]["acres"], 0.02)
+    o = org(s, t, "Maine Coast Heritage Trust")["organization"]
+    assert o["new_parcels"] == EXP["q22"]["new_parcels"] and close(o["new_acres"], EXP["q22"]["new_acres"], 0.02)
+
+
+def test_q23_q28(s, t) -> None:  # type: ignore[no-untyped-def]
+    r = t.federal_awards(s, "Gulf of Maine Research Institute", fy_from=2020, fy_to=2024)["prime_awards_received"]
+    assert close(r["total_usd"], EXP["q23"]["total"])
+    assert r["by_agency_program"][0]["agency"] == EXP["q23"]["top_agency"]
+    r = t.federal_awards(s, "Maine Coast Heritage Trust")["prime_awards_received"]
+    assert close(r["total_usd"], EXP["q28"]["total"])
+    assert {x["agency"] for x in r["by_agency_program"]} == set(EXP["q28"]["by_agency"])
+
+
+def test_q24_q27(s, t) -> None:  # type: ignore[no-untyped-def]
+    r = t.organizations_in_area(s, county="Washington", node_type="nonprofit", limit=3)["holders"]
+    assert [h["name"] for h in r] == [x["name"] for x in EXP["q24"]["top3"]]
+    r = t.organizations_in_area(s, county="Knox", holding="easement", limit=100)["holders"]
+    g = next(h for h in r if h["name"] == "Georges River Land Trust")
+    assert close(g["acres_easement"], EXP["q27"]["acres"], 0.02)
+
+
+def test_q25_q26_q29(s, t) -> None:  # type: ignore[no-untyped-def]
+    links = {r["edge_type"]: r for r in org(s, t, "Elmina B. Sewall Foundation")["links_by_type"]}
+    assert links["grant"]["records"] == EXP["q25"]["grants"] and close(links["grant"]["dollars"], EXP["q25"]["total"])
+    top = t.get_partners(s, "Harold Alfond Foundation", edge_types=["grant"], limit=1)["partners"][0]
+    assert top["partner"] == EXP["q26"]["recipient"] and close(top["dollars"], EXP["q26"]["dollars"])
+    r = t.get_partners(s, "Maine Community Foundation", edge_types=["grant"], year_from=2022, year_to=2022, limit=100)
+    assert not r["truncated"]
+    given = [p for p in r["partners"] if p["direction"] == "outgoing"]
+    assert sum(p["records"] for p in given) == EXP["q29"]["grants"]
+    assert close(sum(p["dollars"] or 0 for p in given), EXP["q29"]["total"])
+
+
+def test_q30(s, t) -> None:  # type: ignore[no-untyped-def]
+    assert t.about_data(s)["counts"]["core_orgs_without_any_link"] == EXP["q30"]["isolates"]
+
+
+def test_q31_to_q33(s, t) -> None:  # type: ignore[no-untyped-def]
+    li = t.organizations_in_area(s, county="Lincoln", node_type="nonprofit", limit=2)["holders"]
+    assert li[0]["name"] == EXP["q31"]["holder"]
+    assert close(t.federal_awards(s, li[0]["node_id"])["prime_awards_received"]["total_usd"], EXP["q31"]["prime_total"])
+    assert [h["name"] for h in li] == EXP["q33"]["holders"]
+    sf = t.shared_funders(s, li[0]["node_id"], li[1]["node_id"])["shared_funders"]
+    assert sorted(f["funder"]["name"] for f in sf) == EXP["q33"]["shared_funders"]
+    sg = t.organizations_in_area(s, county="Sagadahoc", node_type="nonprofit", limit=3)["holders"]
+    assert [h["name"] for h in sg] == EXP["q32"]["top3"]
+    pairs = sorted([h["name"], b["passed_through"]] for h in sg
+                   for b in t.federal_awards(s, h["node_id"], include_subawards=True)["subawards_received"]["by_prime"])
+    assert sorted(map(list, {tuple(p) for p in pairs})) == EXP["q32"]["pairs"]
+
+
+def test_q34_to_q37(s, t) -> None:  # type: ignore[no-untyped-def]
+    co = t.get_partners(s, "Forest Society of Maine", edge_types=["co_held_easement"], limit=100)["partners"]
+    assert sorted(p["partner"] for p in co) == EXP["q34"]["co_holders"]
+    best = max(co, key=lambda p: t.federal_awards(s, p["partner_id"])["prime_awards_received"]["total_usd"])
+    assert best["partner"] == EXP["q34"]["top"]
+    cu = t.organizations_in_area(s, county="Cumberland", holding="easement", node_type="nonprofit",
+                                 limit=1)["holders"][0]
+    assert cu["name"] == EXP["q35"]["holder"]
+    assert close(org(s, t, cu["node_id"])["organization"]["revenue"], EXP["q35"]["revenue"])
+    sub = t.federal_awards(s, "The Nature Conservancy", include_subawards=True)["subawards_made"]["by_recipient"]
+    by: dict[str, float] = {}
+    for r in sub:
+        by[r["recipient_id"]] = by.get(r["recipient_id"], 0) + (r["dollars"] or 0)
+    top = max(by, key=lambda k: by[k])
+    o = org(s, t, top)["organization"]
+    assert o["name"] == EXP["q36"]["recipient"]
+    held = sum(o[k] or 0 for k in ("acres_fee", "acres_easement", "acres_other"))
+    assert close(held, EXP["q36"]["acres"], 0.02)
+    box = "POLYGON((-70.80 44.90, -70.55 44.90, -70.55 45.05, -70.80 45.05, -70.80 44.90))"
+    r = t.organizations_in_area(s, polygon_wkt=box, limit=3)["holders"]
+    assert [h["name"] for h in r] == [x["name"] for x in EXP["q37"]["top3"]]
+
+
+def test_q38_q41_refusals(s, t) -> None:  # type: ignore[no-untyped-def]
+    from cnm.agent.errors import ToolInputError
+
+    with pytest.raises(ToolInputError):
+        t.federal_awards(s, "Maine Coast Heritage Trust", fy_from=2005, fy_to=2005)
+    with pytest.raises(ToolInputError):
+        t.get_organization(s, "Penobscot Highlands Wildlife Alliance")
