@@ -94,7 +94,10 @@ Phase 1 plan kept locally, not committed. Done:
   Proposed fixes in `evals/FAILURES.md`: answer-only-from-tools instruction, federal window (100 pre-FY2015
   awards, $79.8M, in the site total but outside the tool default), `get_partners` totals and paging.
   Desktop app's CLI: `~/Library/Application Support/Claude/claude-code/<ver>/<hash>/claude.app/Contents/MacOS/claude`.
-- `cnm export-bq` + `sql/bigquery/`: not run against a live sandbox.
+- `cnm export-bq` + `sql/bigquery/`: 2026-12-20, four tables uploaded to a BigQuery sandbox (dataset named
+  `my_parquet_dataset`, not `cnm`) and the four non-spatial queries matched DuckDB exactly
+  (`scripts/bq_expected_results.py --compare outputs/bq_actual`). Not yet run: `load.sql` (GEOGRAPHY) and the
+  polygon query.
 - Map: `web/src/mapDeck.ts` deck.gl overlay (holder dots at land centroids, money arcs), "Money arcs" box in
   the map legend, `arcs=1` in the URL. Node export adds `ax`/`ay`.
 - Docs: `customer_brief.md` (placeholders for consortium, date, targets), `architecture.md`,
