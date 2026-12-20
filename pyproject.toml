@@ -27,6 +27,9 @@ extract = ["anthropic>=0.70"]
 agent = [
     "mcp>=2.3.0",
 ]
+bq = [
+    "google-cloud-bigquery>=3.25",
+]
 
 [project.scripts]
 cnm = "cnm.cli:app"
@@ -70,4 +73,5 @@ addopts = "-q"
 markers = [
     "network: tests that hit live public services (deselect with -m 'not network')",
     "evals: oracle checks that the ideal tool call reproduces each eval answer",
+    "bigquery: live BigQuery load test; runs only when CNM_BQ_PROJECT is set",
 ]

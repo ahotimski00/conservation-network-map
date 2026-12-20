@@ -223,6 +223,24 @@ def export_bq() -> None:
     typer.echo(f"{counts}\nfiles in {db.BQ_DIR}; load them with sql/bigquery/README.md")
 
 
+@app.command("load-bq")
+def load_bq(
+    project: str = typer.Option(..., envvar="CNM_BQ_PROJECT", help="Google Cloud project id"),
+    dataset: str = typer.Option("cnm", help="BigQuery dataset (created if missing; its tables are replaced)"),
+    location: str = typer.Option("US", help="BigQuery location for the dataset and jobs"),
+) -> None:
+    """Export, load into BigQuery, build GEOGRAPHY tables and check every query against DuckDB (needs the bq extra)."""
+    from cnm import bq
+
+    checks = bq.run(project, dataset, location)
+    for c in checks:
+        typer.echo(f"{'PASS' if c.ok else 'FAIL'}  {c.name}: {c.detail}")
+    failed = [c for c in checks if not c.ok]
+    typer.echo(f"{len(checks) - len(failed)} of {len(checks)} checks passed.")
+    if failed:
+        raise typer.Exit(1)
+
+
 @app.command("parse-irs")
 def parse_irs() -> None:
     """Parse cached 990 XML into filings, grants and related-org tables."""

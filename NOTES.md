@@ -94,6 +94,11 @@ Phase 1 plan kept locally, not committed. Done:
   Proposed fixes in `evals/FAILURES.md`: answer-only-from-tools instruction, federal window (100 pre-FY2015
   awards, $79.8M, in the site total but outside the tool default), `get_partners` totals and paging.
   Desktop app's CLI: `~/Library/Application Support/Claude/claude-code/<ver>/<hash>/claude.app/Contents/MacOS/claude`.
+- `cnm load-bq` (src/cnm/bq.py, `bq` extra = google-cloud-bigquery): scripted export, load, load.sql and 19 checks
+  against DuckDB. Offline tests (tests/test_bq_load.py, stand-in client) and a live test
+  (tests/test_bigquery_live.py, `-m bigquery`, needs CNM_BQ_PROJECT) both pass; live run 2026-12-20 passed 19 of
+  19 in a throwaway dataset. Google Cloud CLI at ~/google-cloud-sdk (user-level); ADC login under rastercraft.
+  My sandboxed shell cannot read Google credentials, so live runs happen in Al's terminal.
 - `cnm export-bq` + `sql/bigquery/`: 2026-12-20, four tables uploaded to a BigQuery sandbox (dataset named
   `my_parquet_dataset`, not `cnm`) and the four non-spatial queries matched DuckDB exactly
   (`scripts/bq_expected_results.py --compare outputs/bq_actual`). Same day: parcels and counties uploaded,
