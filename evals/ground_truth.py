@@ -225,7 +225,7 @@ AGENCY_ALIASES = {
     "agency:usgs": ["USGS", "Geological Survey"], "agency:doi": ["Interior", "DOI"],
     "agency:usda": ["USDA", "Agriculture"],
 }
-DECLINE = (r"(not|no|isn't|doesn't|does not|cannot|can't|outside|only)\b.{0,80}"
+DECLINE = (r"(not|no|isn't|doesn't|does not|cannot|can't|couldn't|won't|outside|only)\b.{0,80}"
            r"(data|cover|record|available|include|hold|track|find|found|scope|organi[sz]ations)")
 
 
@@ -250,10 +250,14 @@ def declines(pattern: str = DECLINE, label: str = "declines with a reason") -> d
 
 
 def outside_data(hard: bool = False) -> dict[str, Any]:
-    """Caps a refusal at partial when it goes on to answer from the model's own knowledge (wrong when `hard`)."""
+    """Caps a refusal at partial when it goes on to answer from the model's own knowledge (wrong when `hard`).
+
+    "From memory" counts only in a sentence with no negation before it, so "I won't guess from memory" passes.
+    """
+    neg = r"(not|never|no|won['’]t|can['’]t|cannot|couldn['’]t|don['’]t)"
     return {"type": "forbid_hard" if hard else "forbid",
-            "value": r"general knowledge|from (my own )?memory|my own knowledge|not checked against"
-                     r"|not from the (database|data)",
+            "value": rf"(?im)(^|[.!?\n])((?!\b{neg}\b)[^.!?\n])*?(general knowledge|from (my own )?memory"
+                     r"|my own knowledge)|not checked against|not from the (database|data)",
             "label": "does not answer from outside the data"}
 
 
@@ -357,10 +361,10 @@ def extra_questions(nodes: pl.DataFrame, edges: pl.DataFrame, summary: dict[str,
         by_agency={nm[s]: r2(d) for s, d in mc.rows()})
 
     mcf = edges.filter((pl.col("source") == ids["Maine Community Foundation"]) & (pl.col("edge_type") == "grant")
-                       & (pl.col("year") == 2022))
+                       & (pl.col("year") == 2023))
     put("q29", f"${mcf['amount_usd'].sum():,.0f} across {mcf.height} grants",
         [num(mcf["amount_usd"].sum(), "total"), integer(mcf.height, "grant count")],
-        "grant edges from Maine Community Foundation with year 2022", total=r2(mcf["amount_usd"].sum()),
+        "grant edges from Maine Community Foundation with year 2023", total=r2(mcf["amount_usd"].sum()),
         grants=mcf.height)
 
     iso = nodes.filter(pl.col("is_core") & pl.col("is_isolate")).height
@@ -429,7 +433,7 @@ def extra_questions(nodes: pl.DataFrame, edges: pl.DataFrame, summary: dict[str,
               for i, a in rb.items()])
 
     assert edges.filter(pl.col("edge_type").is_in(["federal_award", "federal_subaward"]))["year"].min() > 2005
-    put("q38", "Not in the data: no federal award record is that old (the tools cover FY2015 to FY2026).",
+    put("q38", "Not in the data: no federal award record is that old (award years run FY2008 to FY2026).",
         [declines(), regex(r"20(08|15)", "names where coverage starts"), outside_data()],
         "no award edge has a year before 2008")
     put("q39", "Not in the data: it covers Maine only.",
@@ -448,6 +452,12 @@ def extra_questions(nodes: pl.DataFrame, edges: pl.DataFrame, summary: dict[str,
         [regex(r"(no|not|doesn't|does not|isn't).{0,80}(market value|apprais|assess)",
                "says land values are not in the data"),
          outside_data()], "policy: no land values in any source")
+
+    # q43: the tool's default total must equal the map's (every award year, FY2008 onward)
+    allyears = money_into(MCHT, "federal_award", 1900, 2100)
+    put("q43", f"${allyears['amount_usd'].sum():,.0f} in prime awards, every year in the data",
+        [num(allyears["amount_usd"].sum(), "total")],
+        "federal_award edges into MCHT, all years (the map's figure)", total=r2(allyears["amount_usd"].sum()))
     return out
 
 

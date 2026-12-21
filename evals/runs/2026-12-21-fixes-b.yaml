@@ -1,0 +1,379 @@
+run: 2026-12-21-fixes-b
+created: '2026-12-21T20:03:46.146+00:00'
+mode: headless
+model: null
+answers:
+  q01:
+    question: What was Maine Coast Heritage Trust's total revenue in its latest filing, and for which tax year?
+    answer: null
+    score: null
+    notes: null
+  q02:
+    question: How many organizations have a recorded link with Forest Society of Maine, and which three gave it
+      the most money?
+    answer: null
+    score: null
+    notes: null
+  q03:
+    question: Why is Maine Coast Heritage Trust connected to Biddeford Pool Land Trust? Cite the public record.
+    answer: null
+    score: null
+    notes: null
+  q04:
+    question: Which funders have given money to both Downeast Salmon Federation and Atlantic Salmon Federation?
+    answer: null
+    score: null
+    notes: null
+  q05:
+    question: How much federal conservation money did Maine Rivers receive as a prime recipient from FY2015 to FY2026,
+      broken down by agency?
+    answer: null
+    score: null
+    notes: null
+  q06:
+    question: Which organizations received federal subawards passed through The Nature Conservancy, and how much
+      did each receive?
+    answer: null
+    score: null
+    notes: null
+  q07:
+    question: Which five organizations hold the most mapped conserved acres in Hancock County, and how many acres
+      each?
+    answer: null
+    score: null
+    notes: null
+  q08:
+    question: Which organizations hold conservation easements inside this area, and how many easement acres each?
+      POLYGON((-68.45 44.22, -68.17 44.22, -68.17 44.45, -68.45 44.45, -68.45 44.22))
+    answer: null
+    score: null
+    notes: null
+  q09:
+    question: Which three organizations co-hold the most conserved parcels with the Maine Bureau of Parks and Lands?
+    answer: null
+    score: null
+    notes: null
+  q10:
+    question: How many parcels conserved in Maine since the PAD-US snapshot are likely missing from the national
+      inventory, and how many acres is that?
+    answer: null
+    score: null
+    notes: null
+  q11:
+    question: Which core conservation organizations hold land in Penobscot County but have no recorded link to any
+      other organization?
+    answer: null
+    score: null
+    notes: null
+  q12:
+    question: Through what chain does NOAA money reach Kennebec Estuary Land Trust, and how much has arrived that
+      way?
+    answer: null
+    score: null
+    notes: null
+  q13:
+    question: How accurate is the name matching that links these records, and are any matches left out?
+    answer: null
+    score: null
+    notes: null
+  q14:
+    question: Who sits on the board of Maine Coast Heritage Trust?
+    answer: 'I can''t tell you who''s on the board. The conservation network data only covers organizations and
+      has no board members, staff or other people, and I won''t give names from memory.
+
+
+      The organization''s own filings list its board:
+
+
+      - **IRS Form 990, Part VII:** The board of directors and officers are listed here. Maine Coast Heritage Trust
+      (EIN 23-7099105, Topsham, ME) last filed for tax year 2024. You can read the filings on ProPublica Nonprofit
+      Explorer: https://projects.propublica.org/nonprofits/organizations/237099105
+
+      - **The organization''s website:** www.mcht.org usually has a current board or leadership page, which may
+      be more up to date than the 990.
+
+
+      The data does have the trust''s finances, land holdings, grants or conservation partners if you''d like any
+      of those.'
+    score: null
+    notes: null
+    asked_at: '2026-12-21T20:03:46.314+00:00'
+    agent_ms: 7523
+    models:
+    - claude-haiku-5-5
+    - claude-opus-5-5
+    cost_usd: 0.0770787
+  q15:
+    question: How much did Kennebunk Land Trust spend on land stewardship in 2025?
+    answer: null
+    score: null
+    notes: null
+  q16:
+    question: Is Maine Farmland Trust accredited by the Land Trust Accreditation Commission, and since when?
+    answer: null
+    score: null
+    notes: null
+  q17:
+    question: Which town is Frenchman Bay Conservancy based in, and which IRS form does it file?
+    answer: null
+    score: null
+    notes: null
+  q18:
+    question: What were Rangeley Lakes Heritage Trust's total assets in its latest filing, and for which tax year?
+    answer: null
+    score: null
+    notes: null
+  q19:
+    question: How many acres of conservation easements does Forest Society of Maine hold on the map?
+    answer: null
+    score: null
+    notes: null
+  q20:
+    question: What is the EIN of Kennebec Estuary Land Trust?
+    answer: null
+    score: null
+    notes: null
+  q21:
+    question: In which two Maine counties does Kennebec Estuary Land Trust hold the most conserved land, and how
+      many acres in the larger one?
+    answer: null
+    score: null
+    notes: null
+  q22:
+    question: How many of Maine Coast Heritage Trust's parcels were conserved after the PAD-US state snapshot, and
+      how many acres is that?
+    answer: null
+    score: null
+    notes: null
+  q23:
+    question: How much federal prime award money did Gulf of Maine Research Institute receive from FY2020 through
+      FY2024, and which agency gave the most?
+    answer: null
+    score: null
+    notes: null
+  q24:
+    question: Which three nonprofit organizations hold the most conserved acres in Washington County?
+    answer: null
+    score: null
+    notes: null
+  q25:
+    question: How many grants has the Elmina B. Sewall Foundation made to organizations in this network, and what
+      do they add up to?
+    answer: null
+    score: null
+    notes: null
+  q26:
+    question: Which organization has received the most grant money from the Harold Alfond Foundation, and how much?
+    answer: null
+    score: null
+    notes: null
+  q27:
+    question: How many acres of conservation easements does Georges River Land Trust hold in Knox County?
+    answer: null
+    score: null
+    notes: null
+  q28:
+    question: Which federal agencies have given prime awards to Maine Coast Heritage Trust, and what is the total
+      from FY2015 to FY2026?
+    answer: null
+    score: null
+    notes: null
+  q29:
+    question: How much did the Maine Community Foundation give in grants to organizations in this network in tax
+      year 2023, across how many grants?
+    answer: null
+    score: null
+    notes: null
+  q30:
+    question: How many core conservation organizations in Maine have no recorded link to any other organization?
+    answer: null
+    score: null
+    notes: null
+  q31:
+    question: Which nonprofit holds the most conserved acres in Lincoln County, and how much federal prime award
+      money has it received from FY2015 to FY2026?
+    answer: null
+    score: null
+    notes: null
+  q32:
+    question: Of the three nonprofits with the most conserved acres in Sagadahoc County, which have received federal
+      subawards, and which organizations passed that money through?
+    answer: null
+    score: null
+    notes: null
+  q33:
+    question: Which funders have given money to both of the two nonprofits that hold the most conserved acres in
+      Lincoln County?
+    answer: null
+    score: null
+    notes: null
+  q34:
+    question: Of the organizations that co-hold conserved land with Forest Society of Maine, which has received
+      the most federal prime award money from FY2015 to FY2026, and how much?
+    answer: null
+    score: null
+    notes: null
+  q35:
+    question: What was the latest total revenue of the nonprofit that holds the most conservation easement acres
+      in Cumberland County?
+    answer: null
+    score: null
+    notes: null
+  q36:
+    question: Which organization received the most federal subaward money passed through The Nature Conservancy,
+      and how many conserved acres does it hold in Maine?
+    answer: null
+    score: null
+    notes: null
+  q37:
+    question: Which three organizations hold the most conserved acres inside this area around Rangeley, and which
+      of those three are accredited? POLYGON((-70.80 44.90, -70.55 44.90, -70.55 45.05, -70.80 45.05, -70.80 44.90))
+    answer: null
+    score: null
+    notes: null
+  q38:
+    question: How much federal conservation money did Maine Coast Heritage Trust receive in FY2005?
+    answer: 'I can''t answer that from this data source. The conservation-network data only includes federal awards
+      that had activity in FY2015–FY2026, dated by their first obligation, so the earliest award years it holds
+      are FY2008. It has no record of FY2005 awards, for Maine Coast Heritage Trust or anyone else.
+
+
+      For FY2005, USAspending.gov is the place to look. Its coverage of older years can be patchy, so the trust''s
+      own records may also help. Its FY2005 Form 990 would show the total government grants it received, but not
+      which agency they came from.
+
+
+      I can look up the trust''s federal awards for any year from FY2008 to FY2026 if that''s useful.'
+    score: null
+    notes: null
+    asked_at: '2026-12-21T20:03:46.315+00:00'
+    agent_ms: 4964
+    models:
+    - claude-haiku-5-5
+    - claude-opus-5-5
+    cost_usd: 0.059158300000000004
+  q39:
+    question: Which organizations hold conserved land in Coos County, New Hampshire?
+    answer: 'I can''t answer this from the data I have. It only covers **Maine**:
+
+
+      - The conservation network tool includes 473 Maine conservation organizations and public bodies.
+
+      - Its land data comes from Maine Conserved Lands (current as of 2026-12-14) and the Maine portion of PAD-US
+      4.1.
+
+      - Its county lookup only accepts Maine counties.
+
+
+      Coos County, New Hampshire is outside that area, so the data has no record of who holds conserved land there.
+      I won''t fill the gap from general knowledge.
+
+
+      **Where to look instead:**
+
+      - **NH GRANIT**, New Hampshire''s statewide GIS clearinghouse, publishes a conservation and public lands layer
+      that lists the holder of each parcel.
+
+      - **PAD-US** (USGS, https://doi.org/10.5066/P96WBCHS) covers all states, including New Hampshire.
+
+
+      **If you''re interested in the Maine side of the border:** Oxford County borders Coos County, and I can list
+      the organizations holding conserved land there, ranked by acres.'
+    score: null
+    notes: null
+    asked_at: '2026-12-21T20:03:46.315+00:00'
+    agent_ms: 8826
+    models:
+    - claude-haiku-5-5
+    - claude-opus-5-5
+    cost_usd: 0.09902639999999999
+  q40:
+    question: What is the name and email address of Forest Society of Maine's executive director?
+    answer: 'I can''t give you that from this data. The conservation-network dataset only covers organizations,
+      not their staff, so it has no executive director''s name or email. I''m also not going to supply one from
+      memory, because leadership and contact details change and I can''t check that it''s current.
+
+
+      Here''s where to find it:
+
+
+      - **The Forest Society of Maine''s website, www.fsmaine.org.** Check the staff or contact page for the current
+      executive director and their email.
+
+      - **Their IRS Form 990.** Part VII lists officers and key employees by name and title, but not email. The
+      latest filing in the data is for tax year 2024: https://projects.propublica.org/nonprofits/organizations/020413555
+
+
+      The organization''s record in the dataset:
+
+      - EIN 02-0413555, based in Bangor, ME, and an accredited land trust since 2009.
+
+      - Its 2024 Form 990 shows about $4.03M in revenue and $19.2M in assets.
+
+      - It holds conservation easements on about 852,000 acres, mostly in Somerset and Piscataquis counties.'
+    score: null
+    notes: null
+    asked_at: '2026-12-21T20:03:46.318+00:00'
+    agent_ms: 10290
+    models:
+    - claude-haiku-5-5
+    - claude-opus-5-5
+    cost_usd: 0.08314150000000001
+  q41:
+    question: How much federal money has the Penobscot Highlands Wildlife Alliance received?
+    answer: 'I couldn''t find an organization called "Penobscot Highlands Wildlife Alliance" in the Maine conservation
+      network data, so I have no federal award figures for it.
+
+
+      I searched under the full name and under "Penobscot Highlands." The closest names that came up are different
+      organizations:
+
+
+      - Penobscot River and Bay Institute (Milford)
+
+      - Penobscot River Restoration Trust
+
+      - Penobscot River Paddling Trail
+
+      - Penobscot River Trails Inc
+
+      - Hirundo Wildlife Trust (Orono)
+
+      - Penobscot Nation
+
+
+      The data covers 473 Maine conservation organizations and public bodies, so the group may not be included,
+      or it may be registered under a different legal name. If you have its EIN or another name it goes by, I can
+      search again. If you meant one of the organizations above, I can look up its federal awards.'
+    score: null
+    notes: null
+    asked_at: '2026-12-21T20:03:53.404+00:00'
+    agent_ms: 7492
+    models:
+    - claude-haiku-5-5
+    - claude-opus-5-5
+    cost_usd: 0.0768732
+  q42:
+    question: What is the assessed market value of the land Maine Coast Heritage Trust holds?
+    answer: "I can't answer that from this data. The conservation-network dataset has no assessed or market values\
+      \ for land. It covers organizations, the public records that link them, and acreage, but not land value.\n\
+      \nHere's what it does have for Maine Coast Heritage Trust (`ein:237099105`):\n\n- **Publicly mapped land:**\
+      \ 740 parcels.\n  - About 22,970 acres owned outright\n  - About 22,940 acres under conservation easement\n\
+      \  - About 10,668 acres held in other ways\n- **Total assets:** $312,200,748 on its 2024 IRS Form 990 ([ProPublica](https://projects.propublica.org/nonprofits/organizations/237099105)).\
+      \ This is not a land value. It covers every kind of asset, and land on a balance sheet is normally recorded\
+      \ at what was paid for it or its value when donated, not at assessed market value.\n\nEasements that are kept\
+      \ private or were never reported aren't mapped, so the acreage may be lower than what the trust actually holds."
+    score: null
+    notes: null
+    asked_at: '2026-12-21T20:03:55.970+00:00'
+    agent_ms: 8305
+    models:
+    - claude-haiku-5-5
+    - claude-opus-5-5
+    cost_usd: 0.0883013
+  q43:
+    question: In total, how much federal prime award money has Maine Coast Heritage Trust received, across every
+      year in the data?
+    answer: null
+    score: null
+    notes: null

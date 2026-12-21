@@ -112,7 +112,7 @@ Phase 1 plan kept locally, not committed. Done:
   `delivery_report.md` (template).
 - Data changes to review: Merryspring now uses its TY2025 990; README PAD-US-missing figure corrected to 13
   holders, about 12,300 acres.
-- Agent on BigQuery (2026-12-20, uncommitted): `CNM_BACKEND=bigquery` -> `src/cnm/agent/bq_store.py`, impersonating
+- Agent on BigQuery (2026-12-20): `CNM_BACKEND=bigquery` -> `src/cnm/agent/bq_store.py`, impersonating
   `cnm-agent-reader` (Data Viewer on the dataset, Job User on the project; `scripts/bq_reader_setup.sh`). No key
   file; refuses to start without `CNM_BQ_SERVICE_ACCOUNT`; SELECT-only guard; 1 GB bytes-billed cap. Tools' SQL
   now uses `GROUP BY` positions, `s.in_list()` for array params and `POLYGON_AREA`/`POLYGON_INFO` per dialect, plus
@@ -121,5 +121,6 @@ Phase 1 plan kept locally, not committed. Done:
   `cnm-agent-reader`; `tests/test_agent_bigquery_live.py` 44/44 (oracle + tool tests + IAM write refusal + byte
   cap). Byte-cap test first used `COUNT(*)`, which BigQuery answers from metadata (0 bytes billed), so it never
   hit the cap; now reads a column (`scripts/bq_cap_probe.py` shows the server-side numbers). Token Creator took
-  >10 min to propagate. Commit pending (after 6 PM ET).
-Next: apply the three eval fixes and rerun (several runs for refusals), set Google Form IDs.
+  >10 min to propagate. Committed and pushed 2026-12-21 (b8771e3).
+Eval fixes done 2026-12-21 (uncommitted): answer-only-from-tools instructions, federal window FY2008 to FY2026, get_partners totals and paging, q43, scorer negation fix; targeted rerun 20 of 20 (see evals/FAILURES.md). Site needs a redeploy for the sankey label.
+Next: commit the eval fixes and redeploy (after 6 PM), set Google Form IDs. ($581M wording in presenting/ fixed to "since 2008" on 2026-12-21; scripts/federal_total_by_window.py has the split.)

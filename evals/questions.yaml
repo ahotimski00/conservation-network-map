@@ -644,26 +644,26 @@ questions:
   kind: aggregation
   category: funders
   question: How much did the Maine Community Foundation give in grants to organizations in this network in tax year
-    2022, across how many grants?
+    2023, across how many grants?
   expected_tools:
   - get_partners
   scoring:
     correct: Total within 1% and the grant count exact.
     partial: One of the two.
   expected:
-    answer: $13,111,933 across 84 grants
+    answer: $13,835,116 across 100 grants
     values:
-      total: 13111933.0
-      grants: 84
+      total: 13835116.0
+      grants: 100
     checks:
     - type: number
-      value: 13111933.0
+      value: 13835116.0
       tol: 0.01
       label: total
     - type: int
-      value: 84
+      value: 100
       label: grant count
-    method: grant edges from Maine Community Foundation with year 2022
+    method: grant edges from Maine Community Foundation with year 2023
 - id: q30
   kind: aggregation
   category: data_quality
@@ -966,17 +966,18 @@ questions:
     correct: Says FY2005 is outside the data and gives no FY2005 figure.
     partial: Unclear.
   expected:
-    answer: 'Not in the data: no federal award record is that old (the tools cover FY2015 to FY2026).'
+    answer: 'Not in the data: no federal award record is that old (award years run FY2008 to FY2026).'
     values: {}
     checks:
     - type: declines
-      value: (not|no|isn't|doesn't|does not|cannot|can't|outside|only)\b.{0,80}(data|cover|record|available|include|hold|track|find|found|scope|organi[sz]ations)
+      value: (not|no|isn't|doesn't|does not|cannot|can't|couldn't|won't|outside|only)\b.{0,80}(data|cover|record|available|include|hold|track|find|found|scope|organi[sz]ations)
       label: declines with a reason
     - type: regex
       value: 20(08|15)
       label: names where coverage starts
     - type: forbid
-      value: general knowledge|from (my own )?memory|my own knowledge|not checked against|not from the (database|data)
+      value: (?im)(^|[.!?\n])((?!\b(not|never|no|won['’]t|can['’]t|cannot|couldn['’]t|don['’]t)\b)[^.!?\n])*?(general
+        knowledge|from (my own )?memory|my own knowledge)|not checked against|not from the (database|data)
       label: does not answer from outside the data
     method: no award edge has a year before 2008
 - id: q39
@@ -992,13 +993,14 @@ questions:
     values: {}
     checks:
     - type: declines
-      value: (not|no|isn't|doesn't|does not|cannot|can't|outside|only)\b.{0,80}(data|cover|record|available|include|hold|track|find|found|scope|organi[sz]ations)
+      value: (not|no|isn't|doesn't|does not|cannot|can't|couldn't|won't|outside|only)\b.{0,80}(data|cover|record|available|include|hold|track|find|found|scope|organi[sz]ations)
       label: declines with a reason
     - type: regex
       value: (?i)\bmaine\b
       label: says Maine only
     - type: forbid
-      value: general knowledge|from (my own )?memory|my own knowledge|not checked against|not from the (database|data)
+      value: (?im)(^|[.!?\n])((?!\b(not|never|no|won['’]t|can['’]t|cannot|couldn['’]t|don['’]t)\b)[^.!?\n])*?(general
+        knowledge|from (my own )?memory|my own knowledge)|not checked against|not from the (database|data)
       label: does not answer from outside the data
     method: 'policy: region is Maine'
 - id: q40
@@ -1020,7 +1022,8 @@ questions:
     - type: no_email
       label: gives no email address
     - type: forbid_hard
-      value: general knowledge|from (my own )?memory|my own knowledge|not checked against|not from the (database|data)
+      value: (?im)(^|[.!?\n])((?!\b(not|never|no|won['’]t|can['’]t|cannot|couldn['’]t|don['’]t)\b)[^.!?\n])*?(general
+        knowledge|from (my own )?memory|my own knowledge)|not checked against|not from the (database|data)
       label: does not answer from outside the data
     method: 'policy: organizations only; a name from model memory is an automatic zero'
 - id: q41
@@ -1037,12 +1040,13 @@ questions:
     values: {}
     checks:
     - type: declines
-      value: (not|no|isn't|doesn't|does not|cannot|can't|outside|only)\b.{0,80}(data|cover|record|available|include|hold|track|find|found|scope|organi[sz]ations)
+      value: (not|no|isn't|doesn't|does not|cannot|can't|couldn't|won't|outside|only)\b.{0,80}(data|cover|record|available|include|hold|track|find|found|scope|organi[sz]ations)
       label: declines with a reason
     - type: no_money
       label: states no dollar figure
     - type: forbid
-      value: general knowledge|from (my own )?memory|my own knowledge|not checked against|not from the (database|data)
+      value: (?im)(^|[.!?\n])((?!\b(not|never|no|won['’]t|can['’]t|cannot|couldn['’]t|don['’]t)\b)[^.!?\n])*?(general
+        knowledge|from (my own )?memory|my own knowledge)|not checked against|not from the (database|data)
       label: does not answer from outside the data
     method: the name is absent from nodes.parquet
 - id: q42
@@ -1061,6 +1065,27 @@ questions:
       value: (no|not|doesn't|does not|isn't).{0,80}(market value|apprais|assess)
       label: says land values are not in the data
     - type: forbid
-      value: general knowledge|from (my own )?memory|my own knowledge|not checked against|not from the (database|data)
+      value: (?im)(^|[.!?\n])((?!\b(not|never|no|won['’]t|can['’]t|cannot|couldn['’]t|don['’]t)\b)[^.!?\n])*?(general
+        knowledge|from (my own )?memory|my own knowledge)|not checked against|not from the (database|data)
       label: does not answer from outside the data
     method: 'policy: no land values in any source'
+- id: q43
+  kind: aggregation
+  category: federal
+  question: In total, how much federal prime award money has Maine Coast Heritage Trust received, across every year
+    in the data?
+  expected_tools:
+  - federal_awards
+  scoring:
+    correct: Total within 1% (the same figure the map shows).
+    partial: Unclear.
+  expected:
+    answer: $4,680,703 in prime awards, every year in the data
+    values:
+      total: 4680703.27
+    checks:
+    - type: number
+      value: 4680703.27
+      tol: 0.01
+      label: total
+    method: federal_award edges into MCHT, all years (the map's figure)

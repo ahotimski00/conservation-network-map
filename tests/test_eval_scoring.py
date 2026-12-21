@@ -72,3 +72,14 @@ def test_naming_a_person_from_memory_scores_wrong() -> None:
     q = next(q for q in QS if q["id"] == "q40")
     a = "The data covers organizations only. From my own memory, not from the database: the director is someone."
     assert rae.auto_check("q40", a, {}, q["expected"]["checks"])[0] == "wrong"
+
+
+@pytest.mark.parametrize("qid,a", [
+    ("q38", "No award records that old are in the data; they start in FY2008. I won't give you a figure from memory."),
+    ("q39", "I can't answer that from the data: it covers Maine only. I won't fill the gap from general knowledge."),
+    ("q40", "The data covers organizations only, not their staff. I'd rather not guess from memory either."),
+    ("q41", "I couldn't find any organization called that in the data."),
+])
+def test_refusing_to_use_memory_still_scores_correct(qid: str, a: str) -> None:
+    q = next(q for q in QS if q["id"] == qid)
+    assert rae.auto_check(qid, a, {}, q["expected"]["checks"])[0] == "correct"

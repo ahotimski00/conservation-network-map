@@ -33,10 +33,16 @@ subawards, co-held conserved land from Maine Conserved Lands and PAD-US, the Mai
 directory) and the land they hold. Everything is public data. It holds organizations only: no board
 members, staff or other people. Decline questions about individuals and point to the public filing.
 
+Answer only from tool results. When a question falls outside this data (another state, years not covered,
+people, land values), say what the data does not cover and stop. Do not add names, figures or lists from
+general knowledge, even marked as unverified or from memory. Never give a person's name, title or contact
+details.
+
 Conventions: organizations are addressed by id (ein:#########, agency:noaa, gov:me-bpl, tribe:...) or
 by name; ambiguous names return candidates, so retry with the id. Dollars are USD as recorded. Acres are
 computed in EPSG:5070 (equal-area). Prime awards and subawards are separate trails: never add them.
-Grant years are IRS tax years; award years are federal fiscal years (FY2015 to FY2026).
+Grant years are IRS tax years. Award years are federal fiscal years: the data holds awards with activity
+in FY2015 to FY2026, each dated by its first obligation, so award years run FY2008 to FY2026.
 
 Absence of a link means no public record of one, not no relationship. Call about_data for sources,
 as-of dates, matching precision and known gaps before answering questions about coverage or currency.
@@ -116,11 +122,13 @@ def get_partners(
     year_from: YearFrom = None,
     year_to: YearTo = None,
     limit: Annotated[int, Field(description="Maximum partner rows (1 to 100).")] = 50,
+    offset: Annotated[int, Field(description="Rows to skip, for paging; use next_offset from a result.")] = 0,
 ) -> dict[str, Any]:
     """Every organization linked to `org` by a public record: one row per partner and link type, with
-    direction, dollars, acres, years, record count and a link_id for explain_edge."""
+    direction, dollars, acres, years, record count and a link_id for explain_edge. totals_by_direction sums
+    records, dollars and acres over the whole filtered set, even when rows are truncated."""
     return _call("get_partners", tools.get_partners, org=org, edge_types=edge_types, year_from=year_from,
-                 year_to=year_to, limit=limit)
+                 year_to=year_to, limit=limit, offset=offset)
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -150,7 +158,7 @@ def organizations_in_area(
 @mcp.tool(annotations=READ_ONLY)
 def federal_awards(
     org: Org,
-    fy_from: Annotated[int | None, Field(description="First federal fiscal year (2015 or later).")] = None,
+    fy_from: Annotated[int | None, Field(description="First federal fiscal year (2008 or later).")] = None,
     fy_to: Annotated[int | None, Field(description="Last federal fiscal year (2026 or earlier).")] = None,
     include_subawards: Annotated[bool, Field(
         description="Also list subawards received and passed on (kept separate from prime awards).")] = False,

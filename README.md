@@ -32,7 +32,7 @@ An interactive map of who Maine's conservation organizations are, where they hol
 |---|---|---|---|
 | [IRS Exempt Organizations Business Master File](https://www.irs.gov/charities-non-profits/exempt-organizations-business-master-file-extract-eo-bmf) | The organization universe, NTEE codes, addresses for matching | 2026-11-09 | Public domain |
 | [IRS Form 990 e-file XML](https://www.irs.gov/charities-non-profits/form-990-series-downloads) | Budgets, Schedule I grants, Schedule R related organizations, 990-PF grants | Index years 2020 to 2026 (tax years 2018 to 2025; 2024 is the newest complete year) | Public domain |
-| [USAspending.gov API](https://api.usaspending.gov/) | Federal grants, cooperative agreements and subawards from NOAA, USFWS, USFS, NRCS, NPS, USGS and conservation programs at EPA | FY2015 to FY2026, retrieved 2026-12-03 | Public domain |
+| [USAspending.gov API](https://api.usaspending.gov/) | Federal grants, cooperative agreements and subawards from NOAA, USFWS, USFS, NRCS, NPS, USGS and conservation programs at EPA | awards with activity in FY2015 to FY2026, dated by first obligation (FY2008 onward), retrieved 2026-12-03 | Public domain |
 | [Maine Conserved Lands](https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Conserved_Lands_All/FeatureServer) (Maine DACF / MEGIS) | Parcels, up to two holders per parcel, acquisition year | Last edited 2026-12-02 | State public data. Publisher note: not legal boundaries; access not implied |
 | [PAD-US 4.1](https://doi.org/10.5066/P96WBCHS) (USGS) | Joint-holder easements, dataset provenance | Published 2025-03-31 | Public domain |
 | [Maine Land Trust Network directory](https://www.mltn.org/trusts/alphabetical/) | Coalition listing | 2026-12-03 | Used only as evidence of a listing |
@@ -147,7 +147,7 @@ cd web && npm install && npm run dev
 |---|---|
 | `search_organizations` | find an organization's id by name, type or county |
 | `get_organization` | budget and filing year, land by county, accreditation, network position, link counts |
-| `get_partners` | every organization linked to one, by link type, with dollars, years and a `link_id` |
+| `get_partners` | every organization linked to one, by link type, with dollars, years and a `link_id`; totals over the whole filtered set and `offset` paging |
 | `shared_funders` | funders that gave to both of two organizations |
 | `organizations_in_area` | land holders in a county or a WKT polygon, acres clipped to the area |
 | `federal_awards` | federal money by agency and program; prime awards and subawards kept apart |
@@ -162,7 +162,7 @@ Build the store first (`uv run cnm db`), then install the extra: `uv sync --extr
 
 #### Evaluation
 
-[evals/](evals/README.md) holds 42 plain-language questions, a runner and a scorer.
+[evals/](evals/README.md) holds 43 plain-language questions, a runner and a scorer.
 
 - **Question kinds:** 11 lookup, 15 aggregation, 9 multi-hop and 7 that should be refused. A multi-hop question chains tools, for example county, then its top land holder, then that holder's federal awards. A refusal is right when the data can't answer: people, a fiscal year outside the data, another state, an organization that doesn't exist, land values.
 - **Expected answers:** computed from the Parquet files with polars and geopandas, never from the agent's code or the DuckDB store.

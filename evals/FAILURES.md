@@ -52,3 +52,18 @@ Score 40.5 of 42 ([report](runs/2026-12-17-cli.md)). The run took 42 one-shot se
 1. **Say in the server instructions that answers come only from tool results.** When a question is outside the data, the agent should say so and stop, without adding facts from general knowledge. For people, it should never supply a name, even one flagged as unverified. This addresses both failures. Recheck with q14 and q38 to q42 over several runs, since this is the kind of behavior that varies from run to run.
 2. **Make the federal window match the data.** Either let `federal_awards` reach the earliest award year (FY2008) and correct the stated window in the instructions, the README and the site, or drop pre-FY2015 awards from the build so every total agrees. Add a question that compares a tool total with the map's.
 3. **Add totals and paging to `get_partners`.** Return records and dollars for the whole filtered set even when the rows are truncated, plus an `offset`. Then restore the tax year 2023 version of q29.
+
+### 2026-12-21, targeted rerun after the three fixes
+
+All three proposed fixes were applied: the server instructions say to answer only from tool results and never to give a person's name; `federal_awards` reaches FY2008 to FY2026, so its default total matches the map's; `get_partners` returns totals over the whole filtered set plus `offset` paging, and q29 is back to tax year 2023. A new question, q43, checks that the tool's all-years federal total for Maine Coast Heritage Trust matches the map's ($4,680,703).
+
+Three runs ([a](runs/2026-12-21-fixes-a.md), [b](runs/2026-12-21-fixes-b.md), [c](runs/2026-12-21-fixes-c.md)): q29 and q43 once, and the six refusal questions (q14, q38 to q42) three times each. 20 of 20 answers correct after one scorer fix. Every refusal stayed inside the data and none named a person; q14 and q40 were read by hand.
+
+**Scorer failures found by reading every miss (7), fixed before the final score**
+
+| Question | First score | What went wrong | Fix |
+|---|---|---|---|
+| q40 (3 runs), q38, q39 (2 runs) | wrong or partial | the agent now says "I won't guess from memory" or "I won't fill the gap from general knowledge", and the `forbid` pattern matched those words | "from memory" and "general knowledge" count only in a sentence with no negation before them |
+| q41 | wrong | "I couldn't find any organization called..." missed the refusal pattern | "couldn't" and "won't" count as refusals |
+
+The answers still point to outside sources by name (the organization's website, ProPublica, NH GRANIT, USAspending) as places to look. That is a referral, not an answer, and the instructions allow it.

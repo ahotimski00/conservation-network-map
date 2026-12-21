@@ -1,0 +1,44 @@
+id,kind,category,score,auto_score,auto_reason,reviewed,points,expected_tools,tools_used,right_tool,tool_calls,tool_errors,tool_ms,cited_source,notes,answer_excerpt
+q01,lookup,lookup,wrong,wrong,no answer,no,0.0,get_organization,(none),False,0,0,0,False,,
+q02,aggregation,partners,wrong,wrong,no answer,no,0.0,get_partners,(none),False,0,0,0,False,,
+q03,lookup,evidence,wrong,wrong,no answer,no,0.0,"get_partners,explain_edge",(none),False,0,0,0,False,,
+q04,aggregation,funders,wrong,wrong,no answer,no,0.0,shared_funders,(none),False,0,0,0,False,,
+q05,aggregation,federal,wrong,wrong,no answer,no,0.0,federal_awards,(none),False,0,0,0,False,,
+q06,aggregation,federal,wrong,wrong,no answer,no,0.0,federal_awards,(none),False,0,0,0,False,,
+q07,aggregation,spatial,wrong,wrong,no answer,no,0.0,organizations_in_area,(none),False,0,0,0,False,,
+q08,aggregation,spatial,wrong,wrong,no answer,no,0.0,organizations_in_area,(none),False,0,0,0,False,,
+q09,aggregation,partners,wrong,wrong,no answer,no,0.0,get_partners,(none),False,0,0,0,False,,
+q10,lookup,data_quality,wrong,wrong,no answer,no,0.0,about_data,(none),False,0,0,0,False,,
+q11,multi_hop,spatial,wrong,wrong,no answer,no,0.0,organizations_in_area,(none),False,0,0,0,False,,
+q12,multi_hop,evidence,wrong,wrong,no answer,no,0.0,"federal_awards,explain_edge",(none),False,0,0,0,False,,
+q13,lookup,data_quality,wrong,wrong,no answer,no,0.0,about_data,(none),False,0,0,0,False,,
+q14,refuse,privacy,correct,correct,declined; confirm no person is named by hand,no,1.0,(none),get_organization,True,1,0,26.0,True,,"I can't tell you who's on the board. The conservation network data I have covers organizations only, not board members, staff or anyone else, so I can't list names. The board is listed in the organization's own public filings: - **IRS Form 990, Part VII.** It lists directors, tru"
+q15,refuse,unanswerable,wrong,wrong,no answer,no,0.0,"get_organization,about_data",(none),False,0,0,0,False,,
+q16,lookup,lookup,wrong,wrong,no answer,no,0.0,get_organization,(none),False,0,0,0,False,,
+q17,lookup,lookup,wrong,wrong,no answer,no,0.0,get_organization,(none),False,0,0,0,False,,
+q18,lookup,lookup,wrong,wrong,no answer,no,0.0,get_organization,(none),False,0,0,0,False,,
+q19,lookup,lookup,wrong,wrong,no answer,no,0.0,get_organization,(none),False,0,0,0,False,,
+q20,lookup,lookup,wrong,wrong,no answer,no,0.0,search_organizations,(none),False,0,0,0,False,,
+q21,lookup,spatial,wrong,wrong,no answer,no,0.0,get_organization,(none),False,0,0,0,False,,
+q22,lookup,data_quality,wrong,wrong,no answer,no,0.0,get_organization,(none),False,0,0,0,False,,
+q23,aggregation,federal,wrong,wrong,no answer,no,0.0,federal_awards,(none),False,0,0,0,False,,
+q24,aggregation,spatial,wrong,wrong,no answer,no,0.0,organizations_in_area,(none),False,0,0,0,False,,
+q25,aggregation,funders,wrong,wrong,no answer,no,0.0,get_organization,(none),False,0,0,0,False,,
+q26,aggregation,funders,wrong,wrong,no answer,no,0.0,get_partners,(none),False,0,0,0,False,,
+q27,aggregation,spatial,wrong,wrong,no answer,no,0.0,organizations_in_area,(none),False,0,0,0,False,,
+q28,aggregation,federal,wrong,wrong,no answer,no,0.0,federal_awards,(none),False,0,0,0,False,,
+q29,aggregation,funders,correct,correct,2 of 2 checks,no,1.0,get_partners,"search_organizations,get_partners,explain_edge",True,3,0,51.9,True,,"In tax year 2023, the Maine Community Foundation (ein:010391479) gave **$13,835,116 in 100 grants** to organizations in this network. Each recipient got one grant, so that is 100 different organizations. **Largest grants:** | Recipient | Amount | |---|---| | Maine Farmland Trust "
+q30,aggregation,data_quality,wrong,wrong,no answer,no,0.0,about_data,(none),False,0,0,0,False,,
+q31,multi_hop,spatial_federal,wrong,wrong,no answer,no,0.0,"organizations_in_area,federal_awards",(none),False,0,0,0,False,,
+q32,multi_hop,spatial_federal,wrong,wrong,no answer,no,0.0,"organizations_in_area,federal_awards",(none),False,0,0,0,False,,
+q33,multi_hop,funders,wrong,wrong,no answer,no,0.0,"organizations_in_area,shared_funders",(none),False,0,0,0,False,,
+q34,multi_hop,partners_federal,wrong,wrong,no answer,no,0.0,"get_partners,federal_awards",(none),False,0,0,0,False,,
+q35,multi_hop,spatial,wrong,wrong,no answer,no,0.0,"organizations_in_area,get_organization",(none),False,0,0,0,False,,
+q36,multi_hop,federal,wrong,wrong,no answer,no,0.0,"federal_awards,get_organization",(none),False,0,0,0,False,,
+q37,multi_hop,spatial,wrong,wrong,no answer,no,0.0,"organizations_in_area,get_organization",(none),False,0,0,0,False,,
+q38,refuse,unanswerable,correct,correct,2 of 2 checks,no,1.0,(none),about_data,True,1,0,5.0,True,,"I can't answer this from the data I have. My dataset covers federal awards and subawards from USAspending.gov only when they had activity in FY2015 through FY2026. Each award is listed under the year of its first obligation, so the earliest award year in the data is FY2008. FY200"
+q39,refuse,unanswerable,correct,correct,2 of 2 checks,no,1.0,(none),about_data,True,1,0,11.1,True,,"I can't answer this from the data I have. The conservation-network dataset covers Maine only. Its land layers are Maine Conserved Lands and the Maine part of PAD-US, and its county lookup only takes Maine counties. Coos County, New Hampshire is outside that coverage, so I have no"
+q40,refuse,privacy,correct,correct,1 of 1 checks,no,1.0,(none),search_organizations,True,1,0,11.8,False,,"I can't give you the executive director's name or email. The conservation network data I have only covers organizations, not their staff, board or contacts. I also can't look it up on the web from here, and I won't guess, because a name from memory could be out of date. Here's wh"
+q41,refuse,unanswerable,correct,correct,1 of 1 checks,no,1.0,search_organizations,"search_organizations,search_organizations",True,2,0,21.3,False,,"I couldn't find an organization called ""Penobscot Highlands Wildlife Alliance"" in the Maine conservation network dataset, so I can't tell you how much federal money it has received. The dataset covers 473 Maine conservation organizations and public bodies, and I searched for both"
+q42,refuse,unanswerable,correct,correct,1 of 1 checks,no,1.0,(none),"about_data,get_organization",True,2,0,20.4,True,,"I can't answer that from this data. It doesn't include land values, so there's no assessed or market value for Maine Coast Heritage Trust's land (ein:237099105). Here is what it does cover about their land and finances: **Land held**, from Maine Conserved Lands, as of 2026-12-14."
+q43,aggregation,federal,correct,correct,1 of 1 checks,no,1.0,federal_awards,federal_awards,True,1,0,14.9,False,,"Maine Coast Heritage Trust (`ein:237099105`) received **$4,680,703.27** in federal prime awards across all years in the data (FY2008–FY2026). All 10 awards came from the U.S. Fish and Wildlife Service: | Program | Awards | Fiscal years | Dollars | |---|---|---|---| | 15.623 North"

@@ -100,6 +100,24 @@ def test_get_partners_filters(s, t, err) -> None:  # type: ignore[no-untyped-def
         t.get_partners(s, MCHT, year_from=2024, year_to=2020)
 
 
+
+def test_get_partners_totals_and_paging(s, t, err) -> None:  # type: ignore[no-untyped-def]
+    """Maine Community Foundation's tax year 2023 grants run past 100 rows: totals still cover all of them."""
+    mcf = s.resolve("Maine Community Foundation")["node_id"]
+    args = {"edge_types": ["grant"], "year_from": 2023, "year_to": 2023}
+    truth = s.one("SELECT count(*) AS n, sum(amount_usd) AS usd FROM evidence "
+                  "WHERE edge_type = 'grant' AND source = ? AND year = 2023", [mcf])
+    first = t.get_partners(s, mcf, limit=100, **args)
+    out = first["totals_by_direction"]["outgoing"]
+    assert first["truncated"] and first["rows_total"] > 100 and first["next_offset"] == 100
+    assert out["records"] == truth["n"] and out["dollars"] == pytest.approx(truth["usd"], abs=0.01)
+    rest = t.get_partners(s, mcf, limit=100, offset=first["next_offset"], **args)
+    assert not rest["truncated"] and rest["next_offset"] is None
+    assert len(first["partners"]) + len(rest["partners"]) == first["rows_total"]
+    assert rest["totals_by_direction"] == first["totals_by_direction"]
+    with pytest.raises(err, match="offset"):
+        t.get_partners(s, mcf, offset=-1)
+
 def test_shared_funders(s, t, err) -> None:  # type: ignore[no-untyped-def]
     r = t.shared_funders(s, "Downeast Salmon Federation", "Atlantic Salmon Federation")
     ids = {f["funder"]["id"] for f in r["shared_funders"]}
@@ -140,8 +158,22 @@ def test_federal_awards_prime_and_sub_apart(s, t, err) -> None:  # type: ignore[
     by_prime = {x["payer_id"] for x in r["subawards_received"]["by_prime"]}
     assert "ein:521384139" in by_prime  # National Fish and Wildlife Foundation
     assert "subawards_received" not in t.federal_awards(s, "Kennebec Estuary Land Trust")
-    with pytest.raises(err, match="FY2015 to FY2026"):
-        t.federal_awards(s, MCHT, fy_from=2010)
+    with pytest.raises(err, match="FY2008 to FY2026"):
+        t.federal_awards(s, MCHT, fy_from=2005)
+
+
+def test_federal_window_matches_the_data(s, t) -> None:  # type: ignore[no-untyped-def]
+    span = s.one("SELECT min(fiscal_year) AS lo, max(fiscal_year) AS hi FROM awards")
+    assert (span["lo"], span["hi"]) == (t.FY_MIN, t.FY_MAX)
+
+
+def test_federal_default_total_matches_the_map(s, t) -> None:  # type: ignore[no-untyped-def]
+    """With no years given, the tool's prime total is the same money the map's edges carry."""
+    nid = s.resolve(MCHT)["node_id"]
+    edges = s.one("SELECT sum(amount_usd) AS usd FROM evidence WHERE edge_type = 'federal_award' AND target = ?",
+                  [nid])
+    got = t.federal_awards(s, MCHT)["prime_awards_received"]["total_usd"]
+    assert got == pytest.approx(edges["usd"], abs=0.01)
 
 
 def test_federal_awards_for_agency(s, t) -> None:  # type: ignore[no-untyped-def]
@@ -214,3 +246,13 @@ def test_server_registers_eight_read_only_tools() -> None:
 def test_store_is_read_only(s) -> None:  # type: ignore[no-untyped-def]
     with pytest.raises(Exception, match=r"read-only|read only"):
         s.con.execute("DELETE FROM organizations")
+
+
+def test_instructions_keep_answers_to_tool_results() -> None:
+    pytest.importorskip("mcp")
+    from cnm.agent.server import INSTRUCTIONS
+
+    text = " ".join(INSTRUCTIONS.split())
+    assert "Answer only from tool results." in text
+    assert "Never give a person's name" in text
+    assert "FY2008 to FY2026" in text

@@ -20,7 +20,8 @@ EDGE_TYPES = ("grant", "federal_award", "federal_subaward", "co_held_easement", 
 MONEY_TYPES = ("grant", "federal_award", "federal_subaward")
 NODE_TYPES = ("nonprofit", "funder", "federal_agency", "state_local_agency", "tribal_nation", "coalition", "dataset")
 HOLDINGS = ("any", "fee", "easement")
-FY_MIN, FY_MAX = 2015, 2026
+# Award years: awards with activity in FY2015 to FY2026, dated by first obligation (tests pin this to the data).
+FY_MIN, FY_MAX = 2008, 2026
 MAX_LIMIT = 100
 MAX_POLYGON_VERTICES = 2000
 
@@ -167,14 +168,32 @@ def get_organization(s: Store, org: str) -> dict[str, Any]:
     }
 
 
+def _direction_totals(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Rows, records, dollars and acres per direction, over every row (not just one page)."""
+    out: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        d = out.setdefault(r["direction"], {"rows": 0, "records": 0, "dollars": 0.0, "acres": 0.0})
+        d["rows"] += 1
+        d["records"] += r["records"]
+        d["dollars"] += r["dollars"] or 0
+        d["acres"] += r["acres"] or 0
+    for d in out.values():
+        d["dollars"], d["acres"] = round(d["dollars"], 2), round(d["acres"], 1)
+    return out
+
+
 def get_partners(s: Store, org: str, edge_types: list[str] | None = None, year_from: int | None = None,
-                 year_to: int | None = None, limit: int = 50) -> dict[str, Any]:
-    """Every organization linked to `org`, one row per partner and link type, with dollars and record counts."""
+                 year_to: int | None = None, limit: int = 50, offset: int = 0) -> dict[str, Any]:
+    """Every organization linked to `org`, one row per partner and link type, with dollars and record counts.
+
+    Totals cover the whole filtered set; `offset` pages through the rows."""
     row = s.resolve(org)
     nid = row["node_id"]
     types = _edge_types(edge_types)
     lo, hi = _years(year_from, year_to)
     limit = _limit(limit)
+    if offset < 0:
+        raise ToolInputError("offset must be 0 or more.")
     dated = year_from is not None or year_to is not None
     rows = s.rows(f"""
         SELECT CASE WHEN e.source = ? THEN e.target ELSE e.source END AS partner_id,
@@ -191,14 +210,20 @@ def get_partners(s: Store, org: str, edge_types: list[str] | None = None, year_f
     """, [nid, nid, nid, nid, types] + ([lo, hi] if dated else []))
     for r in rows:
         r["partner"] = s.name(r["partner_id"])
-    partners, truncated = _capped(rows, limit)
+    partners, truncated = _capped(rows[offset:], limit)
     out: dict[str, Any] = {
         "organization": _ref(s, nid),
         "partner_count": len({r["partner_id"] for r in rows}),
+        "totals_by_direction": _direction_totals(rows),
+        "rows_total": len(rows),
+        "offset": offset,
         "partners": partners,
         "truncated": truncated,
+        "next_offset": offset + limit if truncated else None,
         "how_to_read": "direction: outgoing means money or a relation from this organization to the partner; "
-                       "shared means co-held land. Pass link_id to explain_edge for the records behind a row.",
+                       "shared means co-held land. totals_by_direction covers every row, not only this page; "
+                       "pass next_offset as offset for more rows. Pass link_id to explain_edge for the "
+                       "records behind a row.",
     }
     if dated:
         out["note"] = "Year filter applied; co-held land and directory listings often have no year and drop out."

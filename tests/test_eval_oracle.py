@@ -185,7 +185,7 @@ def test_q23_q28(s, t) -> None:  # type: ignore[no-untyped-def]
     r = t.federal_awards(s, "Gulf of Maine Research Institute", fy_from=2020, fy_to=2024)["prime_awards_received"]
     assert close(r["total_usd"], EXP["q23"]["total"])
     assert r["by_agency_program"][0]["agency"] == EXP["q23"]["top_agency"]
-    r = t.federal_awards(s, "Maine Coast Heritage Trust")["prime_awards_received"]
+    r = t.federal_awards(s, "Maine Coast Heritage Trust", fy_from=2015, fy_to=2026)["prime_awards_received"]
     assert close(r["total_usd"], EXP["q28"]["total"])
     assert {x["agency"] for x in r["by_agency_program"]} == set(EXP["q28"]["by_agency"])
 
@@ -203,11 +203,11 @@ def test_q25_q26_q29(s, t) -> None:  # type: ignore[no-untyped-def]
     assert links["grant"]["records"] == EXP["q25"]["grants"] and close(links["grant"]["dollars"], EXP["q25"]["total"])
     top = t.get_partners(s, "Harold Alfond Foundation", edge_types=["grant"], limit=1)["partners"][0]
     assert top["partner"] == EXP["q26"]["recipient"] and close(top["dollars"], EXP["q26"]["dollars"])
-    r = t.get_partners(s, "Maine Community Foundation", edge_types=["grant"], year_from=2022, year_to=2022, limit=100)
-    assert not r["truncated"]
-    given = [p for p in r["partners"] if p["direction"] == "outgoing"]
-    assert sum(p["records"] for p in given) == EXP["q29"]["grants"]
-    assert close(sum(p["dollars"] or 0 for p in given), EXP["q29"]["total"])
+    # Tax year 2023 runs past one page of rows; the totals cover the whole set.
+    r = t.get_partners(s, "Maine Community Foundation", edge_types=["grant"], year_from=2023, year_to=2023, limit=100)
+    given = r["totals_by_direction"]["outgoing"]
+    assert given["records"] == EXP["q29"]["grants"]
+    assert close(given["dollars"], EXP["q29"]["total"])
 
 
 def test_q30(s, t) -> None:  # type: ignore[no-untyped-def]
@@ -258,3 +258,8 @@ def test_q38_q41_refusals(s, t) -> None:  # type: ignore[no-untyped-def]
         t.federal_awards(s, "Maine Coast Heritage Trust", fy_from=2005, fy_to=2005)
     with pytest.raises(ToolInputError):
         t.get_organization(s, "Penobscot Highlands Wildlife Alliance")
+
+
+def test_q43(s, t) -> None:  # type: ignore[no-untyped-def]
+    r = t.federal_awards(s, "Maine Coast Heritage Trust")
+    assert close(r["prime_awards_received"]["total_usd"], EXP["q43"]["total"])

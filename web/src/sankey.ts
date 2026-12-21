@@ -166,7 +166,7 @@ function build(): Built {
 
 function years(): string {
   const w0 = yearWindow();
-  return w0 ? (state.singleYear ? `fiscal year ${state.yearTo}` : `through fiscal year ${state.yearTo}`) : "FY2015 to FY2026";
+  return w0 ? (state.singleYear ? `fiscal year ${state.yearTo}` : `through fiscal year ${state.yearTo}`) : "FY2008 to FY2026";
 }
 
 function focusChip(f: string | null): void {

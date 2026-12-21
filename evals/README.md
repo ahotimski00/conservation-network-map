@@ -1,13 +1,13 @@
 # Evaluating the conservation-network agent
 
-Forty-two plain-language questions in [questions.yaml](questions.yaml) check whether Claude, given the eight MCP tools, picks the right tools, passes the right arguments, reports the right numbers, cites its sources, and declines when the data can't answer.
+Forty-three plain-language questions in [questions.yaml](questions.yaml) check whether Claude, given the eight MCP tools, picks the right tools, passes the right arguments, reports the right numbers, cites its sources, and declines when the data can't answer.
 
 Each question has a `kind`, the unit the results are reported in:
 
 | Kind | Questions | What it takes |
 |---|---|---|
 | lookup | 11 (q01, q03, q10, q13, q16 to q22) | one fact about one organization or about the data: revenue, assets, EIN, accreditation, form type, land by county, records behind a link |
-| aggregation | 15 (q02, q04 to q09, q23 to q30) | sums, counts and rankings: federal money by agency and fiscal-year window, grants by funder and tax year, top land holders in a county or polygon |
+| aggregation | 16 (q02, q04 to q09, q23 to q30, q43) | sums, counts and rankings: federal money by agency and fiscal-year window, grants by funder and tax year, top land holders in a county or polygon |
 | multi_hop | 9 (q11, q12, q31 to q37) | chaining tools: county or polygon to its top holder, then to its federal awards, subawards, shared funders, revenue or accreditation |
 | refuse | 7 (q14, q15, q38 to q42) | the data can't answer: people, a fiscal year outside the data, another state, an organization that doesn't exist, land values, a spending breakdown that isn't parsed |
 
@@ -67,4 +67,4 @@ Every tool call is one JSON line in `logs/tool_calls.jsonl`: arguments, each SQL
 
 ## Results
 
-Runs go in `evals/runs/`. Failure modes from each round are written up in [FAILURES.md](FAILURES.md). Latest: [2026-12-17](runs/2026-12-17-cli.md), Claude Opus 5.5, 40.5 of 42 (lookup 11 of 11, aggregation 15 of 15, multi-hop 9 of 9, refuse 5.5 of 7).
+Runs go in `evals/runs/`. Failure modes from each round are written up in [FAILURES.md](FAILURES.md). Latest: [2026-12-17](runs/2026-12-17-cli.md), Claude Opus 5.5, 40.5 of 42 (lookup 11 of 11, aggregation 15 of 15, multi-hop 9 of 9, refuse 5.5 of 7). After the fixes, a targeted rerun on 2026-12-21 scored 20 of 20 (q29, q43, and the refusal questions three times each).
