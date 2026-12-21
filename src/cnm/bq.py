@@ -1,8 +1,9 @@
 """Load the DuckDB store into BigQuery and check BigQuery's answers against DuckDB.
 
-`run()` exports the store to Parquet, loads the six tables the BigQuery SQL needs (replacing any earlier
-copy), runs sql/bigquery/load.sql to build the GEOGRAPHY tables, then verifies: row counts against the
-export, no empty geometries, and every query in sql/bigquery/queries.sql against DuckDB. The four
+`run()` exports the store to Parquet, loads the eleven tables the BigQuery SQL and the agent's BigQuery
+backend need (replacing any earlier copy), runs sql/bigquery/load.sql to build the GEOGRAPHY tables and the
+awards view, then verifies: row counts against the export, no empty geometries, the view's row count, and
+every query in sql/bigquery/queries.sql against DuckDB. The four
 non-spatial queries must match exactly; the polygon query must match holder for holder, with acres
 within 1% or 0.5 acre (BigQuery measures area on the sphere, DuckDB in EPSG:5070).
 
@@ -24,8 +25,10 @@ from cnm.config import ROOT
 SQL_DIR = ROOT / "sql" / "bigquery"
 QUERIES_SQL = SQL_DIR / "queries.sql"
 LOAD_SQL = SQL_DIR / "load.sql"
-# The tables queries.sql and load.sql use; the export also writes links, sources and known_gaps.
-TABLES = ["organizations", "evidence", "parcel_holders", "parcel_counties", "parcels", "counties"]
+# The tables queries.sql and load.sql use, then the ones only the agent reads (cnm.agent.bq_store).
+TABLES = ["organizations", "evidence", "parcel_holders", "parcel_counties", "parcels", "counties",
+          "links", "sources", "known_gaps", "facts", "build_info"]
+VIEWS = ["awards"]
 GEO_TABLES = {"parcels_geo": "parcels", "counties_geo": "counties"}
 
 # Same parameters as tests/test_bigquery_sql.py: Forest Society of Maine; Downeast Salmon Federation and
@@ -102,6 +105,15 @@ def expected() -> dict[str, tuple[list[str], Rows]]:
     finally:
         con.close()
     return out
+
+
+def view_counts() -> dict[str, int]:
+    """Row count of each view in the DuckDB store."""
+    con = db.connect(read_only=True)
+    try:
+        return {v: int(con.execute(f"SELECT count(*) FROM {v}").fetchall()[0][0]) for v in VIEWS}
+    finally:
+        con.close()
 
 
 # ---------------------------------------------------------------------------------------- comparing
@@ -192,6 +204,10 @@ def verify(client: Any, dataset: str, location: str, export_counts: dict[str, in
         n, empty = int(rows[0][0]), int(rows[0][1])
         checks.append(Check(f"geography {geo}", n == export_counts[base] and empty == 0,
                             f"{n} rows ({export_counts[base]} exported), {empty} empty geometries"))
+    for view, want_n in view_counts().items():
+        _, rows = _query(client, f"SELECT COUNT(*) AS n FROM {dataset}.{view}", location)
+        n = int(rows[0][0])
+        checks.append(Check(f"view {view}", n == want_n, f"{n} rows in BigQuery, {want_n} in DuckDB"))
     want = expected()
     for name, sql in statements().items():
         cols, rows = _query(client, with_dataset(sql, dataset), location, {k: PARAMS[k] for k in used_params(sql)})

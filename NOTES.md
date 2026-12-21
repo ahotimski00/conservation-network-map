@@ -97,7 +97,7 @@ Phase 1 plan kept locally, not committed. Done:
 - `cnm load-bq` (src/cnm/bq.py, `bq` extra = google-cloud-bigquery): scripted export, load, load.sql and 19 checks
   against DuckDB. Offline tests (tests/test_bq_load.py, stand-in client) and a live test
   (tests/test_bigquery_live.py, `-m bigquery`, needs CNM_BQ_PROJECT) both pass; live run 2026-12-20 passed 19 of
-  19 in a throwaway dataset. Google Cloud CLI at ~/google-cloud-sdk (user-level); ADC login under rastercraft.
+  19 in a throwaway dataset. Google Cloud CLI at ~/google-cloud-sdk (user-level); ADC login is a separate personal Google account (not in the repo).
   My sandboxed shell cannot read Google credentials, so live runs happen in Al's terminal.
 - `cnm export-bq` + `sql/bigquery/`: 2026-12-20, four tables uploaded to a BigQuery sandbox (dataset named
   `my_parquet_dataset`, not `cnm`) and the four non-spatial queries matched DuckDB exactly
@@ -112,4 +112,14 @@ Phase 1 plan kept locally, not committed. Done:
   `delivery_report.md` (template).
 - Data changes to review: Merryspring now uses its TY2025 990; README PAD-US-missing figure corrected to 13
   holders, about 12,300 acres.
+- Agent on BigQuery (2026-12-20, uncommitted): `CNM_BACKEND=bigquery` -> `src/cnm/agent/bq_store.py`, impersonating
+  `cnm-agent-reader` (Data Viewer on the dataset, Job User on the project; `scripts/bq_reader_setup.sh`). No key
+  file; refuses to start without `CNM_BQ_SERVICE_ACCOUNT`; SELECT-only guard; 1 GB bytes-billed cap. Tools' SQL
+  now uses `GROUP BY` positions, `s.in_list()` for array params and `POLYGON_AREA`/`POLYGON_INFO` per dialect, plus
+  tie-breakers in ORDER BY so output is deterministic. `load-bq` loads 11 tables + `awards` view, 30 checks.
+  Offline: tools match DuckDB answer for answer. Live (2026-12-20/21): load-bq 30/30; setup script created
+  `cnm-agent-reader`; `tests/test_agent_bigquery_live.py` 44/44 (oracle + tool tests + IAM write refusal + byte
+  cap). Byte-cap test first used `COUNT(*)`, which BigQuery answers from metadata (0 bytes billed), so it never
+  hit the cap; now reads a column (`scripts/bq_cap_probe.py` shows the server-side numbers). Token Creator took
+  >10 min to propagate. Commit pending (after 6 PM ET).
 Next: apply the three eval fixes and rerun (several runs for refusals), set Google Form IDs.

@@ -243,6 +243,8 @@ BQ_TABLES = {
     "counties": "SELECT name, ST_AsText(geom) AS geom_wkt FROM counties",
     "sources": "SELECT * FROM sources",
     "known_gaps": "SELECT * FROM known_gaps",
+    "facts": "SELECT key, CAST(value AS VARCHAR) AS value FROM facts",
+    "build_info": "SELECT key, CAST(value AS VARCHAR) AS value FROM build_info",
 }
 
 

@@ -9,13 +9,35 @@ gcloud auth application-default set-quota-project YOUR_PROJECT
 uv run cnm load-bq --project YOUR_PROJECT            # dataset cnm, location US by default
 ```
 
-`cnm load-bq` (code in `src/cnm/bq.py`) exports the store, creates the dataset if missing, loads `organizations`, `evidence`, `parcel_holders`, `parcel_counties`, `parcels` and `counties` as Parquet with each table replaced, runs `load.sql`, and runs 19 checks: rows loaded and queryable for each table, the two `GEOGRAPHY` tables complete with no empty geometries, the four non-spatial queries matching DuckDB exactly, and the polygon query matching holder for holder with acres within 1%. It exits with an error if any check fails. The live test does the same in a throwaway dataset and deletes it afterward:
+`cnm load-bq` (code in `src/cnm/bq.py`) exports the store, creates the dataset if missing, loads `organizations`, `evidence`, `parcel_holders`, `parcel_counties`, `parcels` and `counties` (the queries' tables) and `links`, `sources`, `known_gaps`, `facts` and `build_info` (read by the agent) as Parquet with each table replaced, runs `load.sql` (the two `GEOGRAPHY` tables and the `awards` view), and runs 30 checks: rows loaded and queryable for each table, the two `GEOGRAPHY` tables complete with no empty geometries, the view's row count, the four non-spatial queries matching DuckDB exactly, and the polygon query matching holder for holder with acres within 1%. It exits with an error if any check fails. The live test does the same in a throwaway dataset and deletes it afterward:
 
 ```bash
 CNM_BQ_PROJECT=YOUR_PROJECT uv run pytest -m bigquery tests/test_bigquery_live.py -q -s
 ```
 
-Last run 2026-12-20: 19 of 19 checks passed.
+Last runs 2026-12-20: the live test with the original six tables passed 19 of 19 checks; `cnm load-bq` with all eleven tables and the view passed 30 of 30.
+
+## The agent on BigQuery (read-only service account)
+
+The MCP server's eight tools can query this dataset instead of the local DuckDB file. They run as a service account (a non-human Google identity) that can only read:
+
+| Grant | Where | Allows |
+|---|---|---|
+| BigQuery Data Viewer | dataset `cnm` only | read its tables and views |
+| BigQuery Job User | project | run query jobs |
+| Service Account Token Creator | the account itself, for your login | your login can request short-lived tokens for it |
+
+No key file is made: the server impersonates the account through your application default login. Setup, after `cnm load-bq` has created the dataset:
+
+```bash
+scripts/bq_reader_setup.sh YOUR_PROJECT          # enables two IAM APIs, creates cnm-agent-reader, grants the three roles
+export CNM_BQ_PROJECT=YOUR_PROJECT
+export CNM_BQ_SERVICE_ACCOUNT=cnm-agent-reader@YOUR_PROJECT.iam.gserviceaccount.com
+uv run pytest -m bigquery tests/test_agent_bigquery_live.py -q
+CNM_BACKEND=bigquery uv run cnm-mcp              # or set CNM_BACKEND=bigquery in the MCP client's env
+```
+
+Permission changes can take a few minutes to apply. The live test runs the eval oracle and tool tests as the service account, then sends `DELETE`, `INSERT` and `CREATE TABLE` straight through the client (past the Store's own `SELECT`-only check) and a dataset create, and passes only if Google refuses each with a permission error. It also checks that a query over the byte cap is refused. `scripts/bq_cap_probe.py` prints what BigQuery records for a 1-byte cap: a bare `COUNT(*)` is answered from table metadata and bills 0 bytes, so no cap stops it, while a query that reads a column is refused (BigQuery bills at least 10 MB). Last run 2026-12-21: 44 of 44 live tests passed as `cnm-agent-reader`. The setup script needs a gcloud login (`gcloud auth login`), which is separate from the Application Default Credentials login the tests use; the Token Creator grant took more than ten minutes to apply. Other settings: `CNM_BQ_DATASET` (default `cnm`), `CNM_BQ_LOCATION` (default `US`), `CNM_BQ_MAX_BYTES` (default 1 GB per query). To remove the account: `gcloud iam service-accounts delete cnm-agent-reader@YOUR_PROJECT.iam.gserviceaccount.com --project YOUR_PROJECT`.
 
 ## By hand in the console
 

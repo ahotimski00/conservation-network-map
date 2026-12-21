@@ -1,12 +1,17 @@
-"""Read-only access to the DuckDB store, with a trace of every query for the call log."""
+"""Read-only access to the DuckDB store, with a trace of every query for the call log.
+
+`open_store()` picks the backend from CNM_BACKEND: `duckdb` (default, the local file) or `bigquery`
+(cnm.agent.bq_store, as a read-only service account).
+"""
 
 from __future__ import annotations
 
 import json
+import os
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import duckdb
 from rapidfuzz import fuzz, process
@@ -34,7 +39,13 @@ class QueryTrace:
 
 @dataclass
 class Store:
-    """One read-only connection. Tools call `rows()`; every query is traced for the log."""
+    """One read-only connection. Tools call `rows()`; every query is traced for the log.
+
+    `dialect` tells the tools which SQL to send where DuckDB and BigQuery differ (array parameters and
+    spatial functions); the rest of their SQL runs unchanged on both.
+    """
+
+    dialect: ClassVar[str] = "duckdb"
 
     path: Path = db.DB_PATH
     con: duckdb.DuckDBPyConnection = field(init=False)
@@ -45,9 +56,17 @@ class Store:
 
     def __post_init__(self) -> None:
         self.con = db.connect(self.path, read_only=True)
-        for node_id, name in self.con.execute("SELECT node_id, name FROM organizations").fetchall():
+        self._load_names(self.con.execute("SELECT node_id, name FROM organizations").fetchall())
+
+    def _load_names(self, pairs: list[tuple[str, str]]) -> None:
+        """Names are matched in Python, so they are read once at start-up."""
+        for node_id, name in pairs:
             self._names[node_id] = normalize(name) or name.lower()
             self._display[node_id] = name
+
+    def in_list(self, expr: str) -> str:
+        """SQL testing `expr` against one array parameter."""
+        return f"{expr} IN (SELECT unnest(?))"
 
     def rows(self, sql: str, params: list[Any] | None = None) -> list[dict[str, Any]]:
         import time
@@ -121,3 +140,15 @@ class Store:
 
     def build_info(self) -> dict[str, Any]:
         return {k: json.loads(v) for k, v in self.con.execute("SELECT key, value FROM build_info").fetchall()}
+
+
+def open_store() -> Store:
+    """The Store for CNM_BACKEND: `duckdb` (default) or `bigquery` (see cnm.agent.bq_store)."""
+    backend = os.environ.get("CNM_BACKEND", "duckdb").strip().lower()
+    if backend == "duckdb":
+        return Store()
+    if backend == "bigquery":
+        from cnm.agent.bq_store import BigQueryStore
+
+        return BigQueryStore.from_env()
+    raise RuntimeError(f"CNM_BACKEND must be 'duckdb' or 'bigquery', not '{backend}'.")

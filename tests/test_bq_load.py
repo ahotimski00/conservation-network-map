@@ -74,6 +74,8 @@ class FakeClient:
         self.sql.append(sql)
         if sql.startswith("CREATE OR REPLACE"):
             return Job(Result([], []))
+        if sql.startswith("SELECT COUNT(*) AS n FROM "):
+            return Job(Result(["n"], [(bq.view_counts()[sql.rsplit(".", 1)[1]],)]))
         if sql.startswith("SELECT COUNT(*) FROM "):
             return Job(Result(["f0_"], [(self.counts[sql.rsplit(".", 1)[1]],)]))
         if "COUNTIF(geom IS NULL)" in sql:
@@ -87,7 +89,7 @@ class FakeClient:
         return Job(Result(cols, rows))
 
 
-def test_run_loads_six_tables_and_every_check_passes(tmp_path: Path) -> None:
+def test_run_loads_every_table_and_every_check_passes(tmp_path: Path) -> None:
     from google.cloud import bigquery
 
     client = FakeClient("cnm_x")
@@ -99,8 +101,9 @@ def test_run_loads_six_tables_and_every_check_passes(tmp_path: Path) -> None:
         assert cfg.write_disposition == bigquery.WriteDisposition.WRITE_TRUNCATE
     # load.sql runs against the chosen dataset, never the default `cnm`.
     creates = [s for s in client.sql if s.startswith("CREATE OR REPLACE")]
-    assert len(creates) == 2 and all("cnm_x." in s and "cnm." not in s for s in creates)
-    assert len(checks) == len(bq.TABLES) * 2 + len(bq.GEO_TABLES) + len(bq.statements())
+    assert len(creates) == 3 and all("cnm_x." in s and "cnm." not in s for s in creates)
+    assert any("VIEW cnm_x.awards" in s for s in creates)
+    assert len(checks) == len(bq.TABLES) * 2 + len(bq.GEO_TABLES) + len(bq.VIEWS) + len(bq.statements())
     assert all(c.ok for c in checks), [c for c in checks if not c.ok]
 
 
@@ -128,4 +131,4 @@ def test_dataset_substitution_and_fill() -> None:
     sql = "SELECT * FROM cnm.evidence e JOIN cnm.organizations o ON o.node_id = @org"
     assert bq.with_dataset(sql, "d") == "SELECT * FROM d.evidence e JOIN d.organizations o ON o.node_id = @org"
     assert bq.fill(sql, "d").endswith("o.node_id = 'ein:020413555'")
-    assert all("cnm." not in s for s in bq.load_statements("d")) and len(bq.load_statements("d")) == 2
+    assert all("cnm." not in s for s in bq.load_statements("d")) and len(bq.load_statements("d")) == 3

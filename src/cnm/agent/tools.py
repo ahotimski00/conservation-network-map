@@ -3,6 +3,8 @@
 Every function is read-only, returns a JSON-ready dict, caps list lengths (with `truncated`),
 and raises ToolInputError with a fixable message when the input is wrong. Dollar amounts are
 USD as recorded; areas are acres computed in EPSG:5070 (equal-area) unless a field says otherwise.
+SQL is written once for both backends; where DuckDB and BigQuery differ the Store's `dialect` picks the
+variant (GROUP BY uses column positions, which both accept).
 """
 
 from __future__ import annotations
@@ -27,6 +29,42 @@ ORG_FIELDS = ["node_id", "name", "node_type", "ein", "city", "state", "ntee", "f
               "acres_fee", "acres_easement", "acres_other", "parcels", "new_parcels", "new_acres", "not_in_padus",
               "degree", "betweenness", "community", "bridge_score", "is_isolate", "dollars_in", "dollars_out",
               "in_region_dollars", "website", "url"]
+
+
+# Parcels inside a lon/lat polygon, with the acres of each inside it. DuckDB measures in EPSG:5070 (equal-area);
+# BigQuery measures GEOGRAPHY on the sphere, about 0.2% apart for Maine (checked by `cnm load-bq`).
+POLYGON_AREA = {
+    "duckdb": """
+        SELECT p.parcel_id,
+               ST_Area(ST_Transform(ST_Intersection(p.geom, a.g), 'EPSG:4326', 'EPSG:5070', always_xy := true))
+                 / 4046.8564224 AS acres_in_area
+        FROM parcels p, (SELECT ST_GeomFromText(?) AS g) a
+        WHERE ST_Intersects(p.geom, a.g)
+    """,
+    "bigquery": """
+        SELECT p.parcel_id, ST_AREA(ST_INTERSECTION(p.geom, a.g)) / 4046.8564224 AS acres_in_area
+        FROM parcels_geo p, (SELECT ST_GEOGFROMTEXT(?) AS g) a
+        WHERE ST_INTERSECTS(p.geom, a.g)
+    """,
+}
+# Validity, size, bounds and overlap with Maine of a user's polygon. BigQuery has no ST_IsValid: an invalid
+# ring makes SAFE.ST_GEOGFROMTEXT return NULL instead.
+POLYGON_INFO = {
+    "duckdb": """
+        SELECT ST_IsValid(g) AS valid,
+               ST_Area(ST_Transform(g, 'EPSG:4326', 'EPSG:5070', always_xy := true)) / 4046.8564224 AS acres,
+               ST_XMin(g) AS xmin, ST_YMin(g) AS ymin, ST_XMax(g) AS xmax, ST_YMax(g) AS ymax,
+               (SELECT bool_or(ST_Intersects(g, geom)) FROM counties) AS touches_maine
+        FROM (SELECT ST_GeomFromText(?) AS g)
+    """,
+    "bigquery": """
+        SELECT g IS NOT NULL AS valid, ST_AREA(g) / 4046.8564224 AS acres,
+               ST_BOUNDINGBOX(g).xmin AS xmin, ST_BOUNDINGBOX(g).ymin AS ymin,
+               ST_BOUNDINGBOX(g).xmax AS xmax, ST_BOUNDINGBOX(g).ymax AS ymax,
+               EXISTS (SELECT 1 FROM counties_geo c WHERE ST_INTERSECTS(c.geom, g)) AS touches_maine
+        FROM (SELECT SAFE.ST_GEOGFROMTEXT(?) AS g)
+    """,
+}
 
 
 def _clean(v: Any) -> Any:
@@ -85,7 +123,7 @@ def search_organizations(s: Store, query: str, node_type: str | None = None, cou
         SELECT node_id, name, node_type, city, state, form_type, revenue, acres_fee + acres_easement AS acres,
                degree
         FROM organizations
-        WHERE node_id IN (SELECT unnest(?))
+        WHERE {s.in_list("node_id")}
           {"AND node_type = ?" if node_type else ""}
           {"AND node_id IN (SELECT h.node_id FROM parcel_holders h JOIN parcel_counties c USING (parcel_id) "
            "WHERE c.county = ?)" if county_name else ""}
@@ -93,7 +131,7 @@ def search_organizations(s: Store, query: str, node_type: str | None = None, cou
     params: list[Any] = [ids] + ([node_type] if node_type else []) + ([county_name] if county_name else [])
     found = {r["node_id"]: r for r in s.rows(sql, params)}
     score = dict(ranked)
-    ordered = sorted(found.values(), key=lambda r: -score[r["node_id"]])
+    ordered = sorted(found.values(), key=lambda r: (-score[r["node_id"]], r["node_id"]))
     for r in ordered:
         r["match_score"] = round(score[r["node_id"]], 1)
     results, truncated = _capped(ordered, limit)
@@ -108,12 +146,12 @@ def get_organization(s: Store, org: str) -> dict[str, Any]:
         SELECT edge_type, count(*) AS records,
                count(DISTINCT CASE WHEN source = ? THEN target ELSE source END) AS partners,
                sum(amount_usd) AS dollars
-        FROM evidence WHERE source = ? OR target = ? GROUP BY edge_type ORDER BY records DESC
+        FROM evidence WHERE source = ? OR target = ? GROUP BY edge_type ORDER BY records DESC, edge_type
     """, [nid, nid, nid])
     counties = s.rows("""
         SELECT c.county, count(*) AS parcels, sum(c.acres_in_county) AS acres
         FROM parcel_holders h JOIN parcel_counties c USING (parcel_id)
-        WHERE h.node_id = ? GROUP BY c.county ORDER BY acres DESC
+        WHERE h.node_id = ? GROUP BY c.county ORDER BY acres DESC, c.county
     """, [nid])
     profile = _clean_row({k: row.get(k) for k in ORG_FIELDS})
     notes = []
@@ -146,10 +184,10 @@ def get_partners(s: Store, org: str, edge_types: list[str] | None = None, year_f
                count(*) AS records, sum(e.amount_usd) AS dollars, sum(e.acres) AS acres,
                min(e.year) AS year_min, max(e.year) AS year_max, any_value(e.agg_id) AS link_id
         FROM evidence e
-        WHERE (e.source = ? OR e.target = ?) AND e.edge_type IN (SELECT unnest(?))
+        WHERE (e.source = ? OR e.target = ?) AND {s.in_list("e.edge_type")}
           {"AND e.year BETWEEN ? AND ?" if dated else ""}
-        GROUP BY ALL
-        ORDER BY dollars DESC NULLS LAST, records DESC
+        GROUP BY 1, 2, 3
+        ORDER BY dollars DESC NULLS LAST, records DESC, partner_id, edge_type, direction
     """, [nid, nid, nid, nid, types] + ([lo, hi] if dated else []))
     for r in rows:
         r["partner"] = s.name(r["partner_id"])
@@ -183,7 +221,7 @@ def shared_funders(s: Store, org_a: str, org_b: str, year_from: int | None = Non
         )
         SELECT funder_id, recipient_id, edge_type, count(*) AS records, sum(amount_usd) AS dollars,
                min(year) AS year_min, max(year) AS year_max
-        FROM money GROUP BY ALL
+        FROM money GROUP BY 1, 2, 3 ORDER BY 1, 2, 3
     """, [a, b, lo if year_from else 0, hi])
     by_funder: dict[str, dict[str, list[dict[str, Any]]]] = {}
     for r in rows:
@@ -198,7 +236,7 @@ def shared_funders(s: Store, org_a: str, org_b: str, year_from: int | None = Non
         SELECT source, target, edge_type, sum(amount_usd) AS dollars, count(*) AS records FROM evidence
         WHERE edge_type IN ('grant', 'federal_subaward')
           AND ((source = ? AND target = ?) OR (source = ? AND target = ?))
-        GROUP BY ALL
+        GROUP BY 1, 2, 3
     """, [a, b, b, a])
     return {
         "org_a": _ref(s, a), "org_b": _ref(s, b),
@@ -242,13 +280,7 @@ def organizations_in_area(s: Store, county: str | None = None, polygon_wkt: str 
         area_label: dict[str, Any] = {"county": area}
     else:
         area_label = _check_polygon(s, str(polygon_wkt))
-        area_cte = """
-            SELECT p.parcel_id,
-                   ST_Area(ST_Transform(ST_Intersection(p.geom, a.g), 'EPSG:4326', 'EPSG:5070', always_xy := true))
-                     / 4046.8564224 AS acres_in_area
-            FROM parcels p, (SELECT ST_GeomFromText(?) AS g) a
-            WHERE ST_Intersects(p.geom, a.g)
-        """
+        area_cte = POLYGON_AREA[s.dialect]
         area_p = [polygon_wkt]
     rows = s.rows(f"""
         WITH area AS ({area_cte})
@@ -261,8 +293,8 @@ def organizations_in_area(s: Store, county: str | None = None, polygon_wkt: str 
         JOIN parcel_holders h USING (parcel_id)
         JOIN organizations o USING (node_id)
         WHERE TRUE {hold_sql} {type_sql}
-        GROUP BY ALL
-        ORDER BY acres DESC
+        GROUP BY 1, 2, 3, 4, 5
+        ORDER BY acres DESC, node_id
     """, area_p + hold_p + type_p)
     total = s.one(f"WITH area AS ({area_cte}) SELECT count(*) AS parcels, sum(acres_in_area) AS acres FROM area",
                   area_p) or {}
@@ -274,9 +306,11 @@ def organizations_in_area(s: Store, county: str | None = None, polygon_wkt: str 
         "holders": holders,
         "truncated": truncated,
         "area_totals": _clean_row(total),
-        "note": "Acres are clipped to the area in EPSG:5070. A co-held parcel counts toward each holder, so holder "
-                "acres can sum to more than the area total. Only parcels held by organizations in the network are "
-                "included; towns are anonymized in the state layer.",
+        "note": ("Acres are clipped to the area in " + ("EPSG:5070" if county or s.dialect == "duckdb" else
+                 "BigQuery's spherical geography (about 0.2% from EPSG:5070)")
+                 + ". A co-held parcel counts toward each holder, so holder acres can sum to more than the area "
+                 "total. Only parcels held by organizations in the network are included; towns are anonymized "
+                 "in the state layer."),
     }
 
 
@@ -286,13 +320,7 @@ def _check_polygon(s: Store, wkt: str) -> dict[str, Any]:
     if wkt.count(",") + 1 > MAX_POLYGON_VERTICES:
         raise ToolInputError(f"polygon_wkt has more than {MAX_POLYGON_VERTICES} vertices; simplify it.")
     try:
-        info = s.one("""
-            SELECT ST_IsValid(g) AS valid,
-                   ST_Area(ST_Transform(g, 'EPSG:4326', 'EPSG:5070', always_xy := true)) / 4046.8564224 AS acres,
-                   ST_XMin(g) AS xmin, ST_YMin(g) AS ymin, ST_XMax(g) AS xmax, ST_YMax(g) AS ymax,
-                   (SELECT bool_or(ST_Intersects(g, geom)) FROM counties) AS touches_maine
-            FROM (SELECT ST_GeomFromText(?) AS g)
-        """, [wkt])
+        info = s.one(POLYGON_INFO[s.dialect], [wkt])
     except Exception as exc:  # DuckDB parse error text is useful to the caller
         raise ToolInputError(f"polygon_wkt could not be read: {str(exc)[:200]}") from exc
     assert info is not None
@@ -322,7 +350,8 @@ def federal_awards(s: Store, org: str, fy_from: int | None = None, fy_to: int | 
         return [_clean_row(r) for r in s.rows(f"""
             SELECT {by}, sum(amount_usd) AS dollars, count(*) AS awards, min(fiscal_year) AS fy_min,
                    max(fiscal_year) AS fy_max
-            FROM awards WHERE {where} AND fiscal_year BETWEEN ? AND ? GROUP BY ALL ORDER BY dollars DESC NULLS LAST
+            FROM awards WHERE {where} AND fiscal_year BETWEEN ? AND ?
+            GROUP BY {", ".join(str(i + 1) for i in range(by.count(",") + 1))} ORDER BY dollars DESC NULLS LAST, 1, 2
         """, [*params, lo, hi])]
 
     def total(rows: list[dict[str, Any]]) -> float:
@@ -359,8 +388,8 @@ def explain_edge(s: Store, edge_id: str | None = None, link_id: str | None = Non
         link = s.one("SELECT * FROM links WHERE agg_id = ?", [link_id])
         if not link:
             raise ToolInputError(f"No link with link_id '{link_id}'. Link ids come from get_partners.")
-        ev = s.rows("SELECT * FROM evidence WHERE agg_id = ? ORDER BY year DESC NULLS LAST, amount_usd DESC NULLS LAST",
-                    [link_id])
+        ev = s.rows("SELECT * FROM evidence WHERE agg_id = ? "
+                    "ORDER BY year DESC NULLS LAST, amount_usd DESC NULLS LAST, edge_id", [link_id])
         header = {"link_id": link_id, "source": _ref(s, link["source"]), "target": _ref(s, link["target"]),
                   "edge_type": link["edge_type"], "directed": link["directed"], "records": link["count"],
                   "dollars": _clean(link["amount"]), "acres": _clean(link["acres"]),
@@ -394,6 +423,7 @@ def about_data(s: Store) -> dict[str, Any]:
     info = s.build_info()
     return {
         "region": "Maine",
+        "backend": s.dialect,
         "built_at": info.get("built_at"),
         "counts": {
             "graph": s.fact("graph"),

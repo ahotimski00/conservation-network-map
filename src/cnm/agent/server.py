@@ -22,7 +22,7 @@ from pydantic import Field
 from cnm.agent import tools
 from cnm.agent.calllog import logged_call
 from cnm.agent.errors import ToolInputError
-from cnm.agent.store import Store
+from cnm.agent.store import Store, open_store
 
 log = logging.getLogger("cnm.agent")
 
@@ -49,7 +49,7 @@ READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempot
 
 @cache
 def _store() -> Store:
-    return Store()
+    return open_store()
 
 
 def _call(name: str, fn: Callable[..., dict[str, Any]], **kwargs: Any) -> dict[str, Any]:
