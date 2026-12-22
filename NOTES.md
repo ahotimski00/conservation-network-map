@@ -123,5 +123,5 @@ Phase 1 plan kept locally, not committed. Done:
   hit the cap; now reads a column (`scripts/bq_cap_probe.py` shows the server-side numbers). Token Creator took
   >10 min to propagate. Committed and pushed 2026-12-21 (b8771e3).
 Eval fixes 2026-12-21: answer-only-from-tools instructions, federal window FY2008 to FY2026, get_partners totals and paging, q43, scorer negation fix; targeted rerun 20 of 20 (see evals/FAILURES.md). Committed 1d468cb, sources-table label a7fad2d; both pushed and deployed.
-Uncommitted (2026-12-21): `load-bq` geography check now also requires zero empty geometries (`ST_ISEMPTY`); offline test passes, not yet run live.
-Next: run `uv run cnm load-bq --project cnm-sandbox` live to confirm the empty-geometry check, then commit it (after 6 PM); set Google Form IDs. ($581M wording in presenting/ fixed to "since 2008" on 2026-12-21; scripts/federal_total_by_window.py has the split.)
+2026-12-22: `load-bq` geography check also requires zero empty geometries (`ST_ISEMPTY`); polygon summary states "1% or 0.5 acre" and the largest gap in acres. Live run 30/30 (ec8f5e8, 2d9fbf8, pushed).
+Next: set Google Form IDs. ($581M wording in presenting/ fixed to "since 2008" on 2026-12-21; scripts/federal_total_by_window.py has the split.)
