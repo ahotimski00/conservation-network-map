@@ -154,8 +154,10 @@ def compare_polygon(exp_rows: Rows, act_rows: Rows) -> tuple[bool, str]:
     off = [k for k in exp if abs(act[k] - exp[k]) > max(ACRE_TOL * exp[k], ACRE_ABS)]
     te, ta = sum(exp.values()), sum(act.values())
     detail = (f"{len(exp)} holder rows; total {ta:,.1f} acres vs {te:,.1f} in DuckDB ({(ta - te) / te:+.3%}); "
-              f"largest difference {rel:.3%} ({worst[0]}, {worst[1]})")
-    return (not off), (f"{len(off)} rows outside {ACRE_TOL:.0%}: " if off else f"within {ACRE_TOL:.0%}: ") + detail
+              f"largest difference {rel:.3%}, {abs(act[worst] - exp[worst]):.2f} acre "
+              f"({worst[0]}, {worst[1]})")
+    rule = f"{ACRE_TOL:.0%} or {ACRE_ABS} acre"
+    return (not off), (f"{len(off)} rows outside {rule}: " if off else f"within {rule}: ") + detail
 
 
 # -------------------------------------------------------------------------------------- BigQuery side
