@@ -2,7 +2,7 @@
 
 `run()` exports the store to Parquet, loads the eleven tables the BigQuery SQL and the agent's BigQuery
 backend need (replacing any earlier copy), runs sql/bigquery/load.sql to build the GEOGRAPHY tables and the
-awards view, then verifies: row counts against the export, no empty geometries, the view's row count, and
+awards view, then verifies: row counts against the export, no missing or empty geometries, the view's row count, and
 every query in sql/bigquery/queries.sql against DuckDB. The four
 non-spatial queries must match exactly; the polygon query must match holder for holder, with acres
 within 1% or 0.5 acre (BigQuery measures area on the sphere, DuckDB in EPSG:5070).
@@ -200,10 +200,11 @@ def verify(client: Any, dataset: str, location: str, export_counts: dict[str, in
         checks.append(Check(f"rows {table}", n == export_counts[table],
                             f"{n} in BigQuery, {export_counts[table]} exported"))
     for geo, base in GEO_TABLES.items():
-        _, rows = _query(client, f"SELECT COUNT(*), COUNTIF(geom IS NULL) FROM {dataset}.{geo}", location)
-        n, empty = int(rows[0][0]), int(rows[0][1])
-        checks.append(Check(f"geography {geo}", n == export_counts[base] and empty == 0,
-                            f"{n} rows ({export_counts[base]} exported), {empty} empty geometries"))
+        _, rows = _query(client, f"SELECT COUNT(*), COUNTIF(geom IS NULL), COUNTIF(ST_ISEMPTY(geom)) "
+                                 f"FROM {dataset}.{geo}", location)
+        n, missing, empty = (int(v) for v in rows[0])
+        checks.append(Check(f"geography {geo}", n == export_counts[base] and missing == 0 and empty == 0,
+                            f"{n} rows ({export_counts[base]} exported), {missing} missing, {empty} empty geometries"))
     for view, want_n in view_counts().items():
         _, rows = _query(client, f"SELECT COUNT(*) AS n FROM {dataset}.{view}", location)
         n = int(rows[0][0])

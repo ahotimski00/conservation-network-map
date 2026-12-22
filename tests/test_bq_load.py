@@ -80,7 +80,7 @@ class FakeClient:
             return Job(Result(["f0_"], [(self.counts[sql.rsplit(".", 1)[1]],)]))
         if "COUNTIF(geom IS NULL)" in sql:
             base = bq.GEO_TABLES[sql.rsplit(".", 1)[1]]
-            return Job(Result(["f0_", "f1_"], [(self.counts[base], 0)]))
+            return Job(Result(["f0_", "f1_", "f2_"], [(self.counts[base], 0, 0)]))
         name = self.by_sql[sql]
         sent = {p.name for p in job_config.query_parameters}
         assert sent == set(bq.used_params(bq.statements()[name])), f"{name} got parameters {sent}"
