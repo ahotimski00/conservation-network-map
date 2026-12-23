@@ -72,7 +72,7 @@ Polish the web app's look: 3D network view first (done 2026-12-15), then visual 
   Des Moines, IA mailing address, so its panel shows Des Moines). Off-map pairs mix wrong (Watershed School ->
   CO, Poland High School -> OH, Cumberland County Fair -> KY) and right. Not adopted as an automatic rule; kept
   as a check. Grants to off-map recipients do not change the map.
-- Verify `presenting/findings-to-verify.md`; set Google Form IDs in `web/public/config.json`.
+- Verify `presenting/findings-to-verify.md`. Google Form IDs set in `web/public/config.json` (2026-12-23; form published, no email collected).
 - Demo video (`scripts/demo_video.py`, 2026-12-16): 22 s, five scenes (overview, 2D select, 3D orbit,
   money tab focus then reset, end card). The 3D orbit is recorded frame by frame (`orbit`), because
   real-time capture of the live 3D view only reaches about 6 frames per second. Output in `presenting/`.
@@ -124,4 +124,4 @@ Phase 1 plan kept locally, not committed. Done:
   >10 min to propagate. Committed and pushed 2026-12-21 (b8771e3).
 Eval fixes 2026-12-21: answer-only-from-tools instructions, federal window FY2008 to FY2026, get_partners totals and paging, q43, scorer negation fix; targeted rerun 20 of 20 (see evals/FAILURES.md). Committed 1d468cb, sources-table label a7fad2d; both pushed and deployed.
 2026-12-22: `load-bq` geography check also requires zero empty geometries (`ST_ISEMPTY`); polygon summary states "1% or 0.5 acre" and the largest gap in acres. Live run 30/30 (ec8f5e8, 2d9fbf8, pushed).
-Next: set Google Form IDs. ($581M wording in presenting/ fixed to "since 2008" on 2026-12-21; scripts/federal_total_by_window.py has the split.)
+Next: send one live test suggestion and check it lands in the response sheet; deploy with the form connected. ($581M wording in presenting/ fixed to "since 2008" on 2026-12-21; scripts/federal_total_by_window.py has the split.)
