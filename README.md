@@ -4,7 +4,7 @@ An interactive map of who Maine's conservation organizations are, where they hol
 
 ![Network and map view](docs/screenshots/overview.png)
 
-**What's in it (Maine, December 2026 build):** 473 organizations and public bodies, 3,969 evidence records behind 1,099 collaboration links (plus coalition and data-sharing links), 12,851 conserved parcels in the state layer (10,451 of them held by organizations in the network), $581M in federal conservation awards (FY2015 to FY2026) and 1,851 itemized grants from IRS filings (tax years 2018 to 2025).
+**What's in it (Maine, December 2026 build):** 473 organizations and public bodies, 3,969 evidence records behind 1,099 collaboration links (plus coalition and data-sharing links), 12,851 conserved parcels in the state layer (10,451 of them held by organizations in the network), $581M in federal conservation awards (FY2008 to FY2026) and 1,851 itemized grants from IRS filings (tax years 2018 to 2025).
 
 ## What you can do with it
 
