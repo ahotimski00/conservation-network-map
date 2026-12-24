@@ -125,3 +125,20 @@ Phase 1 plan kept locally, not committed. Done:
 Eval fixes 2026-12-21: answer-only-from-tools instructions, federal window FY2008 to FY2026, get_partners totals and paging, q43, scorer negation fix; targeted rerun 20 of 20 (see evals/FAILURES.md). Committed 1d468cb, sources-table label a7fad2d; both pushed and deployed.
 2026-12-22: `load-bq` geography check also requires zero empty geometries (`ST_ISEMPTY`); polygon summary states "1% or 0.5 acre" and the largest gap in acres. Live run 30/30 (ec8f5e8, 2d9fbf8, pushed).
 Suggestion form live 2026-12-23 (00c8c3e, deployed); a test submission from the live site reached the response sheet. ($581M wording in presenting/ fixed to "since 2008" on 2026-12-21; scripts/federal_total_by_window.py has the split.)
+
+## PAD-US spatial check (2026-12-24, branch `padus-overlay` from master, Maine only)
+- `scripts/padus_overlay.py` measures each Maine Conserved Lands parcel's PAD-US 4.1 coverage (Fee, Easement,
+  Other; EPSG:5070; overlaps unioned). Classes: covered >= 0.9, partly 0.1 to 0.9, missing < 0.1.
+  Results: 11,571 covered, 390 partly, 888 missing; about 174,000 acres outside PAD-US in missing and partly
+  covered parcels; 44 parcels conserved after 2021 are already in PAD-US; about 34,000 uncovered acres are on
+  2021-or-earlier parcels. Write-up: `docs/padus-overlay.md`; README bullet in the data-sharing section.
+- `scripts/check_padus_overlay.py` spot-checks against the live PAD-US service: 0 of 40 missing parcels
+  have a protection record inside; 40 of 40 covered parcels do.
+- Outputs (untracked): `outputs/me_padus_overlay.parquet`, `outputs/me_parcels_not_in_padus.gpkg` (1,278).
+- On the map: `scripts/padus_overlay.py --web` writes `web/public/data/padus_gap.json` (tracked, 24 KB).
+  Legend toggle `#gap-toggle` (state `showGap`) adds layers `fp-gap` (solid, missing) and `fp-gap-part`
+  (dotted, partly covered) in `--gap` amber (#946b00 light, 4.3:1 on the page; #e8c037 dark). Popup line
+  "PAD-US 4.1: ...", plus a measured paragraph in the Data sharing panel. The file is optional: the map
+  works without it. Checked in the dev preview, light and dark, with no console errors.
+- Next idea: a hand look at the 254 missing parcels that touch PAD-US.
+- The New England work stays parked on branch `new-england` (VT fd498bc, NH 759732c).

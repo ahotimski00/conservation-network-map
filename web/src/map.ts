@@ -13,7 +13,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 
 setWorkerUrl(workerUrl);
-import type { EdgeRec, NodeRec } from "./data";
+import { type EdgeRec, type NodeRec, loadPadusGap } from "./data";
 import { acres, cssVar, esc } from "./format";
 import {
   MAP_HOLDERS, MAP_KINDS, type MapHolder, type MapKind, soloToggle, state, subscribe, update, yearWindow,
@@ -64,7 +64,7 @@ function colors() {
   return {
     n: cssVar("--nonprofit"), f: cssVar("--funder"), g: cssVar("--public"), x: cssVar("--neutral"),
     surface: cssVar("--surface"), ink: cssVar("--ink"), ink2: cssVar("--ink-2"), hair: cssVar("--hair"),
-    axis: cssVar("--axis"), page: cssVar("--page"),
+    axis: cssVar("--axis"), page: cssVar("--page"), gap: cssVar("--gap"),
   };
 }
 
@@ -147,6 +147,11 @@ function addFootprintLayers(): void {
     paint: { "line-color": c.ink2, "line-width": 1.2 } });
   map.addLayer({ id: "fp-recent", type: "line", source: "fp", filter: ["boolean", false],
     paint: { "line-color": c.ink, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.4, 12, 2.6], "line-dasharray": [2, 1] } });
+  const gapWidth: ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 6, 1.2, 12, 2.4];
+  map.addLayer({ id: "fp-gap", type: "line", source: "fp", filter: ["boolean", false],
+    paint: { "line-color": c.gap, "line-width": gapWidth } });
+  map.addLayer({ id: "fp-gap-part", type: "line", source: "fp", filter: ["boolean", false],
+    paint: { "line-color": c.gap, "line-width": gapWidth, "line-dasharray": [0.6, 1.6] } });
   map.addLayer({ id: "fp-sel", type: "line", source: "fp", filter: ["boolean", false],
     paint: { "line-color": c.ink, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.2, 12, 2.4] } });
   applyFilters();
@@ -182,10 +187,16 @@ export function initMap(
   map.on("load", async () => {
     const res = await fetch("data/footprints.geojson");
     data = (await res.json()) as FC;
+    const gap = await loadPadusGap();
     for (const f of data.features) {
       const p = f.properties;
       p.s1 = SECTOR_OF[nodeById.get(String(p.h1))?.type ?? ""] ?? (p.h2 ? SECTOR_OF[nodeById.get(String(p.h2))?.type ?? ""] : "x") ?? "x";
       if (!p.h1 && p.h2) p.k1 = p.k2;
+      if (gap) {
+        const g = gap.gap[String(p.id)];
+        p.pg = g ? g[0] : "c";
+        if (g) p.ps = g[1];
+      }
     }
     addFootprintLayers();
     layersReady = true;
@@ -209,7 +220,8 @@ export function initMap(
         .join("");
       const hint = known.length > 1 ? `<div class="note">Co-held: pick a holder to select it instead.</div>` : "";
       return `<ul class="list">${items}</ul>${hint}
-        <div class="note">${acres(Number(p.ac))}${p.y ? ` · acquired ${p.y}` : ""}${p.lmf ? " · Land for Maine's Future" : ""}</div>`;
+        <div class="note">${acres(Number(p.ac))}${p.y ? ` · acquired ${p.y}` : ""}${p.lmf ? " · Land for Maine's Future" : ""}</div>
+        ${p.pg ? `<div class="note">PAD-US 4.1: ${p.pg === "m" ? "not in it" : p.pg === "p" ? `covers ${Math.round(Number(p.ps) * 100)}%` : "in it"}</div>` : ""}`;
     };
     const popup = new Popup({ closeButton: true, maxWidth: "280px" }).setLngLat(ev.lngLat).setHTML(render()).addTo(map);
     popup.getElement().addEventListener("click", (e: MouseEvent) => {
@@ -230,7 +242,8 @@ export function initMap(
   }
   subscribe((s, changed) => {
     if (changed.has("selected") || changed.has("allYears") || changed.has("yearTo") || changed.has("singleYear") ||
-        changed.has("edgeTypes") || changed.has("showRecent") || changed.has("mapKinds") || changed.has("mapHolders")) {
+        changed.has("edgeTypes") || changed.has("showRecent") || changed.has("showGap") || changed.has("mapKinds") ||
+        changed.has("mapHolders")) {
       applyFilters();
     }
     if (changed.has("showArcs")) void syncDeck();
@@ -269,6 +282,11 @@ function applyFilters(): void {
   map.setFilter("fp-line", cf);
   // Land conserved after the state snapshot that PAD-US 4.1 uses (dashed outline).
   map.setFilter("fp-recent", state.showRecent ? (["all", ["has", "y"], [">", ["get", "y"], 2021], cf] as FilterSpecification) : ["boolean", false]);
+  // Land PAD-US 4.1 misses, measured by the overlay: solid outline missing, dotted partly covered.
+  const gapF = (cls: string): FilterSpecification =>
+    state.showGap ? (["all", ["==", ["get", "pg"], cls], cf] as FilterSpecification) : ["boolean", false];
+  map.setFilter("fp-gap", gapF("m"));
+  map.setFilter("fp-gap-part", gapF("p"));
   if (sel) {
     const partners = partnersOf(sel);
     const dim: ExpressionSpecification = ["case", holderIn([sel]) as ExpressionSpecification, 0.85,
@@ -339,6 +357,8 @@ export function retheme(): void {
     map.setPaintProperty("fp-sel", "line-color", c.ink);
     map.setPaintProperty("fp-partner", "line-color", c.ink2);
     map.setPaintProperty("fp-recent", "line-color", c.ink);
+    map.setPaintProperty("fp-gap", "line-color", c.gap);
+    map.setPaintProperty("fp-gap-part", "line-color", c.gap);
   }
   if (deckOn) deck?.rethemeDeck();
 }
@@ -362,6 +382,7 @@ export function legendHTML(): string {
     <div class="group" role="group" aria-label="Show land by holder type">${holder}
       <button type="button" class="cat-reset" hidden>Show all</button></div>
     <label class="item"><input type="checkbox" id="recent-toggle" /> Dashed: conserved since 2022, likely not yet in PAD-US</label>
+    <label class="item"><input type="checkbox" id="gap-toggle" /> Amber outline: land PAD-US misses, measured parcel by parcel (solid: not in PAD-US; dotted: partly covered)</label>
     <label class="item"><input type="checkbox" id="arcs-toggle" /> Money arcs: grants and federal money between land holders (dot at the center of each holder's land)</label>
     <span class="note">Selected org: dark outline · partners: gray outline. Click a parcel to see its holders.</span>`;
 }
@@ -380,8 +401,12 @@ export function bindMapLegend(root: HTMLElement): void {
   const arcs = root.querySelector<HTMLInputElement>("#arcs-toggle")!;
   arcs.checked = state.showArcs;
   arcs.addEventListener("change", () => update({ showArcs: arcs.checked }));
+  const gapBox = root.querySelector<HTMLInputElement>("#gap-toggle")!;
+  gapBox.checked = state.showGap;
+  gapBox.addEventListener("change", () => update({ showGap: gapBox.checked }));
   subscribe((s, changed) => {
     if (changed.has("showArcs")) arcs.checked = s.showArcs;
+    if (changed.has("showGap")) gapBox.checked = s.showGap;
     if (!changed.has("mapKinds") && !changed.has("mapHolders")) return;
     root.querySelectorAll<HTMLButtonElement>("button[data-kind]").forEach((b) =>
       b.setAttribute("aria-pressed", String(s.mapKinds.has(b.dataset.kind as MapKind))));

@@ -73,6 +73,19 @@ export interface DataSharing {
   missing_from_padus: { orgs: number; of_orgs: number; acres: number; list: { node_id: string; name: string; parcels: number; acres: number }[] };
 }
 
+/** Measured PAD-US coverage of state-layer parcels (scripts/padus_overlay.py --web). */
+export interface PadusGap {
+  padus_release: string;
+  thresholds: { missing_below: number; covered_from: number };
+  snapshot_year: number;
+  parcels: number;
+  by_class: Record<"covered" | "missing" | "partly covered", { parcels: number; acres_outside: number }>;
+  after_snapshot: { parcels: number; covered: number };
+  earlier_acres_outside: number;
+  /** State-layer OBJECTID -> ["m" missing | "p" partly covered, share PAD-US covers]. */
+  gap: Record<string, ["m" | "p", number]>;
+}
+
 export interface EdgeRec {
   id: string;
   s: string;
@@ -150,6 +163,10 @@ export const loadCore = () =>
 
 let evidenceP: Promise<Record<string, Evidence[]>> | null = null;
 export const loadEvidence = () => (evidenceP ??= getJSON<Record<string, Evidence[]>>("evidence.json"));
+
+let gapP: Promise<PadusGap | null> | null = null;
+/** Optional: the map and panel work without it. */
+export const loadPadusGap = () => (gapP ??= getJSON<PadusGap>("padus_gap.json").catch(() => null));
 
 let sankeyP: Promise<SankeyRow[]> | null = null;
 export const loadSankey = () => (sankeyP ??= getJSON<SankeyRow[]>("sankey.json"));

@@ -100,6 +100,7 @@ Most remaining "errors" in the automatic check are filer mistakes (a transposed 
 PAD-US 4.1 records carry their aggregation source, so the pipeline counts, for Maine, how many records each shared dataset contributes and the range of source dates (TNC Secured Areas 4,702 records, Maine Conserved Lands 4,404 from its 2021 snapshot, the National Conservation Easement Database 2,707 dating back to 2011, and smaller TPL, TNC, NRCS and federal sources). It then compares the national inventory with the current state layer:
 
 - **498 parcels (about 174,500 acres) acquired since 2022** are in the state layer but likely not yet in PAD-US, whose copy of the state layer is a 2021 snapshot; 422 of those parcels are held by nonprofits. A few may arrive through other contributors' newer extracts.
+- **A spatial check** ([method and results](docs/padus-overlay.md)) measures the gap parcel by parcel instead of by date: 888 parcels have almost no PAD-US coverage and 390 have some, about 174,000 acres outside PAD-US in all. 44 parcels conserved after 2021 are already in PAD-US, and about 34,000 of the uncovered acres are on parcels from 2021 or earlier, which a date filter cannot find.
 - **13 of 96 organizations** holding land in the state layer are not named as a holder anywhere in PAD-US (about 12,300 acres; a name-level comparison).
 
 ### Network analysis

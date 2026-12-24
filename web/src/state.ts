@@ -17,6 +17,8 @@ export interface AppState {
   edgeTypes: Set<EdgeType>;
   showIsolates: boolean;
   showRecent: boolean;
+  /** Outline parcels PAD-US misses (measured overlay): solid missing, dotted partly covered. */
+  showGap: boolean;
   /** Map overlay (deck.gl): holder points and money arcs between land holders. */
   showArcs: boolean;
   showLabels: boolean;
@@ -68,6 +70,7 @@ export const state: AppState = {
   edgeTypes: new Set(ALL_EDGE_TYPES),
   showIsolates: true,
   showRecent: false,
+  showGap: false,
   showArcs: false,
   showLabels: readLabelPref(),
   graph3d: false,

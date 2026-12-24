@@ -1,11 +1,13 @@
 import type { EdgeRec, EdgeType, Evidence, NodeRec, Summary } from "./data";
-import { EDGE_LABELS, STATUS_LABELS, TYPE_LABELS, loadEvidence } from "./data";
+import { EDGE_LABELS, STATUS_LABELS, TYPE_LABELS, loadEvidence, loadPadusGap } from "./data";
+import type { PadusGap } from "./data";
 import { acres, esc, int, money, typeVar } from "./format";
 import { edgeInWindow, state, subscribe, update } from "./state";
 
 let nodes = new Map<string, NodeRec>();
 let byNode = new Map<string, EdgeRec[]>();
 let summary: Summary;
+let padusGap: PadusGap | null = null;
 
 const EDGE_ORDER: EdgeType[] = [
   "grant", "federal_award", "federal_subaward", "co_held_easement", "partnership", "related_org", "coalition_member",
@@ -23,6 +25,10 @@ export function initSidebar(nodeList: NodeRec[], edges: EdgeRec[], s: Summary): 
     }
   }
   renderSummary();
+  void loadPadusGap().then((g) => {
+    padusGap = g;
+    if (g) renderSummary();
+  });
   const root = document.getElementById("sidebar")!;
   root.addEventListener("click", (ev) => {
     const t = ev.target as HTMLElement;
@@ -38,8 +44,14 @@ export function initSidebar(nodeList: NodeRec[], edges: EdgeRec[], s: Summary): 
     if (a === "ego1") update({ ego: state.ego === 1 ? 0 : 1 });
     if (a === "ego2") update({ ego: state.ego === 2 ? 0 : 2 });
     if (a === "recent") update({ showRecent: !state.showRecent, view: "network" });
+    if (a === "gap") update({ showGap: !state.showGap, view: "network" });
   });
   subscribe((st, changed) => {
+    if (changed.has("showGap")) {
+      document.querySelectorAll<HTMLButtonElement>("[data-action=gap]").forEach((b) => {
+        b.textContent = `${st.showGap ? "Hide" : "Outline"} it on the map`;
+      });
+    }
     if (changed.has("showRecent")) {
       document.querySelectorAll<HTMLButtonElement>("[data-action=recent]").forEach((b) => {
         b.textContent = `${st.showRecent ? "Hide" : "Outline"} this land on the map`;
@@ -135,8 +147,22 @@ function dataSharingHTML(): string {
     <p><strong>${int(r.parcels)} parcels (${acres(r.acres)})</strong> conserved since ${ds.snapshot_year + 1} are in the state layer but likely not yet in PAD-US, which uses the state's ${ds.snapshot_year} snapshot${np ? `; ${int(np.parcels)} of them are held by nonprofits` : ""}. A few may arrive through other contributors' newer extracts.</p>
     <p><button type="button" class="ghost" data-action="recent">${state.showRecent ? "Hide" : "Outline"} this land on the map</button></p>
     <ol class="list">${top}</ol>
+    ${gapHTML()}
     <p class="note">${int(ds.missing_from_padus.orgs)} of ${int(ds.missing_from_padus.of_orgs)} organizations holding land in the state layer are not named as a holder anywhere in PAD-US (${acres(ds.missing_from_padus.acres)}; a name-level comparison):</p>
     <ul class="list">${miss}</ul>`;
+}
+
+/** The measured check: how much of each parcel PAD-US actually covers. */
+function gapHTML(): string {
+  const g = padusGap;
+  if (!g) return "";
+  const m = g.by_class.missing;
+  const p = g.by_class["partly covered"];
+  return `<p>Measured parcel by parcel instead of by date: <strong>${int(m.parcels)} parcels</strong> have almost no PAD-US
+    coverage and <strong>${int(p.parcels)}</strong> have some, ${acres(m.acres_outside + p.acres_outside)} outside PAD-US in all.
+    ${int(g.after_snapshot.covered)} of the ${int(g.after_snapshot.parcels)} parcels conserved since ${g.snapshot_year + 1} are already in it,
+    and ${acres(g.earlier_acres_outside)} of the missing land is on older parcels a date filter cannot find.</p>
+    <p><button type="button" class="ghost" data-action="gap">${state.showGap ? "Hide" : "Outline"} it on the map</button></p>`;
 }
 
 async function renderDetails(id: string | null): Promise<void> {
