@@ -140,5 +140,10 @@ Suggestion form live 2026-12-23 (00c8c3e, deployed); a test submission from the 
   (dotted, partly covered) in `--gap` amber (#946b00 light, 4.3:1 on the page; #e8c037 dark). Popup line
   "PAD-US 4.1: ...", plus a measured paragraph in the Data sharing panel. The file is optional: the map
   works without it. Checked in the dev preview, light and dark, with no console errors.
-- Next idea: a hand look at the 254 missing parcels that touch PAD-US.
+- Touching parcels (`scripts/padus_touching.py`, reads the overlay gpkg): of 254 missing parcels at 0 m
+  from PAD-US, 151 (57,786 ac) touch PAD-US land with the same holder (76 conserved before 2022), 10 are
+  enclosed (contact share >= 0.5, other holder), 93 are plain neighbors. 193 have a small overlap, 61 an edge
+  only. Same holder is a lower bound (181 of 592 neighbor records have no matched name). Output
+  `outputs/me_padus_touching.gpkg`. Top same-holder orgs: Midcoast Conservancy 19, Greater Lovell Land Trust
+  11, Maine Coast Heritage Trust 10, Coastal Rivers 10.
 - The New England work stays parked on branch `new-england` (VT fd498bc, NH 759732c).

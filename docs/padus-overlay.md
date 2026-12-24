@@ -56,6 +56,31 @@ fields, so no individual's name is written out.
   feature service has no Fee, Easement or Other record at a point inside any of them (3 fall inside a
   proclamation boundary). For 40 random covered parcels it has one at all 40.
 
+## Missing parcels that touch PAD-US
+
+`scripts/padus_touching.py` takes the 254 missing parcels at 0 m from PAD-US (103,802 acres). For each one
+it finds the PAD-US protection polygons within 1 m, measures how much of the parcel's boundary runs along
+them, and checks whether a holder of the parcel is also named in one of those PAD-US records (owner, manager
+or easement holder, from the pipeline's existing exact and auto name matches).
+
+| Group | Parcels | Since 2022 | Acres |
+|---|---:|---:|---:|
+| Same holder as the touching PAD-US land | 151 | 75 | 57,786 |
+| Other holder, half or more of the boundary along PAD-US ("enclosed") | 10 | 6 | 7,213 |
+| Other holder ("neighbor") | 93 | 56 | 38,803 |
+
+- 151 parcels sit next to PAD-US land held by the same organization or agency, so they look like additions
+  to protected areas that PAD-US already has. 76 of them were conserved before 2022, so a date filter would
+  not find them.
+- 193 of the 254 overlap PAD-US slightly (under 10% of the parcel); 61 only share an edge. Half the parcels
+  have 20% or less of their boundary along PAD-US.
+- Most same-holder parcels are owned outright (fee), next to PAD-US fee or easement records.
+- "Same holder" is a lower bound: 181 of the 592 touching PAD-US records have no matched holder name, and
+  records in the Other category carry no names in the pipeline's PAD-US table.
+
+The parcels and their PAD-US neighbors are in `outputs/me_padus_touching.gpkg` (layers `parcels` and
+`padus_neighbors`; PAD-US type codes only, no owner or manager names).
+
 ## On the map
 
 `python scripts/padus_overlay.py --web` also writes `web/public/data/padus_gap.json` (24 KB): statewide
